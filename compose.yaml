@@ -3,7 +3,7 @@ name: chekkpoint
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     command:
       [
         "postgres",
