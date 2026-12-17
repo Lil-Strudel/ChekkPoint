@@ -2,7 +2,7 @@ import { notFound } from "@tanstack/solid-router";
 import { createServerFn } from "@tanstack/solid-start";
 import { z } from "zod";
 import { authMiddleware } from "../auth/middleware";
-import { getViewer } from "../auth/session.server";
+import { loadViewer } from "../auth/session.server";
 import {
 	assignStaffTimingPoint,
 	checkInEntrant,
@@ -250,6 +250,6 @@ export const recalculateProjectionFn = createServerFn({ method: "POST" })
 export const getStaffPortalBridge = createServerFn({ method: "GET" })
 	.validator(z.object({ slug: z.string() }))
 	.handler(async ({ data }) => {
-		const viewer = await getViewer();
+		const viewer = await loadViewer();
 		return getStaffPortalBridgeData(viewer, data.slug);
 	});

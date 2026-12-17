@@ -34,14 +34,14 @@ import {
 	type TimingSource,
 } from "../db/schema";
 import {
-	calculateDwellSeconds,
-	calculateSegmentPaceSecondsPerKm,
-	calculateTsdPenalty,
 	canViewMedicalData,
 	canManageRaceControl,
 	type EventGroupAccessCheck,
 } from "../race-control/race-control.shared";
 import {
+	calculateDwellSeconds,
+	calculateSegmentPaceSecondsPerKm,
+	calculateTsdPenalty,
 	parseMt63Block,
 	type BatchIngestSplitsInput,
 	type CourseSegmentFunnel,

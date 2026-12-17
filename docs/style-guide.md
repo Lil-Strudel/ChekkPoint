@@ -193,6 +193,7 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<Separator>` | `ui/separator.tsx` | `@kobalte/core/separator` | Horizontal or vertical hairline dividers. |
 | `<TextField>` | `ui/text-field.tsx` | `@kobalte/core/text-field` | Suite with `TextField`, `TextFieldInput`, `TextFieldTextArea`, `TextFieldLabel`, `TextFieldErrorMessage`, `TextFieldDescription`. |
 | `<Input>` | `ui/input.tsx` | Native `<input>` | Styled with theme tokens `border-input`, `bg-surface`, `focus-visible:ring-ring`. |
+| `<Label>` | `ui/label.tsx` | Native `<label>` | Pairs with `<Input>` / `<Textarea>` via `for`. Kobalte has no standalone label; inside a `<TextField>` use `TextFieldLabel`. |
 | `<Textarea>` | `ui/textarea.tsx` | Native `<textarea>` | Styled multiline text area matching input styling. |
 | `<Select>` | `ui/select.tsx` | `@kobalte/core/select` | `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectLabel`, `SelectDescription`. |
 | `<Table>` | `ui/table.tsx` | Native container | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`. Built-in responsive scroll container and hover states. |
