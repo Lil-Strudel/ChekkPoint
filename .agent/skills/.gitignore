@@ -1,1 +1,18 @@
-pnpm-*
+# pnpm
+/db-core
+/devtools-vite-plugin
+/drizzle
+/electric-debugging
+/electric-deployment
+/electric-new-feature
+/electric-orm
+/electric-postgres-security
+/electric-proxy-auth
+/electric-schema-shapes
+/electric-shapes
+/meta-framework
+/offline
+/solid-db
+/solid-router
+/solid-start
+# pnpm end

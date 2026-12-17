@@ -5,8 +5,6 @@ allowBuilds:
   '@journeyapps/wa-sqlite': false
   esbuild: true
   lightningcss: true
-patchedDependencies:
-  '@tanstack/solid-db': patches/@tanstack__solid-db.patch
 skills:
   dirs:
     - .agent/skills
