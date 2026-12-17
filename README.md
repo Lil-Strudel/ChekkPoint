@@ -104,7 +104,7 @@ The `/hello` page syncs through Electric, which needs one-time setup on Railway.
    | `ELECTRIC_URL` | `http://${{Electric.RAILWAY_PRIVATE_DOMAIN}}:3000` |
    | `ELECTRIC_SECRET` | `${{Electric.ELECTRIC_SECRET}}` |
 
-4. **Apply migrations** against Railway Postgres: `DATABASE_URL=<public url> pnpm db:migrate`.
+4. **Apply migrations** from inside the app container, so Postgres never needs a public proxy: `railway ssh --service ChekkPoint -- node_modules/.bin/drizzle-kit migrate`.
 
 
 
