@@ -46,8 +46,8 @@ export const Route = createRootRouteWithContext()({
 function RootComponent(props: { children: JSX.Element }) {
 	const location = useLocation();
 	const isLogger = () =>
-		location.pathname.endsWith("/logger") ||
-		location.pathname.endsWith("/logger/");
+		location().pathname.endsWith("/logger") ||
+		location().pathname.endsWith("/logger/");
 
 	return (
 		<html lang="en">
