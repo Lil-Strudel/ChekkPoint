@@ -106,7 +106,10 @@ export const auth = betterAuth({
 			invitation: organizationInvitations,
 		},
 	}),
-	advanced: { database: { generateId: "uuid" } },
+	advanced: {
+		database: { generateId: "uuid" },
+		ipAddress: { ipAddressHeaders: ["x-real-ip"] },
+	},
 	session: { expiresIn: 30 * DAY, updateAge: DAY, freshAge: DAY },
 	emailAndPassword: {
 		enabled: true,
