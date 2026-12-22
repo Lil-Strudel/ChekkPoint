@@ -40,7 +40,7 @@ import {
 	DecoupledFifoChuteQueue,
 	KeypadInputBuffer,
 	parseMt63Block,
-} from "../domain-algorithms.ts";
+} from "../../lib/domain-algorithms.ts";
 import {
 	type CourseSplit,
 	type Entrant,

@@ -29,9 +29,7 @@
  * 6. Public PII Redaction & Secret Checkpoint Concealment
  *    - Strict withholding of medicalNotes, safetyTriageNotes, emergency contacts, phone, email, RFID.
  *    - Secret checkpoints omitted until explicitly revealed.
- * 7. Watchlist Event Bus & Client-Side Synchronization
- *    - getFollowedBibs, isBibFollowed, toggleFollowBib, and openTelemetrySheet.
- *    - Corrupt JSON resilience, CustomEvent dispatching, and multi-slug isolation.
+ *    (The watchlist is covered by src/events/__tests__/watchlist.test.ts.)
  * 8. Design System Strict Invariants & TanStack Route AST Registration
  *    - Zero backdrop-blur and zero transition-all.
  *    - tabular-nums on numeric/timing cells.
@@ -56,7 +54,7 @@ import {
 	reassignRawTimingEventInput,
 	rebuildSplitsInput,
 } from "../../audit/audit.shared.ts";
-import { redactPublicEntrantData } from "../domain-algorithms.ts";
+import { redactPublicEntrantData } from "../../lib/domain-algorithms.ts";
 import {
 	type CourseSplit,
 	type Entrant,
@@ -1018,205 +1016,6 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			assert.equal(revealed.splits.length, 5);
 			assert.ok(revealed.splits.some((s) => s.splitName === "Secret Gate 1"));
 			assert.ok(revealed.splits.some((s) => s.splitName === "Secret Gate 2"));
-		});
-	});
-
-	// ==========================================================================
-	// 7. WATCHLIST EVENT BUS & LOCAL STORAGE SYNCHRONIZATION
-	// ==========================================================================
-	describe("Area 7: Watchlist event bus & localStorage synchronization", () => {
-		// Pure oracle implementation identical to EntrantTelemetryView.tsx
-		function getFollowedBibs(slug: string): string[] {
-			if (typeof window === "undefined") return [];
-			try {
-				const raw = localStorage.getItem(`chekkpoint:following:${slug}`);
-				return raw ? JSON.parse(raw) : [];
-			} catch {
-				return [];
-			}
-		}
-
-		function isBibFollowed(slug: string, bib: string): boolean {
-			return getFollowedBibs(slug).includes(bib);
-		}
-
-		function toggleFollowBib(slug: string, bib: string): boolean {
-			if (typeof window === "undefined") return false;
-			try {
-				const key = `chekkpoint:following:${slug}`;
-				const bibs = getFollowedBibs(slug);
-				const idx = bibs.indexOf(bib);
-				let isNowFollowed = false;
-
-				if (idx >= 0) {
-					bibs.splice(idx, 1);
-					isNowFollowed = false;
-				} else {
-					bibs.push(bib);
-					isNowFollowed = true;
-				}
-
-				localStorage.setItem(key, JSON.stringify(bibs));
-				window.dispatchEvent(
-					new CustomEvent("chekkpoint:watchlist-updated", {
-						detail: { slug, bibs },
-					}),
-				);
-				return isNowFollowed;
-			} catch {
-				return false;
-			}
-		}
-
-		function openTelemetrySheet(entrantId: string) {
-			if (typeof window === "undefined") return;
-			window.dispatchEvent(
-				new CustomEvent("chekkpoint:open-telemetry", {
-					detail: { entrantId },
-				}),
-			);
-		}
-
-		it("verifies EntrantTelemetryView.tsx exports genuine watchlist helpers and event bus hooks", () => {
-			const viewPath = path.join(
-				process.cwd(),
-				"src/components/EntrantTelemetryView.tsx",
-			);
-			assert.ok(fs.existsSync(viewPath), "EntrantTelemetryView.tsx must exist");
-			const code = fs.readFileSync(viewPath, "utf-8");
-
-			assert.ok(
-				code.includes("export function getFollowedBibs"),
-				"Must export getFollowedBibs",
-			);
-			assert.ok(
-				code.includes("export function isBibFollowed"),
-				"Must export isBibFollowed",
-			);
-			assert.ok(
-				code.includes("export function toggleFollowBib"),
-				"Must export toggleFollowBib",
-			);
-			assert.ok(
-				code.includes("export function openTelemetrySheet"),
-				"Must export openTelemetrySheet",
-			);
-			assert.ok(
-				code.includes("chekkpoint:following:"),
-				"Must use chekkpoint:following: localStorage prefix",
-			);
-			assert.ok(
-				code.includes("chekkpoint:watchlist-updated"),
-				"Must dispatch chekkpoint:watchlist-updated CustomEvent",
-			);
-			assert.ok(
-				code.includes("chekkpoint:open-telemetry"),
-				"Must dispatch chekkpoint:open-telemetry CustomEvent",
-			);
-		});
-
-		beforeEach(() => {
-			// Mock client-side localStorage and window event bus in Node environment
-			const store = new Map<string, string>();
-			const mockLocalStorage = {
-				getItem: (key: string) => store.get(key) ?? null,
-				setItem: (key: string, val: string) => store.set(key, val),
-				removeItem: (key: string) => store.delete(key),
-				clear: () => store.clear(),
-			};
-
-			type Listener = (event: Event) => void;
-			const listeners: Record<string, Listener[]> = {};
-
-			const mockWindow = {
-				localStorage: mockLocalStorage,
-				addEventListener: (event: string, fn: Listener) => {
-					listeners[event] = listeners[event] || [];
-					listeners[event].push(fn);
-				},
-				removeEventListener: (event: string, fn: Listener) => {
-					listeners[event] = (listeners[event] || []).filter((f) => f !== fn);
-				},
-				dispatchEvent: (e: Event) => {
-					for (const fn of listeners[e.type] || []) fn(e);
-					return true;
-				},
-			};
-
-			class MockCustomEvent {
-				type: string;
-				detail: unknown;
-				constructor(type: string, init?: { detail?: unknown }) {
-					this.type = type;
-					this.detail = init?.detail;
-				}
-			}
-
-			Object.assign(globalThis, {
-				window: mockWindow,
-				localStorage: mockLocalStorage,
-				CustomEvent: MockCustomEvent,
-			});
-		});
-
-		it("manages watchlist state and dispatches custom events on star toggling", () => {
-			const slug = "wasatch-100";
-			let lastEventDetail: unknown = null;
-
-			window.addEventListener("chekkpoint:watchlist-updated", (e) => {
-				lastEventDetail = (e as CustomEvent).detail;
-			});
-
-			// Initially empty
-			assert.deepEqual(getFollowedBibs(slug), []);
-			assert.equal(isBibFollowed(slug, "101"), false);
-
-			// Star Bib 101 -> added
-			const starred1 = toggleFollowBib(slug, "101");
-			assert.equal(starred1, true);
-			assert.deepEqual(getFollowedBibs(slug), ["101"]);
-			assert.equal(isBibFollowed(slug, "101"), true);
-			assert.deepEqual(lastEventDetail, { slug, bibs: ["101"] });
-
-			// Star Bib 204 -> added
-			const starred2 = toggleFollowBib(slug, "204");
-			assert.equal(starred2, true);
-			assert.deepEqual(getFollowedBibs(slug), ["101", "204"]);
-
-			// Unstar Bib 101 -> removed
-			const unstarred1 = toggleFollowBib(slug, "101");
-			assert.equal(unstarred1, false);
-			assert.deepEqual(getFollowedBibs(slug), ["204"]);
-			assert.equal(isBibFollowed(slug, "101"), false);
-			assert.deepEqual(lastEventDetail, { slug, bibs: ["204"] });
-		});
-
-		it("resiliently recovers from corrupted JSON in localStorage", () => {
-			const slug = "broken-slug";
-			localStorage.setItem(`chekkpoint:following:${slug}`, "INVALID_JSON{{[");
-
-			// Must not throw, should return empty array
-			const bibs = getFollowedBibs(slug);
-			assert.deepEqual(bibs, []);
-		});
-
-		it("enforces multi-slug isolation for followed bibs", () => {
-			toggleFollowBib("race-a", "101");
-			toggleFollowBib("race-b", "202");
-
-			assert.deepEqual(getFollowedBibs("race-a"), ["101"]);
-			assert.deepEqual(getFollowedBibs("race-b"), ["202"]);
-		});
-
-		it("dispatches open-telemetry custom event from openTelemetrySheet", () => {
-			let receivedEntrantId: string | null = null;
-			window.addEventListener("chekkpoint:open-telemetry", (e) => {
-				receivedEntrantId = (e as CustomEvent<{ entrantId: string }>).detail
-					?.entrantId;
-			});
-
-			openTelemetrySheet("entrant-uuid-999");
-			assert.equal(receivedEntrantId, "entrant-uuid-999");
 		});
 	});
 

@@ -14,6 +14,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
+import { pageHead } from "~/lib/head";
 import { getPublicCourseById } from "~/public/public.functions";
 import {
 	calculateEffortSplits,
@@ -29,6 +30,7 @@ import {
 export const Route = createFileRoute("/courses/$courseId")({
 	loader: ({ params }) =>
 		getPublicCourseById({ data: { courseId: params.courseId } }),
+	head: ({ loaderData }) => pageHead(loaderData?.course.name ?? "Course"),
 	component: PublicCourseHomePage,
 	notFoundComponent: CourseNotFound,
 });

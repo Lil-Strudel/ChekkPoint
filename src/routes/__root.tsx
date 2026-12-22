@@ -1,12 +1,12 @@
 import ebGaramondFont from "@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url";
 import manropeFont from "@fontsource/manrope/files/manrope-latin-500-normal.woff2?url";
 import {
-	createRootRouteWithContext,
+	createRootRoute,
 	HeadContent,
 	Link,
 	Scripts,
-	useLocation,
 	useRouter,
+	useRouterState,
 } from "@tanstack/solid-router";
 import { type JSX, Suspense } from "solid-js";
 import { HydrationScript } from "solid-js/web";
@@ -14,11 +14,18 @@ import { getViewer } from "../auth/session.functions";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import { Button, buttonVariants } from "../components/ui/button";
+import { SITE_DESCRIPTION, SITE_NAME } from "../lib/head";
 import styleCss from "../styles.css?url";
 
-export const Route = createRootRouteWithContext()({
+export const Route = createRootRoute({
 	beforeLoad: async () => ({ viewer: await getViewer() }),
 	head: () => ({
+		meta: [
+			{ charSet: "utf-8" },
+			{ name: "viewport", content: "width=device-width, initial-scale=1" },
+			{ title: SITE_NAME },
+			{ name: "description", content: SITE_DESCRIPTION },
+		],
 		links: [
 			{
 				rel: "preload",
@@ -44,22 +51,22 @@ export const Route = createRootRouteWithContext()({
 });
 
 function RootComponent(props: { children: JSX.Element }) {
-	const location = useLocation();
-	const isLogger = () =>
-		location().pathname.endsWith("/logger") ||
-		location().pathname.endsWith("/logger/");
+	const hideChrome = useRouterState({
+		select: (state) =>
+			state.matches.some((match) => match.staticData.hideChrome),
+	});
 
 	return (
 		<html lang="en">
 			<head>
 				<HydrationScript />
-				<HeadContent />
 			</head>
 			<body>
+				<HeadContent />
 				<Suspense>
-					{!isLogger() && <Header />}
+					{!hideChrome() && <Header />}
 					{props.children}
-					{!isLogger() && <Footer />}
+					{!hideChrome() && <Footer />}
 				</Suspense>
 				<Scripts />
 			</body>

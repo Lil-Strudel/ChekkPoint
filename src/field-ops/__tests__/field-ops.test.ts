@@ -384,17 +384,24 @@ describe("Wave 3: Field Operations, Volunteer Logger, Bib Grid & SAR Triage", ()
 		});
 
 		it("verifies kiosk mode suppression of Header and Footer on /logger route in __root.tsx", () => {
-			const rootPath = path.join(process.cwd(), "src/routes/__root.tsx");
-			assert.ok(fs.existsSync(rootPath), "src/routes/__root.tsx must exist");
-			const rootContent = fs.readFileSync(rootPath, "utf-8");
-			assert.ok(
-				rootContent.includes("isLogger"),
-				"__root.tsx must check for isLogger to suppress header/footer in kiosk mode",
+			const root = fs.readFileSync(
+				path.join(process.cwd(), "src/routes/__root.tsx"),
+				"utf-8",
+			);
+			const logger = fs.readFileSync(
+				path.join(
+					process.cwd(),
+					"src/routes/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger.tsx",
+				),
+				"utf-8",
 			);
 			assert.ok(
-				rootContent.includes("endsWith('/logger')") ||
-					rootContent.includes('endsWith("/logger")'),
-				"__root.tsx must detect pathname ending with /logger",
+				logger.includes("staticData: { hideChrome: true }"),
+				"logger route must opt out of the site chrome via staticData",
+			);
+			assert.ok(
+				root.includes("staticData.hideChrome"),
+				"__root.tsx must hide Header and Footer from matched routes' staticData",
 			);
 		});
 

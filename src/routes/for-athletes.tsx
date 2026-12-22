@@ -3,8 +3,14 @@ import { For } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
+import { pageHead } from "~/lib/head";
 
 export const Route = createFileRoute("/for-athletes")({
+	head: () =>
+		pageHead(
+			"For athletes",
+			"Plan pacing against real cutoffs and follow your splits live.",
+		),
 	component: ForAthletesPage,
 });
 

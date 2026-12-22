@@ -328,6 +328,7 @@ export async function getFieldLoggerData(
 	return {
 		eventGroupId: eventGroup.id,
 		eventGroupName: eventGroup.name,
+		timeZone: eventGroup.timeZone,
 		stations,
 		candidateBibs,
 		entrants: candidateEntrants,
@@ -387,6 +388,7 @@ export async function getStationCrossCheckData(
 				name: eventGroup.name,
 				slug: eventGroup.slug,
 				discipline: eventGroup.discipline,
+				timeZone: eventGroup.timeZone,
 			},
 			zones: {
 				expectedNext: [],
@@ -605,6 +607,7 @@ export async function getStationCrossCheckData(
 			name: eventGroup.name,
 			slug: eventGroup.slug,
 			discipline: eventGroup.discipline,
+			timeZone: eventGroup.timeZone,
 		},
 		zones: {
 			expectedNext,
@@ -657,6 +660,7 @@ export async function getNetControlSarData(
 				name: eventGroup.name,
 				slug: eventGroup.slug,
 				discipline: eventGroup.discipline,
+				timeZone: eventGroup.timeZone,
 			},
 			selectedEventId,
 			funnel: [],
@@ -894,6 +898,7 @@ export async function getNetControlSarData(
 			name: eventGroup.name,
 			slug: eventGroup.slug,
 			discipline: eventGroup.discipline,
+			timeZone: eventGroup.timeZone,
 		},
 		selectedEventId,
 		funnel,

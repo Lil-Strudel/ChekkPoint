@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, on, Show } from "solid-js";
 import ActionError from "~/components/ActionError";
 import ConfirmButton from "~/components/ConfirmButton";
 import FormField from "~/components/FormField";
@@ -360,11 +360,15 @@ function SplitForm(props: {
 			"",
 	);
 
-	createEffect(() => {
-		if (props.initialTimingPointId) {
-			setTimingPointId(props.initialTimingPointId);
-		}
-	});
+	// A timing point created inline arrives as a new prop; select it without
+	// overwriting the user's pick on first render.
+	createEffect(
+		on(
+			() => props.initialTimingPointId,
+			(id) => id && setTimingPointId(id),
+			{ defer: true },
+		),
+	);
 	const [name, setName] = createSignal(props.split?.name ?? "");
 	const [miles, setMiles] = createSignal(
 		props.split

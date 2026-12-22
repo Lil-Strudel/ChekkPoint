@@ -19,8 +19,10 @@ import {
 	TextFieldInput,
 	TextFieldLabel,
 } from "~/components/ui/text-field";
+import { pageHead } from "~/lib/head";
 
 export const Route = createFileRoute("/sign-in")({
+	head: () => pageHead("Sign in"),
 	validateSearch: z.object({
 		redirect: z.string().optional().catch(undefined),
 	}),

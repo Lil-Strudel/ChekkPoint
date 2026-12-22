@@ -17,6 +17,7 @@ export const Route = createFileRoute("/events/$slug/entrants/$entrantId")({
 function CanonicalEntrantTelemetryPage() {
 	useAutoRefresh(30_000);
 	const params = Route.useParams();
+	const telemetry = Route.useLoaderData();
 
 	return (
 		<div class="flex flex-col gap-6 py-6">
@@ -35,7 +36,7 @@ function CanonicalEntrantTelemetryPage() {
 			<EntrantTelemetryView
 				slug={params().slug}
 				entrantId={params().entrantId}
-				isSheet={false}
+				telemetry={telemetry()}
 			/>
 		</div>
 	);

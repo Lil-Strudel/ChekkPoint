@@ -10,8 +10,10 @@ import {
 	TextFieldInput,
 	TextFieldLabel,
 } from "~/components/ui/text-field";
+import { pageHead } from "~/lib/head";
 
 export const Route = createFileRoute("/sign-up")({
+	head: () => pageHead("Create an account"),
 	beforeLoad: ({ context }) => {
 		if (context.viewer) throw redirect({ to: "/orgs" });
 	},

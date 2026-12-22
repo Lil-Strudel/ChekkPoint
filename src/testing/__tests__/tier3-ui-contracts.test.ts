@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import {
 	DecoupledFifoChuteQueue,
 	KeypadInputBuffer,
-} from "../domain-algorithms.ts";
+} from "../../lib/domain-algorithms.ts";
 import { TestDatabase } from "../test-harness.ts";
 
 describe("Tier 3: Cross-Feature Combinations & Headless UI Contracts", () => {

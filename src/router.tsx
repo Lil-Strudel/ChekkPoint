@@ -18,4 +18,8 @@ declare module "@tanstack/solid-router" {
 	interface Register {
 		router: ReturnType<typeof getRouter>;
 	}
+	interface StaticDataRouteOption {
+		/** Full-screen routes (the field logger) render without the site header and footer. */
+		hideChrome?: boolean;
+	}
 }

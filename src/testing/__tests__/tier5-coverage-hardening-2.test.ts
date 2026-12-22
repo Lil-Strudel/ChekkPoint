@@ -19,6 +19,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
+	type EntrantWithPrivateData,
+	redactPublicEntrantData,
+} from "../../lib/domain-algorithms.ts";
+import {
 	calculateBackyardWhistleAlert,
 	calculatePacingProjection,
 	calculateTsdScore,
@@ -31,10 +35,6 @@ import {
 	tsdGenerateIntervalStartsInput,
 	xcoCheckLappedPullInput,
 } from "../../race-control/race-control.shared.ts";
-import {
-	type EntrantWithPrivateData,
-	redactPublicEntrantData,
-} from "../domain-algorithms.ts";
 
 const testUuid1 = "11111111-1111-4111-8111-111111111111";
 const testUuid2 = "22222222-2222-4222-8222-222222222222";

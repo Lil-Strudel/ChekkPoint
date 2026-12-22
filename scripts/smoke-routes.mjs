@@ -22,7 +22,10 @@ const remember = (res) => {
 	for (const c of res.headers.getSetCookie()) {
 		const pair = c.split(";")[0];
 		const name = pair.split("=")[0];
-		cookie = [...cookie.split("; ").filter((p) => p && !p.startsWith(`${name}=`)), pair].join("; ");
+		cookie = [
+			...cookie.split("; ").filter((p) => p && !p.startsWith(`${name}=`)),
+			pair,
+		].join("; ");
 	}
 };
 const authPost = async (path, body) => {
@@ -151,7 +154,10 @@ for (const route of adminRoutes) {
 	check(status === 404, `${status} ${route} hidden from non-admins`);
 }
 const anonShape = await fetch(`${base}/api/shapes/hello-world?offset=-1`);
-check(anonShape.status === 403, `${anonShape.status} shape proxy refuses anonymous`);
+check(
+	anonShape.status === 403,
+	`${anonShape.status} shape proxy refuses anonymous`,
+);
 
 await client.query("update users set role = 'admin' where email = $1", [email]);
 try {

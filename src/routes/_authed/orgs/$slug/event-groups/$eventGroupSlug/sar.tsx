@@ -21,6 +21,7 @@ import {
 } from "~/field-ops/field-ops.functions";
 import type { EntrantEmergencyDossier } from "~/field-ops/field-ops.shared";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
+import { formatClock } from "~/orgs/format";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/sar",
@@ -564,7 +565,7 @@ function CombinedNetControlSarPage() {
 												{split().splitName} ({split().stationCode})
 											</div>
 											<div class="text-muted-foreground tabular-nums">
-												Time: {new Date(split().timeUtc).toLocaleTimeString()} ·
+												Time: {formatClock(split().timeUtc, group().timeZone)} ·
 												Elapsed: {formatDurationHms(split().elapsedSeconds)}
 											</div>
 										</div>

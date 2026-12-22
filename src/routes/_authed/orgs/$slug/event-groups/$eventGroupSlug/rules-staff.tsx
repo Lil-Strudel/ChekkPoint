@@ -119,9 +119,14 @@ function DisciplineRulesStaffMatrixTab() {
 	const [copiedCode, setCopiedCode] = createSignal<string | null>(null);
 
 	const copyLoggerLink = (pointCode: string) => {
-		const origin = typeof window !== "undefined" ? window.location.origin : "";
-		const link = `${origin}/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/logger?station=${pointCode}`;
-		navigator.clipboard.writeText(link);
+		const { href } = router.buildLocation({
+			to: "/orgs/$slug/event-groups/$eventGroupSlug/logger",
+			params: { slug: params().slug, eventGroupSlug: params().eventGroupSlug },
+			search: { station: pointCode },
+		});
+		void navigator.clipboard.writeText(
+			new URL(href, window.location.origin).href,
+		);
 		setCopiedCode(pointCode);
 		setTimeout(() => setCopiedCode(null), 2500);
 	};

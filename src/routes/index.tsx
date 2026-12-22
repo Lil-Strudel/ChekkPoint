@@ -6,11 +6,13 @@ import OmniboxSearch from "~/components/OmniboxSearch";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { formatStartsIn } from "~/lib/events";
+import { pageHead } from "~/lib/head";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 import { getPublicHomeData } from "~/public/public.functions";
 import { DISCIPLINE_META } from "~/public/public.shared";
 
 export const Route = createFileRoute("/")({
+	head: () => pageHead("Race timing and runner accountability"),
 	loader: () => getPublicHomeData(),
 	component: HomePortal,
 });

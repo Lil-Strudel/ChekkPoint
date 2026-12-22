@@ -1,20 +1,13 @@
 packages:
   - '.'
 allowBuilds:
-  # postinstall only fetches an unused PowerSync binary
   '@journeyapps/wa-sqlite': false
   esbuild: true
   lightningcss: true
-skills:
-  dirs:
-    - .agent/skills
-    - .claude/skills
 permissions:
   '@electric-sql/client':
     skills: true
   '@tanstack/db':
-    skills: true
-  '@tanstack/devtools-vite':
     skills: true
   '@tanstack/offline-transactions':
     skills: true

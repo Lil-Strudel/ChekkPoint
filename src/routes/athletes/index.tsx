@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import { createSignal, For, Show } from "solid-js";
+import { For, Show } from "solid-js";
 import * as z from "zod";
 import FormSelect from "~/components/FormSelect";
 import { Button } from "~/components/ui/button";
@@ -13,6 +13,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
+import { pageHead } from "~/lib/head";
 import { getPublicAthletesDirectory } from "~/public/public.functions";
 import {
 	DISCIPLINE_META,
@@ -27,6 +28,8 @@ const athletesSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/athletes/")({
+	head: () =>
+		pageHead("Athletes", "Browse athlete profiles and race histories."),
 	validateSearch: athletesSearchSchema,
 	loader: () => getPublicAthletesDirectory({ data: {} }),
 	component: AthletesDirectoryPage,
@@ -44,10 +47,20 @@ function AthletesDirectoryPage() {
 	const data = Route.useLoaderData();
 	const search = Route.useSearch();
 
-	const [query, setQuery] = createSignal(search().q ?? "");
-	const [discipline, setDiscipline] = createSignal<string>(
-		search().discipline ?? "all",
-	);
+	const navigate = Route.useNavigate();
+	const query = () => search().q ?? "";
+	const discipline = () => search().discipline ?? "all";
+	const updateSearch = (patch: ReturnType<typeof search>) =>
+		navigate({
+			search: (prev) => ({ ...prev, ...patch }),
+			replace: true,
+			resetScroll: false,
+		});
+	const setQuery = (q: string) => updateSearch({ q: q || undefined });
+	const setDiscipline = (value: string) =>
+		updateSearch({
+			discipline: PUBLIC_DISCIPLINES.find((d) => d === value),
+		});
 
 	const filteredAthletes = () => {
 		const q = query().trim().toLowerCase();

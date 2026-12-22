@@ -43,6 +43,8 @@ import {
 	savePunches,
 	trimPunches,
 } from "~/field-ops/punch-outbox";
+import { useNow } from "~/lib/use-now";
+import { formatClock24 } from "~/orgs/format";
 
 const loggerSearchSchema = z.object({
 	// The router JSON-parses search values, so a station code like "12" arrives as a number.
@@ -52,6 +54,7 @@ const loggerSearchSchema = z.object({
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger",
 )({
+	staticData: { hideChrome: true },
 	validateSearch: loggerSearchSchema,
 	loader: ({ params }) =>
 		getFieldLogger({
@@ -73,6 +76,7 @@ function FullScreenVolunteerLoggerPage() {
 	const candidateBibs = () => loggerData().candidateBibs;
 	const entrantsPool = () => loggerData().entrants;
 	const eventGroupId = () => loggerData().eventGroupId;
+	const timeZone = () => loggerData().timeZone;
 
 	const params = Route.useParams();
 	const search = Route.useSearch();
@@ -184,9 +188,7 @@ function FullScreenVolunteerLoggerPage() {
 	const [copiedNotice, setCopiedNotice] = createSignal(false);
 
 	// Live clock ticker
-	const [now, setNow] = createSignal(new Date());
-	const ticker = setInterval(() => setNow(new Date()), 500);
-	onCleanup(() => clearInterval(ticker));
+	const now = useNow(500);
 
 	// Real Damerau-Levenshtein Typo-Defense HUD logic
 	const typoRecommendation = (): TypoRecommendation | null => {
@@ -406,7 +408,7 @@ function FullScreenVolunteerLoggerPage() {
 					{/* Live Ticker Clock */}
 					<div class="text-right font-mono tabular-nums leading-tight">
 						<div class="text-xs font-bold text-foreground">
-							{now().toLocaleTimeString([], { hour12: false })}
+							{formatClock24(now(), timeZone())}
 						</div>
 						<div class="text-[10px] text-muted-foreground hidden sm:block">
 							{now().toISOString().slice(0, 10)} UTC
@@ -748,9 +750,7 @@ function FullScreenVolunteerLoggerPage() {
 															Unassigned {ticket.subSplitKind.toUpperCase()}
 														</Badge>
 														<span class="text-xs font-mono font-bold text-primary">
-															{ticket.timestampUtc.toLocaleTimeString([], {
-																hour12: false,
-															})}
+															{formatClock24(ticket.timestampUtc, timeZone())}
 														</span>
 													</div>
 													<div class="text-xs text-muted-foreground mt-1">
@@ -762,7 +762,9 @@ function FullScreenVolunteerLoggerPage() {
 
 										{/* Recent Punches Feed */}
 										<For each={recentPunches()}>
-											{(punch) => <PunchRow punch={punch} />}
+											{(punch) => (
+												<PunchRow timeZone={timeZone()} punch={punch} />
+											)}
 										</For>
 
 										<Show
@@ -817,9 +819,7 @@ function FullScreenVolunteerLoggerPage() {
 											Unassigned {ticket.subSplitKind.toUpperCase()}
 										</Badge>
 										<span class="text-xs font-mono font-bold text-primary">
-											{ticket.timestampUtc.toLocaleTimeString([], {
-												hour12: false,
-											})}
+											{formatClock24(ticket.timestampUtc, timeZone())}
 										</span>
 									</div>
 									<div class="text-xs text-muted-foreground mt-1">
@@ -831,7 +831,7 @@ function FullScreenVolunteerLoggerPage() {
 
 						{/* Recent Punches Feed */}
 						<For each={recentPunches()}>
-							{(punch) => <PunchRow punch={punch} />}
+							{(punch) => <PunchRow timeZone={timeZone()} punch={punch} />}
 						</For>
 
 						<Show
@@ -1039,7 +1039,7 @@ function FullScreenVolunteerLoggerPage() {
 	);
 }
 
-function PunchRow(props: { punch: LocalPunch }) {
+function PunchRow(props: { punch: LocalPunch; timeZone: string }) {
 	return (
 		<div class="rounded-xl border border-border bg-surface p-2.5 text-xs font-mono">
 			<div class="flex items-center justify-between">
@@ -1058,9 +1058,7 @@ function PunchRow(props: { punch: LocalPunch }) {
 							Unsent
 						</Badge>
 					</Show>
-					{props.punch.recordedTimeUtc.toLocaleTimeString([], {
-						hour12: false,
-					})}
+					{formatClock24(props.punch.recordedTimeUtc, props.timeZone)}
 				</div>
 			</div>
 			<Show when={!props.punch.synced && props.punch.error}>

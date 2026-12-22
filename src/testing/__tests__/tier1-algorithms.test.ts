@@ -11,7 +11,7 @@ import {
 	getTypoRecommendation,
 	parseMt63Block,
 	redactPublicEntrantData,
-} from "../domain-algorithms.ts";
+} from "../../lib/domain-algorithms.ts";
 
 describe("Tier 1: Pure Unit Math, Algorithms & Parsers", () => {
 	// ==========================================================================

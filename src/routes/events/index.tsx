@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import { createSignal, For, Show } from "solid-js";
+import { For, Show } from "solid-js";
 import * as z from "zod";
 import DateBlock from "~/components/DateBlock";
 import FormSelect from "~/components/FormSelect";
@@ -10,6 +10,7 @@ import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { formatStartsIn } from "~/lib/events";
+import { pageHead } from "~/lib/head";
 import { getPublicEventsDirectory } from "~/public/public.functions";
 import {
 	DISCIPLINE_META,
@@ -24,6 +25,11 @@ const eventsSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/events/")({
+	head: () =>
+		pageHead(
+			"Events",
+			"Find upcoming, live and past races timed on ChekkPoint.",
+		),
 	validateSearch: eventsSearchSchema,
 	loader: () => getPublicEventsDirectory({ data: {} }),
 	component: EventsDirectoryPage,
@@ -56,13 +62,24 @@ function EventsDirectoryPage() {
 	const data = Route.useLoaderData();
 	const search = Route.useSearch();
 
-	const [query, setQuery] = createSignal(search().q ?? "");
-	const [discipline, setDiscipline] = createSignal<string>(
-		search().discipline ?? "all",
-	);
-	const [activeTab, setActiveTab] = createSignal<
-		"all" | "live" | "upcoming" | "past"
-	>(search().tab ?? "all");
+	const navigate = Route.useNavigate();
+	const query = () => search().q ?? "";
+	const discipline = () => search().discipline ?? "all";
+	const activeTab = () => search().tab ?? "all";
+	type EventsSearch = ReturnType<typeof search>;
+	const updateSearch = (patch: EventsSearch) =>
+		navigate({
+			search: (prev) => ({ ...prev, ...patch }),
+			replace: true,
+			resetScroll: false,
+		});
+	const setQuery = (q: string) => updateSearch({ q: q || undefined });
+	const setDiscipline = (value: string) =>
+		updateSearch({
+			discipline: PUBLIC_DISCIPLINES.find((d) => d === value),
+		});
+	const setActiveTab = (tab: NonNullable<EventsSearch["tab"]>) =>
+		updateSearch({ tab: tab === "all" ? undefined : tab });
 
 	const now = () => new Date(data().nowIso);
 
@@ -201,7 +218,7 @@ function EventsDirectoryPage() {
 				<Tabs
 					value={activeTab()}
 					onChange={(val) =>
-						setActiveTab(val as "all" | "live" | "upcoming" | "past")
+						setActiveTab(eventsSearchSchema.shape.tab.parse(val) ?? "all")
 					}
 				>
 					<TabsList class="mb-6 flex w-full flex-wrap sm:w-auto">

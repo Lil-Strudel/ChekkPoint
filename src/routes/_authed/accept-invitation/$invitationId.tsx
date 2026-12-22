@@ -16,18 +16,21 @@ export const Route = createFileRoute(
 function AcceptInvitation() {
 	const router = useRouter();
 	const params = Route.useParams();
-	const [error, setError] = createSignal<string>();
-
-	const [invitation] = createResource(
+	const [lookup] = createResource(
 		() => params().invitationId,
 		async (id) => {
 			const { data, error } = await authClient.organization.getInvitation({
 				query: { id },
 			});
-			if (error) setError(error.message ?? "Invitation not found");
-			return data;
+			return {
+				invitation: data ?? null,
+				error: error ? (error.message ?? "Invitation not found") : null,
+			};
 		},
 	);
+	const invitation = () => lookup()?.invitation;
+	const [respondError, setError] = createSignal<string>();
+	const error = () => respondError() ?? lookup()?.error;
 
 	const respond = async (accept: boolean) => {
 		const invitationId = params().invitationId;

@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import { createSignal, For, onCleanup } from "solid-js";
+import { For } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
+import { useNow } from "~/lib/use-now";
 import { formatStart } from "~/orgs/format";
 import { getWeekendHubOverview } from "~/race-control/race-control.functions";
 
@@ -34,9 +35,7 @@ function WeekendOverviewReadinessTab() {
 	const subEvents = () => data().subEvents;
 
 	// Live timer ticker for running gun clocks
-	const [now, setNow] = createSignal(new Date());
-	const timer = setInterval(() => setNow(new Date()), 1000);
-	onCleanup(() => clearInterval(timer));
+	const now = useNow();
 
 	return (
 		<div class="px-6 py-8 max-w-7xl mx-auto space-y-8">

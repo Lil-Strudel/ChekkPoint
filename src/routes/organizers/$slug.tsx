@@ -4,6 +4,7 @@ import DateBlock from "~/components/DateBlock";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
+import { pageHead } from "~/lib/head";
 import { getPublicOrganizerBySlug } from "~/public/public.functions";
 import {
 	DISCIPLINE_META,
@@ -14,6 +15,8 @@ import {
 export const Route = createFileRoute("/organizers/$slug")({
 	loader: ({ params }) =>
 		getPublicOrganizerBySlug({ data: { slug: params.slug } }),
+	head: ({ loaderData }) =>
+		pageHead(loaderData?.organization.name ?? "Organizer"),
 	component: PublicOrganizerHomePage,
 	notFoundComponent: OrganizerNotFound,
 });

@@ -11,7 +11,7 @@ import {
 	calculateSegmentPaceSecondsPerKm,
 	calculateTsdPenalty,
 	type SubSplitKind,
-} from "./domain-algorithms.ts";
+} from "../lib/domain-algorithms.ts";
 
 // ============================================================================
 // 1. DATA TYPES (MIRRORING SCHEMA.TS)

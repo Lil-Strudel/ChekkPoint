@@ -1005,16 +1005,19 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 			);
 		});
 
-		it("verifies account.tsx volunteer shift links point to specific event-groups route", () => {
+		it("verifies account.tsx volunteer shift links open that event group's logger", () => {
 			const accountTsx = fs.readFileSync(
 				path.resolve("src/routes/_authed/account.tsx"),
 				"utf-8",
 			);
-			assert.match(
-				accountTsx,
-				/\/orgs\/\$\{shift\.organizationSlug\}\/event-groups\/\$\{shift\.eventGroupSlug\}/,
-				"Volunteer shift link must point to /orgs/:organizationSlug/event-groups/:eventGroupSlug",
+			assert.ok(
+				accountTsx.includes(
+					'to="/orgs/$slug/event-groups/$eventGroupSlug/logger"',
+				),
+				"Volunteer shift link must be a typed Link to the event group's logger",
 			);
+			assert.match(accountTsx, /slug: shift\.organizationSlug/);
+			assert.match(accountTsx, /eventGroupSlug: shift\.eventGroupSlug/);
 		});
 	});
 
@@ -1038,7 +1041,7 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 			// SplitForm must reactively setTimingPointId when initialTimingPointId changes
 			assert.match(
 				splitBuilderTsx,
-				/createEffect\(\(\)\s*=>\s*\{\s*if\s*\(props\.initialTimingPointId\)\s*\{\s*setTimingPointId\(props\.initialTimingPointId\);\s*\}\s*\}\)/,
+				/on\(\s*\(\) => props\.initialTimingPointId,\s*\(id\) => id && setTimingPointId\(id\)/,
 				"SplitForm must use createEffect to reactively select newly created timing point",
 			);
 		});

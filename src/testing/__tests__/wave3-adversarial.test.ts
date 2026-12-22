@@ -1153,17 +1153,24 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 		});
 
 		it("verifies kiosk mode suppression of global navigation in __root.tsx", () => {
-			const rootFile = path.join(process.cwd(), "src/routes/__root.tsx");
-			assert.ok(fs.existsSync(rootFile), "src/routes/__root.tsx must exist");
-			const content = fs.readFileSync(rootFile, "utf-8");
-			assert.ok(
-				content.includes("isLogger"),
-				"__root.tsx must define reactive isLogger check",
+			const root = fs.readFileSync(
+				path.join(process.cwd(), "src/routes/__root.tsx"),
+				"utf-8",
+			);
+			const logger = fs.readFileSync(
+				path.join(
+					process.cwd(),
+					"src/routes/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger.tsx",
+				),
+				"utf-8",
 			);
 			assert.ok(
-				content.includes(".endsWith('/logger')") ||
-					content.includes('.endsWith("/logger")'),
-				"__root.tsx must check for path ending with /logger",
+				logger.includes("staticData: { hideChrome: true }"),
+				"logger route must opt out of the site chrome via staticData",
+			);
+			assert.ok(
+				root.includes("staticData.hideChrome"),
+				"__root.tsx must hide Header and Footer from matched routes' staticData",
 			);
 		});
 
@@ -1362,17 +1369,6 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			assert.ok(
 				code.includes("Official Aid Station Backup & Custody Sheet"),
 				"stations/$timingPointId.tsx must render official print header",
-			);
-		});
-
-		it("verifies kiosk mode supports both /logger and /logger/ trailing slash in __root.tsx", () => {
-			const rootPath = path.join(process.cwd(), "src/routes/__root.tsx");
-			const code = fs.readFileSync(rootPath, "utf-8");
-
-			assert.ok(
-				code.includes('.endsWith("/logger")') &&
-					code.includes('.endsWith("/logger/")'),
-				"__root.tsx must check both .endsWith('/logger') and .endsWith('/logger/')",
 			);
 		});
 	});

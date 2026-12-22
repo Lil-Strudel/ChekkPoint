@@ -36,8 +36,9 @@ export default function LiveEventCard(props: {
 		const b = lookupBib().trim();
 		if (!b) return;
 		navigate({
-			to: "/events/$slug/results",
+			to: "/events/$slug/entrants",
 			params: { slug: props.group.slug },
+			search: { q: b },
 		});
 	};
 

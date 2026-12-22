@@ -1,6 +1,4 @@
 import * as z from "zod";
-import { instant } from "../lib/time-schemas.ts";
-import { eventGroupSlugParams } from "../race-control/race-control.shared.ts";
 import {
 	calculateDwellSeconds,
 	calculateSegmentPaceSecondsPerKm,
@@ -12,7 +10,9 @@ import {
 	parseMt63Block,
 	type SubSplitKind,
 	type TypoRecommendation,
-} from "../testing/domain-algorithms.ts";
+} from "../lib/domain-algorithms.ts";
+import { instant } from "../lib/time-schemas.ts";
+import { eventGroupSlugParams } from "../race-control/race-control.shared.ts";
 
 export {
 	calculateDwellSeconds,
@@ -206,6 +206,7 @@ export interface StationCrossCheckData {
 		name: string;
 		slug: string;
 		discipline: string;
+		timeZone: string;
 	};
 	zones: {
 		expectedNext: StationEntrantCard[];
@@ -261,6 +262,7 @@ export interface NetControlSarData {
 		name: string;
 		slug: string;
 		discipline: string;
+		timeZone: string;
 	};
 	selectedEventId?: string;
 	funnel: CourseSegmentFunnel[];
@@ -338,6 +340,7 @@ export interface EntrantEmergencyDossier {
 export interface FieldLoggerData {
 	eventGroupId: string;
 	eventGroupName: string;
+	timeZone: string;
 	stations: StationCustodyOverview[];
 	candidateBibs: string[];
 	entrants: Array<{

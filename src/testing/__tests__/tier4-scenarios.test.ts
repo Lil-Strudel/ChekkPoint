@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import {
 	calculateTsdPenalty,
 	redactPublicEntrantData,
-} from "../domain-algorithms.ts";
+} from "../../lib/domain-algorithms.ts";
 import {
 	type CourseSplit,
 	TestDatabase,

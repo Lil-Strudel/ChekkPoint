@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { For } from "solid-js";
+import { pageHead } from "~/lib/head";
 import { Badge } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import { Card } from "../components/ui/card";
 
 export const Route = createFileRoute("/about")({
+	head: () => pageHead("About"),
 	component: About,
 });
 

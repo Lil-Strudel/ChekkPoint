@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
-import { createSignal, For, onCleanup, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import {
@@ -22,6 +22,8 @@ import {
 } from "~/field-ops/field-ops.functions";
 import type { StationEntrantCard } from "~/field-ops/field-ops.shared";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
+import { useNow } from "~/lib/use-now";
+import { formatClock24, formatStart } from "~/orgs/format";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/stations/$timingPointId",
@@ -48,17 +50,6 @@ function formatDwellHms(seconds: number | null | undefined): string {
 	return `${m}m ${s.toString().padStart(2, "0")}s`;
 }
 
-function formatTimeOnly(time: Date | string | null | undefined): string {
-	if (!time) return "—";
-	const d = new Date(time);
-	return d.toLocaleTimeString([], {
-		hour12: false,
-		hour: "2-digit",
-		minute: "2-digit",
-		second: "2-digit",
-	});
-}
-
 function StationCrossCheckBoardPage() {
 	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
@@ -75,9 +66,7 @@ function StationCrossCheckBoardPage() {
 	const [isSubmitting, setIsSubmitting] = createSignal(false);
 
 	// Live ticker for dwell timer
-	const [now, setNow] = createSignal(new Date());
-	const ticker = setInterval(() => setNow(new Date()), 1000);
-	onCleanup(() => clearInterval(ticker));
+	const now = useNow();
 
 	const handleQuickAction = async (
 		entrantId: string,
@@ -247,6 +236,7 @@ function StationCrossCheckBoardPage() {
 								<For each={zones().expectedNext}>
 									{(runner) => (
 										<BibGridCard
+											timeZone={eventGroup().timeZone}
 											runner={runner}
 											zone="expected"
 											onQuickAction={handleQuickAction}
@@ -285,6 +275,7 @@ function StationCrossCheckBoardPage() {
 								<For each={zones().inStationNow}>
 									{(runner) => (
 										<BibGridCard
+											timeZone={eventGroup().timeZone}
 											runner={runner}
 											zone="in_station"
 											now={now()}
@@ -324,6 +315,7 @@ function StationCrossCheckBoardPage() {
 								<For each={zones().departed}>
 									{(runner) => (
 										<BibGridCard
+											timeZone={eventGroup().timeZone}
 											runner={runner}
 											zone="departed"
 											onQuickAction={handleQuickAction}
@@ -365,6 +357,7 @@ function StationCrossCheckBoardPage() {
 								<For each={zones().stoppedDnf}>
 									{(runner) => (
 										<BibGridCard
+											timeZone={eventGroup().timeZone}
 											runner={runner}
 											zone="stopped"
 											onQuickAction={handleQuickAction}
@@ -437,20 +430,25 @@ function StationCrossCheckBoardPage() {
 												</td>
 												<td class="py-2.5 px-4 text-center font-mono tabular-nums text-muted-foreground">
 													{r.projectedArrivalUtc
-														? formatTimeOnly(r.projectedArrivalUtc)
+														? formatClock24(
+																r.projectedArrivalUtc,
+																eventGroup().timeZone,
+															)
 														: "—"}
 												</td>
 												<td class="py-2.5 px-4 text-center font-mono tabular-nums">
 													{r.inTime ? (
 														<span class="text-forest font-semibold">
-															{formatTimeOnly(r.inTime)}
+															{formatClock24(r.inTime, eventGroup().timeZone)}
 														</span>
 													) : (
 														"—"
 													)}
 												</td>
 												<td class="py-2.5 px-4 text-center font-mono tabular-nums">
-													{r.outTime ? formatTimeOnly(r.outTime) : "—"}
+													{r.outTime
+														? formatClock24(r.outTime, eventGroup().timeZone)
+														: "—"}
 												</td>
 												<td class="py-2.5 px-4 text-center font-mono tabular-nums">
 													{r.inTime && !r.outTime ? (
@@ -528,8 +526,7 @@ function StationCrossCheckBoardPage() {
 							Official Aid Station Backup & Custody Sheet
 						</h1>
 						<span class="font-mono text-xs">
-							{new Date().toLocaleDateString()}{" "}
-							{new Date().toLocaleTimeString([], { hour12: false })}
+							{formatStart(now(), eventGroup().timeZone)}
 						</span>
 					</div>
 					<p class="text-xs mt-1">
@@ -609,14 +606,21 @@ function StationCrossCheckBoardPage() {
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center font-mono">
 										{r.projectedArrivalUtc
-											? formatTimeOnly(r.projectedArrivalUtc)
+											? formatClock24(
+													r.projectedArrivalUtc,
+													eventGroup().timeZone,
+												)
 											: "—"}
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center font-mono">
-										{r.inTime ? formatTimeOnly(r.inTime) : "[   :   ]"}
+										{r.inTime
+											? formatClock24(r.inTime, eventGroup().timeZone)
+											: "[   :   ]"}
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center font-mono">
-										{r.outTime ? formatTimeOnly(r.outTime) : "[   :   ]"}
+										{r.outTime
+											? formatClock24(r.outTime, eventGroup().timeZone)
+											: "[   :   ]"}
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center font-mono">
 										{r.dwellSeconds != null
@@ -655,6 +659,7 @@ function StationCrossCheckBoardPage() {
 function BibGridCard(props: {
 	runner: StationEntrantCard;
 	zone: "expected" | "in_station" | "departed" | "stopped";
+	timeZone: string;
 	now?: Date;
 	onQuickAction: (
 		entrantId: string,
@@ -721,10 +726,12 @@ function BibGridCard(props: {
 						</span>
 					</Show>
 					<Show when={props.zone === "expected" && r().projectedArrivalUtc}>
-						<span>Est: {formatTimeOnly(r().projectedArrivalUtc)}</span>
+						<span>
+							Est: {formatClock24(r().projectedArrivalUtc, props.timeZone)}
+						</span>
 					</Show>
 					<Show when={props.zone === "departed" && r().outTime}>
-						<span>Out: {formatTimeOnly(r().outTime)}</span>
+						<span>Out: {formatClock24(r().outTime, props.timeZone)}</span>
 					</Show>
 					<Show when={props.zone === "stopped"}>
 						<span class="text-destructive font-semibold">Stopped</span>

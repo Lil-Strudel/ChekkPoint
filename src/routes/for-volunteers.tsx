@@ -4,8 +4,14 @@ import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
+import { pageHead } from "~/lib/head";
 
 export const Route = createFileRoute("/for-volunteers")({
+	head: () =>
+		pageHead(
+			"For volunteers",
+			"Log runners in and out of your station, online or off.",
+		),
 	component: ForVolunteersPage,
 });
 

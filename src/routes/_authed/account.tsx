@@ -11,7 +11,7 @@ import { authClient } from "~/auth/client";
 import EmptyState from "~/components/EmptyState";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
-import { Button } from "~/components/ui/button";
+import { Button, buttonVariants } from "~/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -640,21 +640,36 @@ function Account() {
 														<div class="flex items-center justify-end gap-1.5">
 															<For each={shift.timingPoints}>
 																{(tp) => (
-																	<a
-																		href={`/orgs/${shift.organizationSlug}/event-groups/${shift.eventGroupSlug}`}
-																		class="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground hover:bg-secondary/80 transition-colors"
+																	<Link
+																		to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
+																		params={{
+																			slug: shift.organizationSlug,
+																			eventGroupSlug: shift.eventGroupSlug,
+																		}}
+																		search={{ station: tp.code }}
+																		class={buttonVariants({
+																			variant: "secondary",
+																			size: "sm",
+																		})}
 																	>
-																		Log {tp.code} ↗
-																	</a>
+																		Log {tp.code}
+																	</Link>
 																)}
 															</For>
 															<Show when={shift.timingPoints.length === 0}>
-																<a
-																	href={`/orgs/${shift.organizationSlug}/event-groups/${shift.eventGroupSlug}`}
-																	class="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground hover:bg-secondary/80 transition-colors"
+																<Link
+																	to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
+																	params={{
+																		slug: shift.organizationSlug,
+																		eventGroupSlug: shift.eventGroupSlug,
+																	}}
+																	class={buttonVariants({
+																		variant: "secondary",
+																		size: "sm",
+																	})}
 																>
-																	Open Logger ↗
-																</a>
+																	Open logger
+																</Link>
 															</Show>
 														</div>
 													</TableCell>
@@ -694,7 +709,7 @@ function Account() {
 											<span>
 												{key.name || "Hardware Key"}{" "}
 												<span class="text-muted-foreground text-xs">
-													added {new Date(key.createdAt).toLocaleDateString()}
+													added {formatDay(key.createdAt)}
 												</span>
 											</span>
 											<Button

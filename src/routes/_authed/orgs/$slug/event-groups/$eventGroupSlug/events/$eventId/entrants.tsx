@@ -23,6 +23,7 @@ import {
 import { uploadEntrants } from "~/entrants/entrants.functions";
 import { type ImportRow, importRowInput } from "~/entrants/entrants.shared";
 import { csvRecords } from "~/lib/csv";
+import { utcToZonedLocal, zonedLocalToUtc } from "~/lib/zoned-time";
 import { formatClock, formatStart } from "~/orgs/format";
 import {
 	checkInEntrantFn,
@@ -267,12 +268,18 @@ function SubEventEntrantsCheckInTab() {
 		setEditDivision(entrant.division);
 		setEditSchedStart(
 			entrant.scheduledStartTime
-				? new Date(entrant.scheduledStartTime).toISOString().slice(0, 16)
+				? utcToZonedLocal(
+						new Date(entrant.scheduledStartTime),
+						data().eventGroup.timeZone,
+					)
 				: "",
 		);
 		setEditActualStart(
 			entrant.actualStartTime
-				? new Date(entrant.actualStartTime).toISOString().slice(0, 16)
+				? utcToZonedLocal(
+						new Date(entrant.actualStartTime),
+						data().eventGroup.timeZone,
+					)
 				: "",
 		);
 
@@ -357,10 +364,16 @@ function SubEventEntrantsCheckInTab() {
 					rfidCode: editRfid().trim() || null,
 					division: editDivision().trim(),
 					scheduledStartTime: editSchedStart()
-						? new Date(editSchedStart()).toISOString()
+						? zonedLocalToUtc(
+								editSchedStart(),
+								data().eventGroup.timeZone,
+							).toISOString()
 						: null,
 					actualStartTime: editActualStart()
-						? new Date(editActualStart()).toISOString()
+						? zonedLocalToUtc(
+								editActualStart(),
+								data().eventGroup.timeZone,
+							).toISOString()
 						: null,
 					participantData: participantDataPayload,
 					emergencyContactPersonId: current.emergencyContactPersonId,

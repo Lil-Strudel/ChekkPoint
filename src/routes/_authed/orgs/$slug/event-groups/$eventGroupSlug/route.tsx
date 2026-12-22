@@ -2,7 +2,7 @@ import {
 	createFileRoute,
 	Link,
 	Outlet,
-	useLocation,
+	useMatchRoute,
 	useRouter,
 } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
@@ -39,7 +39,6 @@ function EventGroupWorkspaceLayout() {
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
 	const router = useRouter();
-	const location = useLocation();
 
 	const group = () => data().eventGroup;
 	const org = () => data().organization;
@@ -87,19 +86,14 @@ function EventGroupWorkspaceLayout() {
 		}
 	};
 
-	// Determine if currently in weekend hub vs specific sub-event
-	const isWeekendHub = () => {
-		const path = location().pathname;
-		return (
-			path ===
-				`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}` ||
-			path ===
-				`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/` ||
-			path.includes(
-				`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/rules-staff`,
-			)
-		);
-	};
+	const matchRoute = useMatchRoute();
+	const isHubOverview = matchRoute({
+		to: "/orgs/$slug/event-groups/$eventGroupSlug",
+	});
+	const isRulesStaff = matchRoute({
+		to: "/orgs/$slug/event-groups/$eventGroupSlug/rules-staff",
+	});
+	const isWeekendHub = () => Boolean(isHubOverview() || isRulesStaff());
 
 	return (
 		<div class="flex flex-col min-h-full w-full bg-background text-foreground">

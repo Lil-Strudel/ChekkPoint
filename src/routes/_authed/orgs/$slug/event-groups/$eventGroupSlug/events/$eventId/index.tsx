@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
-import { createSignal, For, onCleanup, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -12,6 +12,8 @@ import {
 import { Input } from "~/components/ui/input";
 import { Switch, SwitchControl } from "~/components/ui/switch";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
+import { useNow } from "~/lib/use-now";
+import { utcToZonedLocal, zonedLocalToUtc } from "~/lib/zoned-time";
 import { formatClock, formatStart } from "~/orgs/format";
 import {
 	backyardCloseYardFn,
@@ -58,9 +60,7 @@ function SubEventOverviewGunStartTab() {
 	const access = () => data().access;
 
 	// Live ticker
-	const [now, setNow] = createSignal(new Date());
-	const ticker = setInterval(() => setNow(new Date()), 1000);
-	onCleanup(() => clearInterval(ticker));
+	const now = useNow();
 
 	const hasStarted = () => Boolean(event().actualStartIso);
 	const elapsedSeconds = () => {
@@ -171,7 +171,7 @@ function SubEventOverviewGunStartTab() {
 
 	// TSD Rally
 	const [tsdBaseStart, setTsdBaseStart] = createSignal(
-		event().scheduledStartIso.slice(0, 16),
+		utcToZonedLocal(new Date(event().scheduledStartIso), group().timeZone),
 	);
 	const [tsdInterval, setTsdInterval] = createSignal(60);
 	const [isGeneratingTsd, setIsGeneratingTsd] = createSignal(false);
@@ -186,7 +186,10 @@ function SubEventOverviewGunStartTab() {
 			const res = await tsdGenerateIntervalsFn({
 				data: {
 					eventId: event().id,
-					baseStartTimeUtc: new Date(tsdBaseStart()).toISOString(),
+					baseStartTimeUtc: zonedLocalToUtc(
+						tsdBaseStart(),
+						group().timeZone,
+					).toISOString(),
 					intervalSeconds: tsdInterval(),
 				},
 			});

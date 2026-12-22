@@ -12,6 +12,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
+import { pageHead } from "~/lib/head";
 import { getPublicAthleteById } from "~/public/public.functions";
 import {
 	DISCIPLINE_META,
@@ -24,6 +25,8 @@ import {
 export const Route = createFileRoute("/athletes/$personId")({
 	loader: ({ params }) =>
 		getPublicAthleteById({ data: { personId: params.personId } }),
+	head: ({ loaderData }) =>
+		pageHead(loaderData?.person.displayName ?? "Athlete"),
 	component: PublicAthleteHomePage,
 	notFoundComponent: AthleteNotFound,
 });

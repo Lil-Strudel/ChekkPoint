@@ -1,9 +1,6 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/solid-router";
-import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import EntrantTelemetryView, {
-	getFollowedBibs,
-	toggleFollowBib,
-} from "~/components/EntrantTelemetryView";
+import { For, Show } from "solid-js";
+import { EntrantTelemetrySheetContent } from "~/components/EntrantTelemetryView";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import {
@@ -13,6 +10,8 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "~/components/ui/sheet";
+import { EventViewerProvider, useEventViewer } from "~/events/event-viewer";
+import { pageHead } from "~/lib/head";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 import { getPublicEventGroupBySlug } from "~/public/public.functions";
 import { DISCIPLINE_META } from "~/public/public.shared";
@@ -29,6 +28,7 @@ export const Route = createFileRoute("/events/$slug")({
 			staffBridge,
 		};
 	},
+	head: ({ loaderData }) => pageHead(loaderData?.eventGroup.name ?? "Event"),
 	component: EventGroupLayout,
 	notFoundComponent: EventGroupNotFound,
 });
@@ -42,6 +42,15 @@ const subNavItems = [
 ] as const;
 
 function EventGroupLayout() {
+	const params = Route.useParams();
+	return (
+		<EventViewerProvider eventGroupSlug={params().slug}>
+			<EventGroupLayoutContent />
+		</EventViewerProvider>
+	);
+}
+
+function EventGroupLayoutContent() {
 	useAutoRefresh(30_000);
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
@@ -60,50 +69,13 @@ function EventGroupLayout() {
 		};
 	};
 
-	const [followedBibs, setFollowedBibs] = createSignal<string[]>([]);
-	const [activeTelemetryEntrantId, setActiveTelemetryEntrantId] = createSignal<
-		string | null
-	>(null);
-
-	// Sync followed bibs from localStorage
-	const refreshFollowed = () => {
-		setFollowedBibs(getFollowedBibs(params().slug));
-	};
-
-	onMount(() => {
-		refreshFollowed();
-
-		const handleWatchlistChange = (e: Event) => {
-			const detail = (e as CustomEvent).detail;
-			if (detail?.slug === params().slug) {
-				setFollowedBibs(detail.bibs || []);
-			}
-		};
-
-		const handleOpenTelemetry = (e: Event) => {
-			const detail = (e as CustomEvent).detail;
-			if (detail?.entrantId) {
-				setActiveTelemetryEntrantId(detail.entrantId);
-			}
-		};
-
-		window.addEventListener(
-			"chekkpoint:watchlist-updated",
-			handleWatchlistChange,
-		);
-		window.addEventListener("chekkpoint:open-telemetry", handleOpenTelemetry);
-
-		onCleanup(() => {
-			window.removeEventListener(
-				"chekkpoint:watchlist-updated",
-				handleWatchlistChange,
-			);
-			window.removeEventListener(
-				"chekkpoint:open-telemetry",
-				handleOpenTelemetry,
-			);
-		});
-	});
+	const {
+		followedBibs,
+		toggleFollow,
+		telemetryEntrantId,
+		openTelemetry,
+		closeTelemetry,
+	} = useEventViewer();
 
 	const formatStartEnd = () => {
 		const start = new Date(group().startDate);
@@ -132,12 +104,6 @@ function EventGroupLayout() {
 				};
 			})
 			.filter(Boolean);
-	};
-
-	const handleChipClick = (entrantId?: string) => {
-		if (entrantId) {
-			setActiveTelemetryEntrantId(entrantId);
-		}
 	};
 
 	return (
@@ -219,7 +185,9 @@ function EventGroupLayout() {
 								<div class="inline-flex items-center rounded-lg border border-border bg-background hover:border-forest/50 hover:bg-forest/5 text-xs text-foreground shadow-2xs">
 									<button
 										type="button"
-										onClick={() => handleChipClick(item.entrantId)}
+										onClick={() =>
+											item.entrantId && openTelemetry(item.entrantId)
+										}
 										class="inline-flex items-center gap-2 py-1 pl-2.5 pr-1 cursor-pointer"
 									>
 										<span class="font-mono font-bold text-forest tabular-nums">
@@ -234,7 +202,7 @@ function EventGroupLayout() {
 									</button>
 									<button
 										type="button"
-										onClick={() => toggleFollowBib(params().slug, item.bib)}
+										onClick={() => toggleFollow(item.bib)}
 										class="py-1 pl-1 pr-2.5 text-muted-foreground hover:text-destructive text-sm leading-none cursor-pointer"
 										title="Unfollow"
 										aria-label={`Unfollow #${item.bib}`}
@@ -313,9 +281,9 @@ function EventGroupLayout() {
 
 			{/* Slide-Over Telemetry Sheet */}
 			<Sheet
-				open={Boolean(activeTelemetryEntrantId())}
+				open={Boolean(telemetryEntrantId())}
 				onOpenChange={(open) => {
-					if (!open) setActiveTelemetryEntrantId(null);
+					if (!open) closeTelemetry();
 				}}
 			>
 				<SheetContent side="right" class="w-full sm:max-w-2xl overflow-y-auto">
@@ -326,13 +294,12 @@ function EventGroupLayout() {
 							windows.
 						</SheetDescription>
 					</SheetHeader>
-					<Show when={activeTelemetryEntrantId()}>
+					<Show when={telemetryEntrantId()}>
 						{(entrantId) => (
-							<EntrantTelemetryView
+							<EntrantTelemetrySheetContent
 								slug={params().slug}
 								entrantId={entrantId()}
-								isSheet={true}
-								onClose={() => setActiveTelemetryEntrantId(null)}
+								onClose={closeTelemetry}
 							/>
 						)}
 					</Show>

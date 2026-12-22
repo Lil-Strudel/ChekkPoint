@@ -68,6 +68,22 @@ export function formatClock(
 	}).format(d);
 }
 
+/** 24-hour HH:MM:SS, the format field crews write on paper sheets. */
+export function formatClock24(
+	date: Date | string | number | null | undefined,
+	timeZone: string,
+): string {
+	const d = toValidDate(date);
+	if (!d) return "—";
+	return new Intl.DateTimeFormat(LOCALE, {
+		timeZone: timeZone || "UTC",
+		hourCycle: "h23",
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+	}).format(d);
+}
+
 export function milesToMeters(milesVal: number): number {
 	return milesVal * METERS_PER_MILE;
 }

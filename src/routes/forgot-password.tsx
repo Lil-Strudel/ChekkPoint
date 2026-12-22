@@ -9,8 +9,10 @@ import {
 	TextFieldInput,
 	TextFieldLabel,
 } from "~/components/ui/text-field";
+import { pageHead } from "~/lib/head";
 
 export const Route = createFileRoute("/forgot-password")({
+	head: () => pageHead("Forgot password"),
 	component: ForgotPassword,
 });
 

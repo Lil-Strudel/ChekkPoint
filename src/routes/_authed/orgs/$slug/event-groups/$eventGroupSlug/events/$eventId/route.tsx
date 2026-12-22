@@ -3,7 +3,7 @@ import {
 	getRouteApi,
 	Link,
 	Outlet,
-	useLocation,
+	useMatchRoute,
 	useNavigate,
 	useRouter,
 } from "@tanstack/solid-router";
@@ -47,7 +47,6 @@ export const Route = createFileRoute(
 function SubEventShellLayout() {
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
-	const location = useLocation();
 
 	const event = () => data().event;
 	const eventGroup = () => data().eventGroup;
@@ -113,18 +112,14 @@ function SubEventShellLayout() {
 		}
 	};
 
-	const basePath = () =>
-		`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/events/${params().eventId}`;
-
-	const isOverviewActive = () => {
-		const path = location().pathname;
-		return path === basePath() || path === `${basePath()}/`;
-	};
-
-	const isCourseActive = () => location().pathname.endsWith("/course");
-	const isEntrantsActive = () => location().pathname.endsWith("/entrants");
-	const isSarActive = () => location().pathname.endsWith("/sar");
-	const isAuditActive = () => location().pathname.endsWith("/audit");
+	const matchRoute = useMatchRoute();
+	const sectionRoute =
+		"/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId";
+	const isOverviewActive = matchRoute({ to: sectionRoute });
+	const isCourseActive = matchRoute({ to: `${sectionRoute}/course` });
+	const isEntrantsActive = matchRoute({ to: `${sectionRoute}/entrants` });
+	const isSarActive = matchRoute({ to: `${sectionRoute}/sar` });
+	const isAuditActive = matchRoute({ to: `${sectionRoute}/audit` });
 
 	return (
 		<div class="flex flex-col min-h-full w-full bg-background text-foreground">

@@ -10,8 +10,10 @@ import {
 	TextFieldInput,
 	TextFieldLabel,
 } from "~/components/ui/text-field";
+import { pageHead } from "~/lib/head";
 
 export const Route = createFileRoute("/reset-password")({
+	head: () => pageHead("Reset password"),
 	validateSearch: z.object({
 		token: z.string().optional().catch(undefined),
 	}),

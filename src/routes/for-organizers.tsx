@@ -4,6 +4,7 @@ import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { pageHead } from "~/lib/head";
 import {
 	DISCIPLINE_META,
 	PUBLIC_DISCIPLINES,
@@ -11,6 +12,11 @@ import {
 } from "~/public/public.shared";
 
 export const Route = createFileRoute("/for-organizers")({
+	head: () =>
+		pageHead(
+			"For organizers",
+			"Run checkpoints, cutoffs and search-and-rescue triage from one live timing system.",
+		),
 	component: ForOrganizersPage,
 });
 

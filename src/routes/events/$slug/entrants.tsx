@@ -1,10 +1,7 @@
 import { createFileRoute, getRouteApi } from "@tanstack/solid-router";
-import { createSignal, For, onCleanup, onMount } from "solid-js";
-import {
-	getFollowedBibs,
-	openTelemetrySheet,
-	toggleFollowBib,
-} from "~/components/EntrantTelemetryView";
+import { createSignal, For } from "solid-js";
+import * as z from "zod";
+import FollowStar from "~/components/FollowStar";
 import FormSelect from "~/components/FormSelect";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
@@ -17,47 +14,34 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
+import { useEventViewer } from "~/events/event-viewer";
 import { DISCIPLINE_META, ENTRANT_STATUS_META } from "~/public/public.shared";
 
 const parentRoute = getRouteApi("/events/$slug");
 
 export const Route = createFileRoute("/events/$slug/entrants")({
+	validateSearch: z.object({
+		q: z.coerce.string().max(100).optional().catch(undefined),
+	}),
 	component: EventGroupEntrantsPage,
 });
 
 function EventGroupEntrantsPage() {
 	const data = parentRoute.useLoaderData();
 
-	const [searchQuery, setSearchQuery] = createSignal("");
+	const search = Route.useSearch();
+	const navigate = Route.useNavigate();
+	const searchQuery = () => search().q ?? "";
+	const setSearchQuery = (q: string) =>
+		navigate({
+			search: (prev) => ({ ...prev, q: q || undefined }),
+			replace: true,
+			resetScroll: false,
+		});
 	const [subEventFilter, setSubEventFilter] = createSignal("all");
 	const [statusFilter, setStatusFilter] = createSignal("all");
-	const [followedBibs, setFollowedBibs] = createSignal<string[]>([]);
 
-	const refreshFollowed = () => {
-		setFollowedBibs(getFollowedBibs(data().eventGroup.slug));
-	};
-
-	onMount(() => {
-		refreshFollowed();
-		const handleWatchlistChange = (e: Event) => {
-			const detail = (e as CustomEvent).detail;
-			if (detail?.slug === data().eventGroup.slug) {
-				setFollowedBibs(detail.bibs || []);
-			}
-		};
-		window.addEventListener(
-			"chekkpoint:watchlist-updated",
-			handleWatchlistChange,
-		);
-		onCleanup(() => {
-			window.removeEventListener(
-				"chekkpoint:watchlist-updated",
-				handleWatchlistChange,
-			);
-		});
-	});
-
-	const isFollowed = (bib: string) => followedBibs().includes(bib);
+	const { isFollowed, toggleFollow, openTelemetry } = useEventViewer();
 
 	const disc = () => DISCIPLINE_META[data().eventGroup.discipline];
 
@@ -161,40 +145,30 @@ function EventGroupEntrantsPage() {
 							const st = ENTRANT_STATUS_META[ent.status];
 							return (
 								<TableRow
-									onClick={() => openTelemetrySheet(ent.id)}
+									onClick={() => openTelemetry(ent.id)}
 									class="cursor-pointer hover:bg-forest/5"
 								>
-									<TableCell
-										class="p-2 text-center"
-										onClick={(e) => {
-											e.stopPropagation();
-											toggleFollowBib(
-												data().eventGroup.slug,
-												ent.competitorNumber,
-											);
-										}}
-									>
-										<button
-											type="button"
-											class={`cursor-pointer text-base leading-none ${
-												isFollowed(ent.competitorNumber)
-													? "text-forest font-bold"
-													: "text-muted-foreground/60 hover:text-foreground"
-											}`}
-											title={
-												isFollowed(ent.competitorNumber) ? "Unfollow" : "Follow"
-											}
-										>
-											{isFollowed(ent.competitorNumber) ? "★" : "☆"}
-										</button>
+									<TableCell class="p-2 text-center">
+										<FollowStar
+											bib={ent.competitorNumber}
+											followed={isFollowed(ent.competitorNumber)}
+											onToggle={() => toggleFollow(ent.competitorNumber)}
+										/>
 									</TableCell>
 									<TableCell class="font-bold tabular-nums text-forest">
 										#{ent.competitorNumber}
 									</TableCell>
 									<TableCell class="font-semibold">
-										<span class="text-foreground hover:text-forest">
+										<button
+											type="button"
+											class="cursor-pointer rounded-sm text-left text-foreground hover:text-forest focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40"
+											onClick={(event) => {
+												event.stopPropagation();
+												openTelemetry(ent.id);
+											}}
+										>
 											{ent.displayName}
-										</span>
+										</button>
 									</TableCell>
 									<TableCell class="text-muted-foreground">
 										{ent.division}
