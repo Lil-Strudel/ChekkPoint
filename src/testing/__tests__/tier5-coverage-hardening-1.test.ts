@@ -200,7 +200,7 @@ describe("Tier 5 Adversarial Coverage Hardening — Audit CQRS & Field Operation
 			);
 			assert.ok(audit !== undefined);
 			assert.equal(audit.action, "REBUILT");
-			assert.equal((audit.newState as any)?.count, 0);
+			assert.equal(audit.newState?.count, 0);
 		});
 
 		it("purges read-plane splits when all raw events for a runner are marked rejected_invalid", () => {

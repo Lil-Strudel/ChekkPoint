@@ -390,14 +390,14 @@ export class TestDatabase {
 		let segmentPaceSecondsPerKm: number | null = null;
 		const prevSplits = this.scoredSplitTimes
 			.filter((s) => s.entrantId === entrant.id)
-			.map((s) => ({
-				splitTime: s,
-				courseSplit: this.courseSplits.find((cs) => cs.id === s.courseSplitId)!,
-			}))
-			.filter(
-				(x) =>
-					x.courseSplit && x.courseSplit.sequenceOrder < split.sequenceOrder,
-			)
+			.flatMap((s) => {
+				const courseSplit = this.courseSplits.find(
+					(cs) => cs.id === s.courseSplitId,
+				);
+				return courseSplit && courseSplit.sequenceOrder < split.sequenceOrder
+					? [{ splitTime: s, courseSplit }]
+					: [];
+			})
 			.sort(
 				(a, b) => b.courseSplit.sequenceOrder - a.courseSplit.sequenceOrder,
 			);
@@ -658,12 +658,8 @@ export class TestDatabase {
 			const splits = this.scoredSplitTimes
 				.filter((s) => s.entrantId === entrant.id)
 				.sort((a, b) => {
-					const csa = this.courseSplits.find(
-						(cs) => cs.id === a.courseSplitId,
-					)!;
-					const csb = this.courseSplits.find(
-						(cs) => cs.id === b.courseSplitId,
-					)!;
+					const csa = this.courseSplits.find((cs) => cs.id === a.courseSplitId);
+					const csb = this.courseSplits.find((cs) => cs.id === b.courseSplitId);
 					return (csa?.sequenceOrder ?? 0) - (csb?.sequenceOrder ?? 0);
 				});
 

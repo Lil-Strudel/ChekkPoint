@@ -87,7 +87,8 @@ class CourseSplitStoreOracle {
 
 		// Step 1: Shift to negative temporary sequence orders to avoid index collisions
 		for (let i = 0; i < courseSplitsList.length; i++) {
-			const target = this.splits.find((s) => s.id === courseSplitsList[i].id)!;
+			const target = this.splits.find((s) => s.id === courseSplitsList[i].id);
+			assert.ok(target);
 			const tempOrder = -1000 - i;
 			this.assertUniqueConstraint(target.courseId, tempOrder, target.id);
 			target.sequenceOrder = tempOrder;
@@ -95,7 +96,8 @@ class CourseSplitStoreOracle {
 
 		// Step 2: Write final contiguous positive sequence orders 1..N
 		for (let i = 0; i < courseSplitsList.length; i++) {
-			const target = this.splits.find((s) => s.id === courseSplitsList[i].id)!;
+			const target = this.splits.find((s) => s.id === courseSplitsList[i].id);
+			assert.ok(target);
 			const finalOrder = i + 1;
 			this.assertUniqueConstraint(target.courseId, finalOrder, target.id);
 			target.sequenceOrder = finalOrder;
@@ -125,7 +127,8 @@ class CourseSplitStoreOracle {
 
 		// Directly update positive sequence orders without intermediate negative parking
 		for (let i = 0; i < courseSplitsList.length; i++) {
-			const target = this.splits.find((s) => s.id === courseSplitsList[i].id)!;
+			const target = this.splits.find((s) => s.id === courseSplitsList[i].id);
+			assert.ok(target);
 			const finalOrder = i + 1;
 			this.assertUniqueConstraint(target.courseId, finalOrder, target.id);
 			target.sequenceOrder = finalOrder;
@@ -156,7 +159,8 @@ class CourseSplitStoreOracle {
 
 		// Negative offset park
 		for (let i = 0; i < courseSplitsList.length; i++) {
-			const target = this.splits.find((s) => s.id === courseSplitsList[i].id)!;
+			const target = this.splits.find((s) => s.id === courseSplitsList[i].id);
+			assert.ok(target);
 			const tempOrder = -1000 - i;
 			this.assertUniqueConstraint(target.courseId, tempOrder, target.id);
 			target.sequenceOrder = tempOrder;
@@ -164,7 +168,8 @@ class CourseSplitStoreOracle {
 
 		// Final 1..N order
 		for (let i = 0; i < courseSplitsList.length; i++) {
-			const target = this.splits.find((s) => s.id === courseSplitsList[i].id)!;
+			const target = this.splits.find((s) => s.id === courseSplitsList[i].id);
+			assert.ok(target);
 			const finalOrder = i + 1;
 			this.assertUniqueConstraint(target.courseId, finalOrder, target.id);
 			target.sequenceOrder = finalOrder;
@@ -186,13 +191,15 @@ class CourseSplitStoreOracle {
 		const remaining = this.getSplits(courseId);
 
 		for (let i = 0; i < remaining.length; i++) {
-			const target = this.splits.find((s) => s.id === remaining[i].id)!;
+			const target = this.splits.find((s) => s.id === remaining[i].id);
+			assert.ok(target);
 			const tempOrder = -1000 - i;
 			this.assertUniqueConstraint(target.courseId, tempOrder, target.id);
 			target.sequenceOrder = tempOrder;
 		}
 		for (let i = 0; i < remaining.length; i++) {
-			const target = this.splits.find((s) => s.id === remaining[i].id)!;
+			const target = this.splits.find((s) => s.id === remaining[i].id);
+			assert.ok(target);
 			const finalOrder = i + 1;
 			this.assertUniqueConstraint(target.courseId, finalOrder, target.id);
 			target.sequenceOrder = finalOrder;
@@ -1006,7 +1013,7 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 			assert.match(
 				accountTsx,
 				/\/orgs\/\$\{shift\.organizationSlug\}\/event-groups\/\$\{shift\.eventGroupSlug\}/,
-				"Volunteer shift link must point to /orgs/${shift.organizationSlug}/event-groups/${shift.eventGroupSlug}",
+				"Volunteer shift link must point to /orgs/:organizationSlug/event-groups/:eventGroupSlug",
 			);
 		});
 	});

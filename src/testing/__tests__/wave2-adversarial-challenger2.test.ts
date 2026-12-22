@@ -69,8 +69,9 @@ describe("Wave 2 Remediation Challenger 2 Suite", () => {
 				(e) => e.eventId === event.id && e.status === "in_progress",
 			);
 
+			const completed = new Set(completedIds);
 			const entrantsToSweep = inProgressEntrants
-				.filter((e) => !completedIds!.includes(e.id))
+				.filter((e) => !completed.has(e.id))
 				.map((e) => e.id);
 
 			if (entrantsToSweep.length === 0) {
@@ -146,9 +147,12 @@ describe("Wave 2 Remediation Challenger 2 Suite", () => {
 			);
 
 			// Verify surviving runners remain in_progress
-			const r1 = result.updatedEntrants.find((e) => e.id === "runner-1")!;
-			const r2 = result.updatedEntrants.find((e) => e.id === "runner-2")!;
-			const r3 = result.updatedEntrants.find((e) => e.id === "runner-3")!;
+			const r1 = result.updatedEntrants.find((e) => e.id === "runner-1");
+			assert.ok(r1);
+			const r2 = result.updatedEntrants.find((e) => e.id === "runner-2");
+			assert.ok(r2);
+			const r3 = result.updatedEntrants.find((e) => e.id === "runner-3");
+			assert.ok(r3);
 			assert.equal(
 				r1.status,
 				"in_progress",
@@ -166,19 +170,23 @@ describe("Wave 2 Remediation Challenger 2 Suite", () => {
 			);
 
 			// Verify swept runners are marked DNF with missed_cutoff
-			const r4 = result.updatedEntrants.find((e) => e.id === "runner-4")!;
+			const r4 = result.updatedEntrants.find((e) => e.id === "runner-4");
+			assert.ok(r4);
 			assert.equal(r4.status, "dnf");
 			assert.equal(r4.dropReason, "missed_cutoff");
 			assert.equal(r4.comments, "Over Time Limit (OTL) on Yard #1");
 
-			const r5 = result.updatedEntrants.find((e) => e.id === "runner-5")!;
+			const r5 = result.updatedEntrants.find((e) => e.id === "runner-5");
+			assert.ok(r5);
 			assert.equal(r5.status, "dnf");
 			assert.equal(r5.dropReason, "missed_cutoff");
 
 			// Verify inactive entrants were untouched
-			const r6 = result.updatedEntrants.find((e) => e.id === "runner-6")!;
+			const r6 = result.updatedEntrants.find((e) => e.id === "runner-6");
+			assert.ok(r6);
 			assert.equal(r6.status, "dns");
-			const r7 = result.updatedEntrants.find((e) => e.id === "runner-7")!;
+			const r7 = result.updatedEntrants.find((e) => e.id === "runner-7");
+			assert.ok(r7);
 			assert.equal(r7.status, "dnf");
 			assert.equal(
 				r7.dropReason,
@@ -222,14 +230,15 @@ describe("Wave 2 Remediation Challenger 2 Suite", () => {
 				["r1", "r3"],
 			);
 			assert.equal(result.sweptCount, 1);
-			const r2 = result.updatedEntrants.find((e) => e.id === "r2")!;
+			const r2 = result.updatedEntrants.find((e) => e.id === "r2");
+			assert.ok(r2);
 			assert.equal(r2.status, "dnf");
 			assert.equal(
-				result.updatedEntrants.find((e) => e.id === "r1")!.status,
+				result.updatedEntrants.find((e) => e.id === "r1")?.status,
 				"in_progress",
 			);
 			assert.equal(
-				result.updatedEntrants.find((e) => e.id === "r3")!.status,
+				result.updatedEntrants.find((e) => e.id === "r3")?.status,
 				"in_progress",
 			);
 		});
@@ -494,10 +503,11 @@ describe("Wave 2 Remediation Challenger 2 Suite", () => {
 			);
 			if (isPrivilegedOrg) return true;
 
-			if (viewer.person) {
+			const person = viewer.person;
+			if (person) {
 				const isPrivilegedStaff = staff.some(
 					(s) =>
-						s.personId === viewer.person!.id &&
+						s.personId === person.id &&
 						s.roles.some((r) =>
 							["official", "checkpoint_captain", "race_director"].includes(r),
 						),

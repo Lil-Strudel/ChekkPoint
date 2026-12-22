@@ -438,22 +438,22 @@ describe("Tier 1: Pure Unit Math, Algorithms & Parsers", () => {
 			const redacted = redactPublicEntrantData(privilegedEntrant);
 
 			// Assert private fields are deleted
-			assert.equal((redacted as any).medicalNotes, undefined);
-			assert.equal((redacted as any).safetyTriageNotes, undefined);
-			assert.equal((redacted as any).allergies, undefined);
-			assert.equal((redacted as any).medications, undefined);
+			assert.equal("medicalNotes" in redacted, false);
+			assert.equal("safetyTriageNotes" in redacted, false);
+			assert.equal("allergies" in redacted, false);
+			assert.equal("medications" in redacted, false);
 		});
 
 		it("completely strips direct contact phone numbers, emails, addresses and RFID transponder IDs", () => {
 			const redacted = redactPublicEntrantData(privilegedEntrant);
 
-			assert.equal((redacted as any).phone, undefined);
-			assert.equal((redacted as any).email, undefined);
-			assert.equal((redacted as any).rfidCode, undefined);
-			assert.equal((redacted as any).address, undefined);
-			assert.equal((redacted as any).emergencyContactName, undefined);
-			assert.equal((redacted as any).emergencyContactPhone, undefined);
-			assert.equal((redacted as any).emergencyContactRelation, undefined);
+			assert.equal("phone" in redacted, false);
+			assert.equal("email" in redacted, false);
+			assert.equal("rfidCode" in redacted, false);
+			assert.equal("address" in redacted, false);
+			assert.equal("emergencyContactName" in redacted, false);
+			assert.equal("emergencyContactPhone" in redacted, false);
+			assert.equal("emergencyContactRelation" in redacted, false);
 
 			// Only the non-identifying boolean flag is preserved
 			assert.equal(redacted.hasEmergencyContactOnSite, true);

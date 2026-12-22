@@ -46,7 +46,11 @@ import {
 	reportRunnerDropInput,
 } from "../../field-ops/field-ops.shared.ts";
 import { canViewMedicalData } from "../../race-control/race-control.shared.ts";
-import { TestDatabase } from "../test-harness.ts";
+import {
+	type CourseSplit,
+	type Entrant,
+	TestDatabase,
+} from "../test-harness.ts";
 
 const testUuid1 = "a0000000-0000-4000-8000-000000000001";
 const testUuid2 = "a0000000-0000-4000-8000-000000000002";
@@ -332,7 +336,7 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				},
 			);
 
-			const cs1: any = {
+			const cs1: CourseSplit = {
 				id: "cs-start",
 				courseId,
 				timingPointId: tp1Id,
@@ -341,7 +345,7 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				distanceFromStartMeters: 0,
 				subSplitBitmap: 2,
 			};
-			const cs2: any = {
+			const cs2: CourseSplit = {
 				id: "cs-aid1",
 				courseId,
 				timingPointId: tp2Id,
@@ -611,7 +615,7 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				latitude: 0,
 				longitude: 0,
 			});
-			const entrant: any = {
+			const entrant: Entrant = {
 				id: "runner-dnf",
 				eventId: "ev-1",
 				personId: "p-dnf",
@@ -692,7 +696,7 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			);
 			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: [] }), false);
 			assert.equal(
-				canViewMedicalData({ orgRoles: ["spectator" as any], staffRoles: [] }),
+				canViewMedicalData({ orgRoles: ["spectator"], staffRoles: [] }),
 				false,
 			);
 		});
@@ -723,7 +727,7 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				orgRoles: string[];
 				staffRoles: string[];
 			}) {
-				const isPrivileged = canViewMedicalData(access as any);
+				const isPrivileged = canViewMedicalData(access);
 				return {
 					entrantId: sensitiveDossier.entrantId,
 					bibNumber: sensitiveDossier.bibNumber,

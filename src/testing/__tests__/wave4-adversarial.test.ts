@@ -957,17 +957,17 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			const redacted = redactPublicEntrantData(entrantWithPrivate);
 
 			// Assert forbidden private fields are completely stripped
-			assert.equal((redacted as any).medicalNotes, undefined);
-			assert.equal((redacted as any).safetyTriageNotes, undefined);
-			assert.equal((redacted as any).allergies, undefined);
-			assert.equal((redacted as any).medications, undefined);
-			assert.equal((redacted as any).phone, undefined);
-			assert.equal((redacted as any).email, undefined);
-			assert.equal((redacted as any).rfidCode, undefined);
-			assert.equal((redacted as any).address, undefined);
-			assert.equal((redacted as any).emergencyContactName, undefined);
-			assert.equal((redacted as any).emergencyContactPhone, undefined);
-			assert.equal((redacted as any).emergencyContactRelation, undefined);
+			assert.equal("medicalNotes" in redacted, false);
+			assert.equal("safetyTriageNotes" in redacted, false);
+			assert.equal("allergies" in redacted, false);
+			assert.equal("medications" in redacted, false);
+			assert.equal("phone" in redacted, false);
+			assert.equal("email" in redacted, false);
+			assert.equal("rfidCode" in redacted, false);
+			assert.equal("address" in redacted, false);
+			assert.equal("emergencyContactName" in redacted, false);
+			assert.equal("emergencyContactPhone" in redacted, false);
+			assert.equal("emergencyContactRelation" in redacted, false);
 
 			// Safe public indicator preserved
 			assert.equal(redacted.hasEmergencyContactOnSite, true);
@@ -1125,40 +1125,46 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 				clear: () => store.clear(),
 			};
 
-			const listeners: Record<string, Function[]> = {};
+			type Listener = (event: Event) => void;
+			const listeners: Record<string, Listener[]> = {};
 
-			(globalThis as any).window = {
+			const mockWindow = {
 				localStorage: mockLocalStorage,
-				addEventListener: (event: string, fn: Function) => {
+				addEventListener: (event: string, fn: Listener) => {
 					listeners[event] = listeners[event] || [];
 					listeners[event].push(fn);
 				},
-				removeEventListener: (event: string, fn: Function) => {
+				removeEventListener: (event: string, fn: Listener) => {
 					listeners[event] = (listeners[event] || []).filter((f) => f !== fn);
 				},
-				dispatchEvent: (e: any) => {
+				dispatchEvent: (e: Event) => {
 					for (const fn of listeners[e.type] || []) fn(e);
 					return true;
 				},
 			};
 
-			(globalThis as any).localStorage = mockLocalStorage;
-			(globalThis as any).CustomEvent = class CustomEvent {
+			class MockCustomEvent {
 				type: string;
-				detail: any;
-				constructor(type: string, init?: any) {
+				detail: unknown;
+				constructor(type: string, init?: { detail?: unknown }) {
 					this.type = type;
 					this.detail = init?.detail;
 				}
-			};
+			}
+
+			Object.assign(globalThis, {
+				window: mockWindow,
+				localStorage: mockLocalStorage,
+				CustomEvent: MockCustomEvent,
+			});
 		});
 
 		it("manages watchlist state and dispatches custom events on star toggling", () => {
 			const slug = "wasatch-100";
-			let lastEventDetail: any = null;
+			let lastEventDetail: unknown = null;
 
-			window.addEventListener("chekkpoint:watchlist-updated", (e: any) => {
-				lastEventDetail = e.detail;
+			window.addEventListener("chekkpoint:watchlist-updated", (e) => {
+				lastEventDetail = (e as CustomEvent).detail;
 			});
 
 			// Initially empty
@@ -1204,8 +1210,9 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 
 		it("dispatches open-telemetry custom event from openTelemetrySheet", () => {
 			let receivedEntrantId: string | null = null;
-			window.addEventListener("chekkpoint:open-telemetry", (e: any) => {
-				receivedEntrantId = e.detail?.entrantId;
+			window.addEventListener("chekkpoint:open-telemetry", (e) => {
+				receivedEntrantId = (e as CustomEvent<{ entrantId: string }>).detail
+					?.entrantId;
 			});
 
 			openTelemetrySheet("entrant-uuid-999");

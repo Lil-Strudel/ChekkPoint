@@ -143,19 +143,23 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 			);
 
 			// e4 (still on course) and e5 (>3600s) should both be marked DNF with missed_cutoff
-			const e4 = swept.find((e) => e.id === "e4")!;
+			const e4 = swept.find((e) => e.id === "e4");
+			assert.ok(e4);
 			assert.equal(e4.status, "dnf");
 			assert.equal(e4.dropReason, "missed_cutoff");
-			assert.match(e4.comments!, /Yard #1/);
+			assert.match(e4.comments ?? "", /Yard #1/);
 
-			const e5 = swept.find((e) => e.id === "e5")!;
+			const e5 = swept.find((e) => e.id === "e5");
+			assert.ok(e5);
 			assert.equal(e5.status, "dnf");
 			assert.equal(e5.dropReason, "missed_cutoff");
 
 			// Inactive entrants prior to sweep (DNS, prior DNF) must remain untouched
-			const e6 = swept.find((e) => e.id === "e6")!;
+			const e6 = swept.find((e) => e.id === "e6");
+			assert.ok(e6);
 			assert.equal(e6.status, "dns");
-			const e7 = swept.find((e) => e.id === "e7")!;
+			const e7 = swept.find((e) => e.id === "e7");
+			assert.ok(e7);
 			assert.equal(e7.status, "dnf");
 		});
 

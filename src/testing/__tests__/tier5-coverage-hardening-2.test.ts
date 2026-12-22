@@ -65,16 +65,15 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			completedYardNumber: number,
 			providedCompletedIds?: string[],
 		): { sweptCount: number; updatedRunners: SimulatedRunner[] } {
-			let completedIds = providedCompletedIds;
-			if (!completedIds) {
-				completedIds = splits
+			const completedIds =
+				providedCompletedIds ??
+				splits
 					.filter((s) => s.lap === completedYardNumber && !s.stoppedHere)
 					.map((s) => s.entrantId);
-			}
 
 			const inProgress = runners.filter((r) => r.status === "in_progress");
 			const entrantsToSweep = inProgress
-				.filter((r) => !completedIds!.includes(r.id))
+				.filter((r) => !completedIds.includes(r.id))
 				.map((r) => r.id);
 
 			const updated = runners.map((r) => {

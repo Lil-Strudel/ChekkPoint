@@ -184,7 +184,8 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 
 				// Runner 107 DROPS at Lambs Canyon (in custody DNF)
 				if (i === 7) {
-					const r107 = db.entrants.find((e) => e.bibNumber === "107")!;
+					const r107 = db.entrants.find((e) => e.bibNumber === "107");
+					assert.ok(r107);
 					r107.status = "dnf";
 					r107.withdrawnAt = inTime;
 					r107.withdrawnTimingPointId = tpAid1.id;
@@ -202,7 +203,8 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			}
 
 			// Verify Runner 107 is dropped in custody
-			const dropped107 = db.entrants.find((e) => e.bibNumber === "107")!;
+			const dropped107 = db.entrants.find((e) => e.bibNumber === "107");
+			assert.ok(dropped107);
 			assert.equal(dropped107.status, "dnf");
 
 			// 4. SAR Event: Runner 104 goes missing on ridge between Lambs and Brighton
@@ -211,11 +213,13 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			const stage1Alerts = db.queryStage1Overdue(egId, asOfOverdue);
 
 			assert.ok(stage1Alerts.some((a) => a.entrant.bibNumber === "104"));
-			const alert104 = stage1Alerts.find((a) => a.entrant.bibNumber === "104")!;
+			const alert104 = stage1Alerts.find((a) => a.entrant.bibNumber === "104");
+			assert.ok(alert104);
 			assert.equal(alert104.overdueSeconds, 1800); // 30 minutes overdue
 
 			// Net Control receives radio call: Runner 104 twisted ankle on high ridge, withdrawing between checkpoints
-			const r104 = db.entrants.find((e) => e.bibNumber === "104")!;
+			const r104 = db.entrants.find((e) => e.bibNumber === "104");
+			assert.ok(r104);
 			r104.status = "retired"; // Retired On Course (ROC)
 			r104.withdrawnAt = new Date("2026-11-05T21:35:00Z");
 
@@ -252,8 +256,8 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 				emergencyContactPhone: "+1-801-555-0104",
 				emergencyContactIsOnSite: true,
 			});
-			assert.equal((publicView as any).medicalNotes, undefined);
-			assert.equal((publicView as any).emergencyContactPhone, undefined);
+			assert.equal("medicalNotes" in publicView, false);
+			assert.equal("emergencyContactPhone" in publicView, false);
 			assert.equal(publicView.hasEmergencyContactOnSite, true);
 
 			// 5. Severe Thunderstorm at Brighton Lodge causes official 90-minute Weather Hold
@@ -283,9 +287,10 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			assert.equal(adjustedNet101, 102_600);
 
 			// Downstream cutoff extended from 36h to 37h 30m
+			assert.ok(spFinish.cutoffDurationSeconds);
 			const adjustedCutoff = db.getAdjustedCutoffSeconds(
 				"entrant-101",
-				spFinish.cutoffDurationSeconds!,
+				spFinish.cutoffDurationSeconds,
 			);
 			assert.equal(adjustedCutoff, 36 * 3600 + 5400);
 		});
@@ -413,7 +418,9 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			assert.equal(runners.filter((r) => r.status === "in_progress").length, 7);
 
 			// Yard 3: Runner 6 drops voluntarily in camp (DNF), Runner 7 misses cutoff (OTL)
-			runners.find((r) => r.bib === "6")!.status = "dnf"; // Dropped at chair
+			const runner6 = runners.find((r) => r.bib === "6");
+			assert.ok(runner6);
+			runner6.status = "dnf"; // Dropped at chair
 			runYard(3, {
 				"1": 2800,
 				"2": 2900,
@@ -511,25 +518,30 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			});
 
 			// Car 10: 30s early * 2.0 = 60.0 points
-			const car10 = scoredResults.find((c) => c.carNumber === "10")!;
+			const car10 = scoredResults.find((c) => c.carNumber === "10");
+			assert.ok(car10);
 			assert.equal(car10.deviationSeconds, -30.0);
 			assert.equal(car10.penaltyPoints, 60.0);
 
 			// Car 11: 30s late * 1.0 = 30.0 points
-			const car11 = scoredResults.find((c) => c.carNumber === "11")!;
+			const car11 = scoredResults.find((c) => c.carNumber === "11");
+			assert.ok(car11);
 			assert.equal(car11.deviationSeconds, 30.0);
 			assert.equal(car11.penaltyPoints, 30.0);
 
 			// Car 12: Perfect arrival = 0.0 points
-			const car12 = scoredResults.find((c) => c.carNumber === "12")!;
+			const car12 = scoredResults.find((c) => c.carNumber === "12");
+			assert.ok(car12);
 			assert.equal(car12.penaltyPoints, 0.0);
 
 			// Car 13: 10s early * 2.0 = 20.0 points
-			const car13 = scoredResults.find((c) => c.carNumber === "13")!;
+			const car13 = scoredResults.find((c) => c.carNumber === "13");
+			assert.ok(car13);
 			assert.equal(car13.penaltyPoints, 20.0);
 
 			// Car 14: 15s late * 1.0 = 15.0 points
-			const car14 = scoredResults.find((c) => c.carNumber === "14")!;
+			const car14 = scoredResults.find((c) => c.carNumber === "14");
+			assert.ok(car14);
 			assert.equal(car14.penaltyPoints, 15.0);
 
 			// Final classification: sorted by lowest penalty points
@@ -624,7 +636,7 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			// Rank valid finishers by millisecond precision elapsed time
 			const validFinishers = riders
 				.filter((r) => r.elapsedSeconds !== null)
-				.sort((a, b) => a.elapsedSeconds! - b.elapsedSeconds!);
+				.sort((a, b) => (a.elapsedSeconds ?? 0) - (b.elapsedSeconds ?? 0));
 
 			assert.equal(validFinishers[0].plate, "2"); // 201.120s (1st Place)
 			assert.equal(validFinishers[1].plate, "1"); // 202.450s (2nd Place)
