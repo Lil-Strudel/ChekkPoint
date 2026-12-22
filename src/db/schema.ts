@@ -787,9 +787,13 @@ export const splitTimeAudits = pgTable(
 	"split_time_audits",
 	{
 		id: uuid("id").defaultRandom().primaryKey(),
-		splitTimeId: uuid("split_time_id")
-			.references(() => scoredSplitTimes.id, { onDelete: "cascade" })
+		entrantId: uuid("entrant_id")
+			.references(() => entrants.id, { onDelete: "cascade" })
 			.notNull(),
+		// Kept nullable so a deleted or rebuilt split leaves its history behind.
+		splitTimeId: uuid("split_time_id").references(() => scoredSplitTimes.id, {
+			onDelete: "set null",
+		}),
 		action: text("action").notNull(), // 'CREATED', 'UPDATED', 'DELETED', 'REBUILT', 'CONFIRMED'
 		previousState: jsonb("previous_state").$type<JsonObject>(),
 		newState: jsonb("new_state").$type<JsonObject>(),
@@ -801,7 +805,10 @@ export const splitTimeAudits = pgTable(
 			.defaultNow()
 			.notNull(),
 	},
-	(t) => [index("split_time_audits_split_idx").on(t.splitTimeId)],
+	(t) => [
+		index("split_time_audits_split_idx").on(t.splitTimeId),
+		index("split_time_audits_entrant_idx").on(t.entrantId),
+	],
 );
 
 // ============================================================================

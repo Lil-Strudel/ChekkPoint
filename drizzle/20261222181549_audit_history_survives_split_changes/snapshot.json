@@ -1,0 +1,189 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a7a941d8-1e68-4513-bed6-a4d31f730c47",
+  "prevIds": [
+    "e9b312ad-3f6a-472a-813a-f29b00543602"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "split_time_audits",
+        "entrant_id"
+      ],
+      "writes": [
+        "s|col|public.split_time_audits.entrant_id",
+        "n|col|public.split_time_audits.entrant_id",
+        "e|col|public.split_time_audits.entrant_id"
+      ],
+      "reads": [
+        "n|tbl|public.split_time_audits",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "split_time_audits",
+        "split_time_id"
+      ],
+      "writes": [
+        "s|colprop|public.split_time_audits.split_time_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.split_time_audits",
+        "n|sch|public",
+        "n|col|public.split_time_audits.split_time_id"
+      ],
+      "sqlHash": "f6cf2ea50792071f"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "split_time_audits",
+        "split_time_audits_entrant_idx"
+      ],
+      "writes": [
+        "s|idx|public.split_time_audits_entrant_idx",
+        "n|idx|public.split_time_audits_entrant_idx",
+        "e|idx|public.split_time_audits_entrant_idx",
+        "n|rel|public.split_time_audits_entrant_idx"
+      ],
+      "reads": [
+        "n|tbl|public.split_time_audits",
+        "n|sch|public",
+        "n|col|public.split_time_audits.entrant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "split_time_audits"
+      ],
+      "writes": [
+        "s|fk|public.split_time_audits.split_time_audits_entrant_id_entrants_id_fkey",
+        "n|fk|public.split_time_audits.split_time_audits_entrant_id_entrants_id_fkey",
+        "e|fk|public.split_time_audits.split_time_audits_entrant_id_entrants_id_fkey",
+        "n|con|public.split_time_audits.split_time_audits_entrant_id_entrants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.split_time_audits",
+        "n|sch|public",
+        "n|tbl|public.entrants",
+        "n|sch|public",
+        "n|col|public.split_time_audits.entrant_id",
+        "n|col|public.entrants.id",
+        "e|uniqueness|public.entrants.id"
+      ]
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "split_time_audits"
+      ],
+      "writes": [
+        "s|fk|public.split_time_audits.split_time_audits_split_time_id_scored_split_times_id_fkey",
+        "n|fk|public.split_time_audits.split_time_audits_split_time_id_scored_split_times_id_fkey",
+        "e|fk|public.split_time_audits.split_time_audits_split_time_id_scored_split_times_id_fkey",
+        "n|con|public.split_time_audits.split_time_audits_split_time_id_scored_split_times_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.split_time_audits",
+        "n|sch|public",
+        "n|tbl|public.scored_split_times",
+        "n|sch|public",
+        "n|col|public.split_time_audits.split_time_id",
+        "n|col|public.scored_split_times.id",
+        "e|uniqueness|public.scored_split_times.id"
+      ],
+      "sqlHash": "ed4f7ba13d4306c2"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "split_time_audits",
+        "name": "entrant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "split_time_audits",
+        "name": "split_time_audits_entrant_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entrant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "split_time_audits",
+        "name": "split_time_audits_entrant_id_entrants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "entrant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "entrants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"split_time_audits\",\"split_time_id\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"split_time_audits\",\"split_time_audits_split_time_id_scored_split_times_id_fkey\"]",
+      "set": {
+        "onDelete": "SET NULL"
+      }
+    }
+  ]
+}

@@ -423,9 +423,8 @@ export async function getForensicWorkstationData(
 		: [];
 
 	// Load Split Time Audits for active entrant's splits
-	const activeSplitIds = activeSplits.map((s) => s.id);
 	const auditsRows =
-		activeSplitIds.length > 0
+		activeEntrant
 			? await db
 					.select({
 						id: splitTimeAudits.id,
@@ -441,7 +440,7 @@ export async function getForensicWorkstationData(
 					})
 					.from(splitTimeAudits)
 					.innerJoin(people, eq(people.id, splitTimeAudits.changedByPersonId))
-					.where(inArray(splitTimeAudits.splitTimeId, activeSplitIds))
+					.where(eq(splitTimeAudits.entrantId, activeEntrant.id))
 					.orderBy(desc(splitTimeAudits.createdAt))
 			: [];
 
@@ -950,6 +949,7 @@ export async function editScoredSplit(
 
 	// Write immutable audit log
 	await db.insert(splitTimeAudits).values({
+		entrantId: existing.entrantId,
 		splitTimeId: existing.id,
 		action: "UPDATED",
 		previousState: toAuditState(existing),
@@ -1003,6 +1003,7 @@ export async function insertScoredSplit(
 		.returning();
 
 	await db.insert(splitTimeAudits).values({
+		entrantId: inserted.entrantId,
 		splitTimeId: inserted.id,
 		action: "CREATED",
 		previousState: null,
@@ -1050,6 +1051,7 @@ export async function deleteScoredSplit(
 
 	// Record audit entry before deletion
 	await db.insert(splitTimeAudits).values({
+		entrantId: existing.entrantId,
 		splitTimeId: existing.id,
 		action: "DELETED",
 		previousState: toAuditState(existing),
@@ -1322,105 +1324,111 @@ export async function rebuildSplits(
 	let totalRebuiltSplits = 0;
 
 	for (const ent of targetEntrants) {
-		// Snapshot previous state
-		const previousSplits = await db
-			.select()
-			.from(scoredSplitTimes)
-			.where(eq(scoredSplitTimes.entrantId, ent.id));
+		totalRebuiltSplits += await db.transaction(async (tx) => {
+			const previousSplits = await tx
+				.select({ id: scoredSplitTimes.id })
+				.from(scoredSplitTimes)
+				.where(eq(scoredSplitTimes.entrantId, ent.id));
 
-		// Remove existing read-plane records
-		if (previousSplits.length > 0) {
-			await db
+			await tx
 				.delete(scoredSplitTimes)
 				.where(eq(scoredSplitTimes.entrantId, ent.id));
-		}
 
-		// Replay chronological raw events
-		const rawEvents = await db
-			.select()
-			.from(rawTimingEvents)
-			.where(
-				and(
-					eq(rawTimingEvents.eventGroupId, eventRow.eventGroupId),
-					eq(rawTimingEvents.competitorNumber, ent.competitorNumber),
-					sql`${rawTimingEvents.status} != 'rejected_invalid'`,
-				),
-			)
-			.orderBy(asc(rawTimingEvents.recordedTimeUtc));
+			const rawEvents = await tx
+				.select()
+				.from(rawTimingEvents)
+				.where(
+					and(
+						eq(rawTimingEvents.eventGroupId, eventRow.eventGroupId),
+						eq(rawTimingEvents.competitorNumber, ent.competitorNumber),
+						sql`${rawTimingEvents.status} not in ('rejected_invalid', 'duplicate_subordinate')`,
+					),
+				)
+				.orderBy(asc(rawTimingEvents.recordedTimeUtc));
 
-		const startTime = ent.actualStartTime ?? eventRow.actualStart ?? eventRow.scheduledStart;
-		const newlyInserted: Array<typeof scoredSplitTimes.$inferSelect> = [];
+			const startTime =
+				ent.actualStartTime ?? eventRow.actualStart ?? eventRow.scheduledStart;
+			const newlyInserted: Array<typeof scoredSplitTimes.$inferSelect> = [];
+			const governed = new Set<string>();
 
-		let lastDistance = 0;
-		let lastElapsed = 0;
+			let lastDistance = 0;
+			let lastElapsed = 0;
 
-		for (const raw of rawEvents) {
-			const cs = splitByCode.get(raw.timingPointCode.toUpperCase());
-			if (!cs) continue;
+			for (const raw of rawEvents) {
+				const cs = splitByCode.get(raw.timingPointCode.toUpperCase());
+				if (!cs) continue;
+				// The earliest punch governs a split; later ones at the same split are repeats.
+				const slot = `${cs.id}:${raw.subSplitKind}`;
+				if (governed.has(slot)) continue;
+				governed.add(slot);
 
-			const elapsedSeconds =
-				(raw.recordedTimeUtc.getTime() - startTime.getTime()) / 1000;
-			const dataStatus = elapsedSeconds < 0 ? "bad" : "valid";
+				const elapsedSeconds =
+					(raw.recordedTimeUtc.getTime() - startTime.getTime()) / 1000;
+				const dataStatus = elapsedSeconds < 0 ? "bad" : "valid";
 
-			let dwellSeconds: number | null = null;
-			if (raw.subSplitKind === "out") {
-				const inSplit = newlyInserted.find(
-					(s) => s.courseSplitId === cs.id && s.subSplitKind === "in",
-				);
-				if (inSplit) {
-					dwellSeconds = Math.max(
-						0,
-						Math.round(
-							(raw.recordedTimeUtc.getTime() - inSplit.absoluteTimeUtc.getTime()) /
-								1000,
-						),
+				let dwellSeconds: number | null = null;
+				if (raw.subSplitKind === "out") {
+					const inSplit = newlyInserted.find(
+						(s) => s.courseSplitId === cs.id && s.subSplitKind === "in",
 					);
+					if (inSplit) {
+						dwellSeconds = Math.max(
+							0,
+							Math.round(
+								(raw.recordedTimeUtc.getTime() -
+									inSplit.absoluteTimeUtc.getTime()) /
+									1000,
+							),
+						);
+					}
 				}
+
+				let segmentPaceSecondsPerKm: number | null = null;
+				if (
+					cs.distanceFromStartMeters > lastDistance &&
+					elapsedSeconds > lastElapsed
+				) {
+					const deltaDistKm = (cs.distanceFromStartMeters - lastDistance) / 1000;
+					const deltaSec = elapsedSeconds - lastElapsed;
+					if (deltaDistKm > 0 && deltaSec > 0) {
+						segmentPaceSecondsPerKm = deltaSec / deltaDistKm;
+					}
+				}
+
+				lastDistance = cs.distanceFromStartMeters;
+				lastElapsed = elapsedSeconds;
+
+				const [inserted] = await tx
+					.insert(scoredSplitTimes)
+					.values({
+						entrantId: ent.id,
+						courseSplitId: cs.id,
+						lap: 1,
+						subSplitKind: raw.subSplitKind,
+						absoluteTimeUtc: raw.recordedTimeUtc,
+						elapsedSeconds,
+						dwellSeconds,
+						segmentPaceSecondsPerKm,
+						dataStatus,
+						governingRawEventId: raw.id,
+					})
+					.returning();
+
+				newlyInserted.push(inserted);
 			}
 
-			let segmentPaceSecondsPerKm: number | null = null;
-			if (cs.distanceFromStartMeters > lastDistance && elapsedSeconds > lastElapsed) {
-				const deltaDistKm = (cs.distanceFromStartMeters - lastDistance) / 1000;
-				const deltaSec = elapsedSeconds - lastElapsed;
-				if (deltaDistKm > 0 && deltaSec > 0) {
-					segmentPaceSecondsPerKm = deltaSec / deltaDistKm;
-				}
-			}
-
-			lastDistance = cs.distanceFromStartMeters;
-			lastElapsed = elapsedSeconds;
-
-			const [inserted] = await db
-				.insert(scoredSplitTimes)
-				.values({
-					entrantId: ent.id,
-					courseSplitId: cs.id,
-					lap: 1,
-					subSplitKind: raw.subSplitKind,
-					absoluteTimeUtc: raw.recordedTimeUtc,
-					elapsedSeconds,
-					dwellSeconds,
-					segmentPaceSecondsPerKm,
-					dataStatus,
-					governingRawEventId: raw.id,
-				})
-				.returning();
-
-			newlyInserted.push(inserted);
-			totalRebuiltSplits++;
-		}
-
-		// Write audit trail
-		if (newlyInserted.length > 0) {
-			await db.insert(splitTimeAudits).values({
-				splitTimeId: newlyInserted[0].id,
+			await tx.insert(splitTimeAudits).values({
+				entrantId: ent.id,
+				splitTimeId: newlyInserted[0]?.id ?? null,
 				action: "REBUILT",
 				previousState: { count: previousSplits.length },
 				newState: { count: newlyInserted.length },
 				changedByPersonId: personId,
 				changeReason: input.changeReason.trim(),
 			});
-		}
+
+			return newlyInserted.length;
+		});
 	}
 
 	return {
@@ -1540,6 +1548,7 @@ export async function certifyOfficialResults(
 		// Write audit trail for first split
 		if (allSplits.length > 0) {
 			await db.insert(splitTimeAudits).values({
+				entrantId: allSplits[0].entrantId,
 				splitTimeId: allSplits[0].id,
 				action: "CONFIRMED",
 				previousState: { totalConfirmed: allSplits.length },
