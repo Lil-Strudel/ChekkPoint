@@ -75,7 +75,7 @@ export const linkMyExternalProfile = createServerFn({ method: "POST" })
 				"custom",
 			]),
 			externalIdentifier: z.string().trim().min(1),
-			profileUrl: z.string().url().nullable().optional(),
+			profileUrl: z.httpUrl().nullable().optional(),
 		}),
 	)
 	.handler(({ context, data }) => {

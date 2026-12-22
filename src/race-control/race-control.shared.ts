@@ -149,7 +149,7 @@ export const updateStaffRolesInput = z.object({
 export const rosterStaffMemberInput = z.object({
 	eventGroupId: z.string().uuid(),
 	personId: z.string().uuid().optional(),
-	email: z.string().email().optional(),
+	email: z.email().optional(),
 	firstName: z.string().trim().optional(),
 	lastName: z.string().trim().optional(),
 	roles: z.array(staffRoleEnumSchema).min(1),

@@ -77,11 +77,11 @@ export const updateOrganizationDetailsInput = z.object({
 			"Use lowercase letters, numbers and single hyphens.",
 		)
 		.refine((slug) => !RESERVED_SLUGS.has(slug), "That address is reserved."),
-	logo: z.string().url().nullable().optional(),
+	logo: z.httpUrl().nullable().optional(),
 	description: z.string().trim().optional(),
 	location: z.string().trim().optional(),
 	timeZone: z.string().refine(isTimeZone, "Pick a valid time zone."),
-	website: z.string().url().nullable().optional(),
+	website: z.httpUrl().nullable().optional(),
 	establishedYear: z.number().int().min(1900).max(2100).nullable().optional(),
 });
 

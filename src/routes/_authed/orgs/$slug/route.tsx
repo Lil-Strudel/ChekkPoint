@@ -3,6 +3,7 @@ import { createSignal, For, Show } from "solid-js";
 import { ORG_ROLE_LABELS } from "~/auth/access";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
+import { httpUrlOrNull } from "~/lib/safe-url";
 import { getOrganization } from "~/orgs/orgs.functions";
 
 export const Route = createFileRoute("/_authed/orgs/$slug")({
@@ -87,7 +88,7 @@ function OrgLayout() {
 
 					<div class="flex items-center gap-3">
 						<Show
-							when={org().logo}
+							when={httpUrlOrNull(org().logo)}
 							fallback={
 								<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-forest text-xs font-semibold text-paper shadow-xs">
 									{orgInitials(org().name)}

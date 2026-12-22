@@ -38,6 +38,7 @@ import {
 	TableRow,
 } from "~/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { httpUrlOrNull } from "~/lib/safe-url";
 import { formatDay } from "~/orgs/format";
 
 export const Route = createFileRoute("/_authed/account")({
@@ -413,7 +414,7 @@ function Account() {
 													</TableCell>
 													<TableCell class="font-mono text-sm">
 														<Show
-															when={ext.profileUrl}
+															when={httpUrlOrNull(ext.profileUrl)}
 															fallback={ext.externalIdentifier}
 														>
 															{(profileUrl) => (

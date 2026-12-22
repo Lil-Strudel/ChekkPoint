@@ -9,7 +9,7 @@ const courseFields = {
 	name: z.string().trim().min(1),
 	distanceMeters: z.number().positive(),
 	elevationGainMeters: z.number().int().nonnegative().nullable(),
-	gpxRouteUrl: z.url().nullable(),
+	gpxRouteUrl: z.httpUrl().nullable(),
 };
 
 export const createCourseInput = z.object({

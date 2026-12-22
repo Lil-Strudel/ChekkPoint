@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/solid-router";
 import { Show } from "solid-js";
 import { CourseSplitBuilder } from "~/components/CourseSplitBuilder";
 import { Badge } from "~/components/ui/badge";
+import { httpUrlOrNull } from "~/lib/safe-url";
 import { formatFeet, formatMiles } from "~/orgs/format";
 import { getSubEventCourse } from "~/race-control/race-control.functions";
 
@@ -54,7 +55,7 @@ function SubEventCourseCutoffsTab() {
 				</div>
 
 				<div class="flex items-center gap-3">
-					<Show when={course().gpxRouteUrl}>
+					<Show when={httpUrlOrNull(course().gpxRouteUrl)}>
 						{(gpxRouteUrl) => (
 							<a
 								href={gpxRouteUrl()}
