@@ -1,8 +1,8 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from ".";
+import "@tanstack/solid-start/server-only";
+import { db, type Tx } from ".";
 import { helloWorld } from "./schema";
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type HelloInput = { id: string; message: string };
 
 // Must run in the same transaction as the write.

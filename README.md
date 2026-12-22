@@ -59,8 +59,10 @@ Nitro builds a self-contained Node server:
 
 ```bash
 pnpm build
-node .output/server/index.mjs
+pnpm start
 ```
+
+`pnpm start` sets `NODE_ENV=production`, which enforces the production-only environment checks in `src/env.ts`. Deploy schema changes by applying migrations before the new code serves traffic.
 
 Apply migrations from inside the app container, so Postgres never needs a public proxy: `railway ssh --service ChekkPoint -- node_modules/.bin/drizzle-kit migrate`.
 
@@ -72,19 +74,31 @@ The admin `/hello` page syncs through Electric, which needs one-time setup on Ra
 
    ```sql
    ALTER SYSTEM SET wal_level = 'logical';
+   ALTER SYSTEM SET max_slot_wal_keep_size = '10GB';
    ```
 
-   Restart the Postgres service and check that `SHOW wal_level;` returns `logical`. If the setting doesn't survive a restart, set the service's start command to:
+   `max_slot_wal_keep_size` caps the WAL a stopped Electric can pin through its replication slot, so the disk can't fill. Restart the Postgres service and check that `SHOW wal_level;` returns `logical`. If the settings don't survive a restart, set the service's start command to:
 
    ```
-   /usr/bin/tini -g -- /usr/local/bin/wrapper.sh postgres -p 5432 -c listen_addresses=* -c wal_level=logical
+   /usr/bin/tini -g -- /usr/local/bin/wrapper.sh postgres -p 5432 -c listen_addresses=* -c wal_level=logical -c max_slot_wal_keep_size=10GB
    ```
+
+   Then give Electric its own least-privilege role instead of the superuser, and publish the synced tables yourself:
+
+   ```sql
+   CREATE ROLE electric WITH LOGIN REPLICATION PASSWORD '<a long random password>';
+   GRANT SELECT ON hello_world TO electric;
+   CREATE PUBLICATION electric_publication_default FOR TABLE hello_world;
+   ```
+
+   Grant `SELECT` and add each newly synced table to the publication as you add shapes.
 
 2. **Add an Electric service** from the Docker image `electricsql/electric:1.8.1` (keep this in step with `compose.yaml`). Give it these variables:
 
    | Variable | Value |
    | --- | --- |
-   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (direct connection, not a pooler) |
+   | `DATABASE_URL` | a direct (not pooled) connection URL for the `electric` role, e.g. `postgresql://electric:<password>@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.PGDATABASE}}` |
+   | `ELECTRIC_MANUAL_TABLE_PUBLISHING` | `true` (the role can't alter tables or create publications) |
    | `ELECTRIC_SECRET` | a long random string |
    | `PORT` | `3000` (Electric's port; Railway's healthcheck uses it) |
    | `ELECTRIC_STORAGE_DIR` | `/var/lib/electric/persistent` |

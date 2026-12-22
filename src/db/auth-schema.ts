@@ -1,5 +1,4 @@
 import type { InferSelectModel } from "drizzle-orm";
-import { relations } from "drizzle-orm/_relations";
 import {
 	boolean,
 	index,
@@ -120,18 +119,6 @@ export const passkeys = pgTable(
 		index("passkeys_credential_idx").on(t.credentialID),
 	],
 );
-
-export const sessionsRelations = relations(sessions, ({ one }) => ({
-	user: one(users, { fields: [sessions.userId], references: [users.id] }),
-}));
-
-export const accountsRelations = relations(accounts, ({ one }) => ({
-	user: one(users, { fields: [accounts.userId], references: [users.id] }),
-}));
-
-export const passkeysRelations = relations(passkeys, ({ one }) => ({
-	user: one(users, { fields: [passkeys.userId], references: [users.id] }),
-}));
 
 export type User = InferSelectModel<typeof users>;
 export type Session = InferSelectModel<typeof sessions>;

@@ -1,4 +1,4 @@
-import { snakeCamelMapper } from "@electric-sql/client";
+import { FetchError, snakeCamelMapper } from "@electric-sql/client";
 import {
 	BrowserCollectionCoordinator,
 	createBrowserWASQLitePersistence,
@@ -14,8 +14,11 @@ import {
 	startOfflineExecutor,
 } from "@tanstack/offline-transactions";
 import { createCollection } from "@tanstack/solid-db";
+import * as z from "zod";
 import { createHello, updateHello } from "../hello.functions";
 import { type HelloRow, helloInput } from "../hello.shared";
+
+const AUTH_ERROR = /sign in required|platform admin required/i;
 
 function electricOptions() {
 	return electricCollectionOptions<HelloRow>({
@@ -24,6 +27,17 @@ function electricOptions() {
 		shapeOptions: {
 			url: new URL("/api/shapes/hello-world", window.location.origin).href,
 			columnMapper: snakeCamelMapper(),
+			// Returning nothing stops the stream: an expired admin session can't recover
+			// by retrying, and the page shows the sync error instead.
+			onError: (error) => {
+				if (
+					error instanceof FetchError &&
+					(error.status === 401 || error.status === 403)
+				) {
+					return;
+				}
+				return {};
+			},
 		},
 	});
 }
@@ -38,28 +52,33 @@ async function openPersistedCollection() {
 	const coordinator = new BrowserCollectionCoordinator({
 		dbName: "chekkpoint",
 	});
-	const persistence = createBrowserWASQLitePersistence({
-		database,
-		coordinator,
-	});
-	const collection = createCollection(
-		// TSchema can't be inferred from the Electric options.
-		persistedCollectionOptions<
-			HelloRow,
-			string | number,
-			never,
-			ElectricCollectionUtils<HelloRow>
-		>({
-			...electricOptions(),
-			persistence,
-			schemaVersion: 1,
-		}),
-	);
 	const close = async () => {
 		coordinator.dispose();
 		await database.close?.();
 	};
-	return { collection, close };
+	try {
+		const persistence = createBrowserWASQLitePersistence({
+			database,
+			coordinator,
+		});
+		const collection = createCollection(
+			// TSchema can't be inferred from the Electric options.
+			persistedCollectionOptions<
+				HelloRow,
+				string | number,
+				never,
+				ElectricCollectionUtils<HelloRow>
+			>({
+				...electricOptions(),
+				persistence,
+				schemaVersion: 1,
+			}),
+		);
+		return { collection, close };
+	} catch (err) {
+		await close();
+		throw err;
+	}
 }
 
 async function openCollection() {
@@ -81,14 +100,29 @@ async function init() {
 			saveHello: async ({ transaction }) => {
 				for (const mutation of transaction.mutations) {
 					const parsed = helloInput.safeParse(mutation.modified);
-					if (!parsed.success)
-						throw new NonRetriableError(parsed.error.message);
+					if (!parsed.success) {
+						throw new NonRetriableError(z.prettifyError(parsed.error));
+					}
 					const data = parsed.data;
-					const { txid } =
-						mutation.type === "insert"
-							? await createHello({ data })
-							: await updateHello({ data });
-					if (txid !== null) await collection.utils.awaitTxId(txid);
+					let txid: number | null;
+					try {
+						({ txid } =
+							mutation.type === "insert"
+								? await createHello({ data })
+								: await updateHello({ data }));
+					} catch (err) {
+						if (err instanceof Error && AUTH_ERROR.test(err.message)) {
+							throw new NonRetriableError(err.message);
+						}
+						throw err;
+					}
+					// The write has committed; if Electric is slow to echo it, replaying
+					// the mutation could overwrite a newer edit, so don't fail on timeout.
+					if (txid !== null) {
+						await collection.utils.awaitTxId(txid).catch((err) => {
+							console.warn("Committed write not yet synced", err);
+						});
+					}
 				}
 			},
 		},
@@ -153,6 +187,24 @@ export async function clearHelloData() {
 	for (const name of [DATABASE_NAME, `${DATABASE_NAME}-journal`]) {
 		await root?.removeEntry(name).catch(() => {});
 	}
+}
+
+// A page restored from the back/forward cache holds a disposed database:
+// release OPFS on the way out and reload on the way back.
+if (typeof window !== "undefined") {
+	window.addEventListener("pagehide", (event) => {
+		if (!event.persisted || !helloDb) return;
+		const closing = helloDb;
+		helloDb = undefined;
+		void closing.then((db) => db.dispose()).catch(() => {});
+		window.addEventListener(
+			"pageshow",
+			(restored) => {
+				if (restored.persisted) window.location.reload();
+			},
+			{ once: true },
+		);
+	});
 }
 
 // OPFS handles are exclusive; release them before HMR.

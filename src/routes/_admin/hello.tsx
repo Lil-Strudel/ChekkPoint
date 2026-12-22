@@ -51,7 +51,11 @@ function HelloPage() {
 			<h1 class="page-title">Hello World table</h1>
 			<p class="page-sub">Local-first rows synced live through Electric.</p>
 			<Card class="p-6">
-				<SyncStatus helloDb={helloDb()} synced={query.isReady} />
+				<SyncStatus
+					helloDb={helloDb()}
+					synced={query.isReady}
+					syncFailed={query.isSyncError || query.isLoadingError}
+				/>
 
 				<form class="mb-6 flex gap-2" onSubmit={add}>
 					<Input
@@ -92,7 +96,11 @@ function HelloPage() {
 	);
 }
 
-function SyncStatus(props: { helloDb: HelloDb; synced: boolean }) {
+function SyncStatus(props: {
+	helloDb: HelloDb;
+	synced: boolean;
+	syncFailed: boolean;
+}) {
 	const [online, setOnline] = createSignal(navigator.onLine);
 	const [pending, setPending] = createSignal(0);
 
@@ -116,9 +124,14 @@ function SyncStatus(props: { helloDb: HelloDb; synced: boolean }) {
 			<Badge variant={online() ? "forest" : "clay"}>
 				{online() ? "Online" : "Offline"}
 			</Badge>
-			<Badge variant={props.synced ? "forest" : "secondary"}>
-				{props.synced ? "Live" : "Syncing…"}
-			</Badge>
+			<Show
+				when={!props.syncFailed}
+				fallback={<Badge variant="clay">Sync stopped: reload to retry</Badge>}
+			>
+				<Badge variant={props.synced ? "forest" : "secondary"}>
+					{props.synced ? "Live" : "Syncing…"}
+				</Badge>
+			</Show>
 			<Badge variant="chip">{pending()} pending write(s)</Badge>
 			<Badge variant="outline">
 				{props.helloDb.persisted
