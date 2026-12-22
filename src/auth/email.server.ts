@@ -23,11 +23,17 @@ const transport = env.SMTP_URL
 	? createTransport(withTimeouts(env.SMTP_URL))
 	: undefined;
 
-// env.ts requires SMTP_URL in production, so printing links and codes to the
-// log only ever happens in development.
 async function deliver({ to, subject, text }: Email) {
 	if (!transport) {
-		console.info(`\n[email] to: ${to}\n[email] subject: ${subject}\n${text}\n`);
+		// Bodies carry sign-in codes and reset links; only print them where logs
+		// are local.
+		if (env.NODE_ENV === "production") {
+			console.warn(`[email] SMTP_URL unset; not sent: "${subject}" to ${to}`);
+		} else {
+			console.info(
+				`\n[email] to: ${to}\n[email] subject: ${subject}\n${text}\n`,
+			);
+		}
 		return;
 	}
 	await transport.sendMail({ from: env.EMAIL_FROM, to, subject, text });

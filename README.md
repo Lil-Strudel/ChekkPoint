@@ -23,7 +23,7 @@ Postgres, Redis, Electric and Mailpit run in Docker via `compose.yaml`, using th
 
 Postgres runs with `wal_level=logical` so [Electric](https://electric-sql.com) can stream changes. Electric listens on `localhost:3001`; the browser only reaches it through the app's shape proxy (`src/electric/proxy.ts`).
 
-Auth emails go to [Mailpit](https://mailpit.axllent.org) over SMTP on `localhost:1025`; read them at http://localhost:8025. In development, if `SMTP_URL` is unset, emails are printed to the server log instead. Production refuses to start without `SMTP_URL` and `ELECTRIC_SECRET`.
+Auth emails go to [Mailpit](https://mailpit.axllent.org) over SMTP on `localhost:1025`; read them at http://localhost:8025. In development, if `SMTP_URL` is unset, emails are printed to the server log instead. In production without `SMTP_URL`, emails are not sent and only the recipient and subject are logged. Production refuses to start without `ELECTRIC_SECRET`.
 
 ```bash
 pnpm services:down   # stop the services (data is kept)

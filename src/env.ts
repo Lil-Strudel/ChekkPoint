@@ -2,7 +2,7 @@ import "@tanstack/solid-start/server-only";
 import { createEnv } from "@t3-oss/env-core";
 import * as z from "zod";
 
-const REQUIRED_IN_PRODUCTION = ["SMTP_URL", "ELECTRIC_SECRET"] as const;
+const REQUIRED_IN_PRODUCTION = ["ELECTRIC_SECRET"] as const;
 
 const PAIRED = [
 	["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
