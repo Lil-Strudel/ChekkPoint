@@ -6,6 +6,7 @@ import { ReadinessPill, useFieldReadiness } from "~/components/FieldReadiness";
 import { FieldSyncNotices } from "~/components/FieldSyncNotices";
 import { FieldUpdateBanner } from "~/components/FieldUpdateBanner";
 import { Button } from "~/components/ui/button";
+import { Toaster } from "~/components/ui/toast";
 import {
 	device,
 	loadDevice,
@@ -85,6 +86,7 @@ function FieldLayout() {
 			<div class="flex-1 overflow-y-auto">
 				<Outlet />
 			</div>
+			<Toaster class="bottom-14" />
 			<FieldOperatorDialog
 				open={operatorOpen() || needsOperator()}
 				onOpenChange={setOperatorOpen}

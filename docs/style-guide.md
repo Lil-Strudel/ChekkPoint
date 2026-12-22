@@ -210,6 +210,7 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<Popover>` | `ui/popover.tsx` | `@kobalte/core/popover` | `Popover`, `PopoverTrigger`, `PopoverContent`. |
 | `<Switch>` | `ui/switch.tsx` | `@kobalte/core/switch` | `Switch` root with `SwitchControl` (renders Kobalte's focusable hidden input), `SwitchLabel`, `SwitchDescription`. Put the label text in `SwitchLabel`, not a sibling `<div>`. |
 | `<Collapsible>` | `ui/collapsible.tsx` | `@kobalte/core/collapsible` | `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`. Used for the org sidebar's event groups. |
+| `<Toaster>`, `showToast()` | `ui/toast.tsx` | `@kobalte/core/toast` | Transient notices. Variants `default`, `success`, `warning`, `error`; `showToast` takes an optional `action` (e.g. Undo) and `duration`. Mount one `<Toaster>` per app shell. |
 | `<Toggle>` | `ui/toggle.tsx` | `@kobalte/core/toggle-button` | On/off button. Variants `default`, `outline`; sizes `xs`, `sm`, `default`, `lg`; `tone` sets the pressed fill: `primary`, `clay`, `destructive`, `ink`, `deep`, `subtle`, `subtle-destructive`. |
 | `<ToggleGroup>` | `ui/toggle-group.tsx` | `@kobalte/core/toggle-group` | Segmented single or multiple choice (`ToggleGroupItem`); takes the Toggle variants. Use it, not template-string classes, for in/out/point, filters and view switches. |
 | `<Combobox>` | `ui/combobox.tsx` | `@kobalte/core/combobox` | Searchable listbox with sections; used by `OmniboxSearch`. |
@@ -232,6 +233,14 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<FieldOperatorDialog>` | `FieldOperatorDialog.tsx` | `ui/dialog.tsx` | "Who's recording?" shift change, offline, with an optional station PIN. |
 | `<FieldDevicesCard>` | `FieldDevicesCard.tsx` | `Card`, `Dialog`, `ToggleGroup` | Organizer view of station links (with QR code via `uqr`) and recording devices, each revocable. |
 | `<FieldSyncNotices>` | `FieldSyncNotices.tsx` | `Button` | Banners for problems that put recorded times at risk: another tab holds the outbox, device access blocks queued writes, or the server rejected a write. |
+| `<FieldStationScreen>`, `<FieldEntryScreen>` | `FieldStationScreen.tsx`, `FieldEntryScreen.tsx` | `Tabs`, `DropdownMenu`, `showToast` | The station entry screen: List, Bib, Stamp and Check modes, the live clock, and the record/undo/fix actions every mode shares. |
+| `<FieldRunnerList>` | `FieldRunnerList.tsx` | `Input`, `ToggleGroup`, `NativeSelect`, `Collapsible` | One-tap In/Out per runner, with search, status chips, race/gender/bib-range filters and sorts (next expected first). |
+| `<FieldBibEntry>`, `<BibPreview>` | `FieldBibEntry.tsx` | `Button` | Keypad bib entry with runner preview, typo suggestion and duplicate warning. |
+| `<FieldKeypad>`, `<BibDisplay>` | `FieldKeypad.tsx` | `Button`, `Input` | On-screen number pad and the large bib readout it types into. |
+| `<FieldStampEntry>` | `FieldStampEntry.tsx` | `Button` | Stamp arrival/departure times first, match bibs after; stamps persist on the device. |
+| `<FieldRecentPunches>`, `<FieldPunchDialog>` | `FieldRecentPunches.tsx`, `FieldPunchDialog.tsx` | `Button`, `Dialog` | The latest times with sync state; undo, fix bib/time/kind or record another. |
+| `<FieldDropDialog>`, `<FieldPaperEntryDialog>` | `FieldDropDialog.tsx`, `FieldPaperEntryDialog.tsx` | `Dialog`, `ToggleGroup`, `FormField` | Report a drop (stopped here or withdrew on course); copy times from a paper log in the race's time zone. |
+| `<FieldCrossCheck>` | `FieldCrossCheck.tsx` | `StatTile` | The station tally: counts, who's in the station, overdue, missed and dropped. |
 
 ### Nav Link Design Rationale
 Header navigation in `Header.tsx` preserves `.nav-link` with its sliding 1.5px forest underline transition (`::after`, `scaleX` 0→1) rather than stock button pills. This directly matches the starlink.com editorial design ethos established in ChekkPoint's foundations.

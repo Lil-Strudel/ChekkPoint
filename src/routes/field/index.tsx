@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/solid-router";
-import { Match, Switch } from "solid-js";
+import { Match, Show, Switch } from "solid-js";
 import * as z from "zod";
 import { FieldStationPicker } from "~/components/FieldDeviceDetails";
 import {
@@ -9,6 +9,7 @@ import {
 } from "~/components/FieldDeviceSetup";
 import { FieldInstallHelp } from "~/components/FieldInstallHelp";
 import { ReadinessList, useFieldReadiness } from "~/components/FieldReadiness";
+import { FieldStationScreen } from "~/components/FieldStationScreen";
 import { buttonVariants } from "~/components/ui/button";
 import {
 	Card,
@@ -35,74 +36,70 @@ function FieldHome() {
 	const clearJoin = () =>
 		void navigate({ to: "/field", search: {}, replace: true });
 
+	const recording = () => deviceLoaded() && !search().join && station();
+
 	return (
-		<main class="mx-auto flex w-full max-w-xl flex-col gap-6 p-4 sm:p-6">
-			<Switch>
-				<Match when={!deviceLoaded()}>{null}</Match>
-				<Match when={search().join && !device()}>
-					<JoinStationSetup code={search().join ?? ""} onDone={clearJoin} />
-				</Match>
-				<Match when={search().join && device()}>
-					<Card>
-						<CardHeader>
-							<CardTitle>This device is already set up</CardTitle>
-							<CardDescription>
-								It records for {device()?.grant.eventGroup.name}. To use the new
-								station link instead, remove this device's access from the
-								status panel first.
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<Link
-								to="/field"
-								search={{}}
-								class={buttonVariants({ variant: "outline" })}
-							>
-								Keep the current setup
-							</Link>
-						</CardContent>
-					</Card>
-				</Match>
-				<Match when={!device()}>
-					<Card>
-						<CardHeader>
-							<CardTitle>Get ready for race day</CardTitle>
-							<CardDescription>
-								Do this while you still have signal. Once everything is green,
-								this device records times with no connection at all.
-							</CardDescription>
-						</CardHeader>
-						<CardContent class="space-y-4">
-							<ReadinessList checks={readiness.checks()} />
-							<Link
-								to="/field/ready"
-								class={buttonVariants({ variant: "outline" })}
-							>
-								Step-by-step guide
-							</Link>
-						</CardContent>
-					</Card>
-					<PersonalDeviceSetup />
-					<StationLinkHelp />
-					<FieldInstallHelp />
-				</Match>
-				<Match when={!station()}>
-					<FieldStationPicker />
-				</Match>
-				<Match when={station()}>
-					{(current) => (
-						<Card>
-							<CardHeader>
-								<p class="page-label">{current().code}</p>
-								<CardTitle>{current().name}</CardTitle>
-								<CardDescription>
-									{device()?.grant.eventGroup.name}
-								</CardDescription>
-							</CardHeader>
-						</Card>
-					)}
-				</Match>
-			</Switch>
-		</main>
+		<Show
+			when={recording()}
+			fallback={
+				<main class="mx-auto flex w-full max-w-xl flex-col gap-6 p-4 sm:p-6">
+					<Switch>
+						<Match when={!deviceLoaded()}>{null}</Match>
+						<Match when={search().join && !device()}>
+							<JoinStationSetup code={search().join ?? ""} onDone={clearJoin} />
+						</Match>
+						<Match when={search().join && device()}>
+							<Card>
+								<CardHeader>
+									<CardTitle>This device is already set up</CardTitle>
+									<CardDescription>
+										It records for {device()?.grant.eventGroup.name}. To use the
+										new station link instead, remove this device's access from
+										the status panel first.
+									</CardDescription>
+								</CardHeader>
+								<CardContent>
+									<Link
+										to="/field"
+										search={{}}
+										class={buttonVariants({ variant: "outline" })}
+									>
+										Keep the current setup
+									</Link>
+								</CardContent>
+							</Card>
+						</Match>
+						<Match when={!device()}>
+							<Card>
+								<CardHeader>
+									<CardTitle>Get ready for race day</CardTitle>
+									<CardDescription>
+										Do this while you still have signal. Once everything is
+										green, this device records times with no connection at all.
+									</CardDescription>
+								</CardHeader>
+								<CardContent class="space-y-4">
+									<ReadinessList checks={readiness.checks()} />
+									<Link
+										to="/field/ready"
+										class={buttonVariants({ variant: "outline" })}
+									>
+										Step-by-step guide
+									</Link>
+								</CardContent>
+							</Card>
+							<PersonalDeviceSetup />
+							<StationLinkHelp />
+							<FieldInstallHelp />
+						</Match>
+						<Match when={!station()}>
+							<FieldStationPicker />
+						</Match>
+					</Switch>
+				</main>
+			}
+		>
+			{(current) => <FieldStationScreen station={current()} />}
+		</Show>
 	);
 }

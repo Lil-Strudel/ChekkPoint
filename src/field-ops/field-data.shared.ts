@@ -27,6 +27,7 @@ export const fieldDropInput = reportRunnerDropInput;
 export interface PackSplit {
 	id: string;
 	timingPointId: string;
+	timingPointCode: string;
 	name: string;
 	sequenceOrder: number;
 	distanceFromStartMeters: number;

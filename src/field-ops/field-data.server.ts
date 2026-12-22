@@ -98,6 +98,7 @@ export async function getEventPack(
 						id: courseSplits.id,
 						courseId: courseSplits.courseId,
 						timingPointId: courseSplits.timingPointId,
+						timingPointCode: timingPoints.code,
 						name: courseSplits.name,
 						sequenceOrder: courseSplits.sequenceOrder,
 						distanceFromStartMeters: courseSplits.distanceFromStartMeters,
@@ -105,6 +106,10 @@ export async function getEventPack(
 						cutoffDurationSeconds: courseSplits.cutoffDurationSeconds,
 					})
 					.from(courseSplits)
+					.innerJoin(
+						timingPoints,
+						eq(timingPoints.id, courseSplits.timingPointId),
+					)
 					.where(inArray(courseSplits.courseId, courseIds))
 					.orderBy(asc(courseSplits.sequenceOrder))
 			: [];
