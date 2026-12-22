@@ -355,7 +355,7 @@ export const eventGroups = pgTable(
 	},
 	(t) => [
 		index("event_groups_org_idx").on(t.organizationId),
-		index("event_groups_slug_idx").on(t.slug),
+		uniqueIndex("event_groups_slug_unique_idx").on(t.slug),
 	],
 );
 
@@ -659,6 +659,7 @@ export const rawTimingEvents = pgTable(
 		syncBatchId: uuid("sync_batch_id"), // Identifies batch import operations from offline caches
 
 		withPacer: boolean("with_pacer").default(false).notNull(),
+		clientPunchId: text("client_punch_id"), // Idempotency key from offline loggers
 		rawPayload: jsonb("raw_payload").$type<JsonObject>(),
 
 		// Single validation status: Replaces redundant boolean flags like isDisassociated.
@@ -675,6 +676,10 @@ export const rawTimingEvents = pgTable(
 		index("raw_events_time_idx").on(t.recordedTimeUtc),
 		index("raw_events_batch_idx").on(t.syncBatchId),
 		index("raw_events_status_idx").on(t.status),
+		uniqueIndex("raw_events_client_punch_idx").on(
+			t.eventGroupId,
+			t.clientPunchId,
+		),
 	],
 );
 

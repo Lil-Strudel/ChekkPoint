@@ -1179,258 +1179,237 @@ export async function recordStationSplit(
 		);
 	}
 
-	const recordedTime = input.recordedTimeUtc;
+	// Serialize punches for the same bib, station and direction so the duplicate
+	// checks below see each other's writes (primary and backup devices punch together).
+	const lockKey = `${input.eventGroupId}:${input.competitorNumber}:${timingPointCode}:${input.subSplitKind}`;
+	return db.transaction(async (tx) => {
+		await tx.execute(
+			sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`,
+		);
 
-	if (input.clientPunchId) {
-		const [alreadyRecorded] = await db
-			.select({ id: rawTimingEvents.id, status: rawTimingEvents.status })
+		const recordedTime = input.recordedTimeUtc;
+
+		if (input.clientPunchId) {
+			const [alreadyRecorded] = await tx
+				.select({ id: rawTimingEvents.id, status: rawTimingEvents.status })
+				.from(rawTimingEvents)
+				.where(
+					and(
+						eq(rawTimingEvents.eventGroupId, input.eventGroupId),
+						eq(rawTimingEvents.clientPunchId, input.clientPunchId),
+					),
+				);
+			if (alreadyRecorded) {
+				return {
+					rawEventId: alreadyRecorded.id,
+					scoredSplitId: null,
+					status: alreadyRecorded.status,
+				};
+			}
+		}
+
+		// Check for cluster duplicate
+		const [clusterMatch] = await tx
+			.select()
 			.from(rawTimingEvents)
 			.where(
 				and(
 					eq(rawTimingEvents.eventGroupId, input.eventGroupId),
-					sql`${rawTimingEvents.rawPayload}->>'clientPunchId' = ${input.clientPunchId}`,
+					eq(rawTimingEvents.competitorNumber, input.competitorNumber),
+					eq(rawTimingEvents.timingPointCode, timingPointCode),
+					eq(rawTimingEvents.subSplitKind, input.subSplitKind),
+					sql`ABS(EXTRACT(EPOCH FROM (${rawTimingEvents.recordedTimeUtc} - ${recordedTime}::timestamptz))) <= 30`,
 				),
 			)
 			.limit(1);
-		if (alreadyRecorded) {
+
+		const isDuplicate = clusterMatch !== undefined;
+		const initialStatus: RawTimingStatus = isDuplicate
+			? "duplicate_subordinate"
+			: "unprocessed";
+
+		// Insert into raw_timing_events
+		const [rawEvent] = await tx
+			.insert(rawTimingEvents)
+			.values({
+				eventGroupId: input.eventGroupId,
+				competitorNumber: input.competitorNumber,
+				timingPointCode,
+				subSplitKind: input.subSplitKind,
+				recordedTimeUtc: recordedTime,
+				source: input.source as TimingSource,
+				sourceDeviceId: input.sourceDeviceId ?? null,
+				recordedByPersonId: viewer.person?.id ?? null,
+				syncBatchId: input.syncBatchId ?? null,
+				withPacer: input.withPacer,
+				clientPunchId: input.clientPunchId ?? null,
+				status: initialStatus,
+				auditNote: isDuplicate ? "Clustered with earlier raw pulse" : null,
+			})
+			.returning();
+
+		if (isDuplicate) {
 			return {
-				rawEventId: alreadyRecorded.id,
+				rawEventId: rawEvent.id,
 				scoredSplitId: null,
-				status: alreadyRecorded.status,
+				status: initialStatus,
 			};
 		}
-	}
 
-	// Check for cluster duplicate
-	const [clusterMatch] = await db
-		.select()
-		.from(rawTimingEvents)
-		.where(
-			and(
-				eq(rawTimingEvents.eventGroupId, input.eventGroupId),
-				eq(rawTimingEvents.competitorNumber, input.competitorNumber),
-				eq(
-					rawTimingEvents.timingPointCode,
-					input.timingPointCode.toUpperCase(),
-				),
-				eq(rawTimingEvents.subSplitKind, input.subSplitKind),
-				sql`ABS(EXTRACT(EPOCH FROM (${rawTimingEvents.recordedTimeUtc} - ${recordedTime}::timestamptz))) <= 30`,
-			),
-		)
-		.limit(1);
-
-	const isDuplicate = clusterMatch !== undefined;
-	const initialStatus: RawTimingStatus = isDuplicate
-		? "duplicate_subordinate"
-		: "unprocessed";
-
-	// Insert into raw_timing_events
-	const [rawEvent] = await db
-		.insert(rawTimingEvents)
-		.values({
-			eventGroupId: input.eventGroupId,
-			competitorNumber: input.competitorNumber,
-			timingPointCode: input.timingPointCode.toUpperCase(),
-			subSplitKind: input.subSplitKind,
-			recordedTimeUtc: recordedTime,
-			source: input.source as TimingSource,
-			sourceDeviceId: input.sourceDeviceId ?? null,
-			recordedByPersonId: viewer.person?.id ?? null,
-			syncBatchId: input.syncBatchId ?? null,
-			withPacer: input.withPacer,
-			rawPayload: input.clientPunchId
-				? { clientPunchId: input.clientPunchId }
-				: null,
-			status: initialStatus,
-			auditNote: isDuplicate ? "Clustered with earlier raw pulse" : null,
-		})
-		.returning();
-
-	if (isDuplicate) {
-		return {
-			rawEventId: rawEvent.id,
-			scoredSplitId: null,
-			status: initialStatus,
+		const leaveUnprocessed = async (auditNote: string) => {
+			await tx
+				.update(rawTimingEvents)
+				.set({ auditNote })
+				.where(eq(rawTimingEvents.id, rawEvent.id));
+			return {
+				rawEventId: rawEvent.id,
+				scoredSplitId: null,
+				status: "unprocessed" as RawTimingStatus,
+			};
 		};
-	}
 
-	const leaveUnprocessed = async (auditNote: string) => {
-		await db
-			.update(rawTimingEvents)
-			.set({ auditNote })
-			.where(eq(rawTimingEvents.id, rawEvent.id));
-		return {
-			rawEventId: rawEvent.id,
-			scoredSplitId: null,
-			status: "unprocessed" as RawTimingStatus,
-		};
-	};
+		// Match competitorNumber to an entrant in this event group
+		const subEvents = await tx
+			.select({
+				id: events.id,
+				courseId: events.courseId,
+				actualStart: events.actualStart,
+				scheduledStart: events.scheduledStart,
+			})
+			.from(events)
+			.where(eq(events.eventGroupId, input.eventGroupId));
 
-	// Match competitorNumber to an entrant in this event group
-	const subEvents = await db
-		.select({
-			id: events.id,
-			courseId: events.courseId,
-			actualStart: events.actualStart,
-			scheduledStart: events.scheduledStart,
-		})
-		.from(events)
-		.where(eq(events.eventGroupId, input.eventGroupId));
+		if (subEvents.length === 0) {
+			return leaveUnprocessed("Event group has no events");
+		}
 
-	if (subEvents.length === 0) {
-		return leaveUnprocessed("Event group has no events");
-	}
-
-	const [entrant] = await db
-		.select()
-		.from(entrants)
-		.where(
-			and(
-				inArray(
-					entrants.eventId,
-					subEvents.map((e) => e.id),
-				),
-				eq(entrants.competitorNumber, input.competitorNumber),
-			),
-		);
-
-	if (!entrant) {
-		return leaveUnprocessed(`No entrant with number ${input.competitorNumber}`);
-	}
-
-	const subEvent = subEvents.find((e) => e.id === entrant.eventId);
-	if (!subEvent) {
-		return leaveUnprocessed("Entrant's event not found");
-	}
-
-	if (!tp) {
-		return leaveUnprocessed(`Unknown timing point ${input.timingPointCode}`);
-	}
-
-	// Find matching courseSplit for this subEvent course
-	const [split] = await db
-		.select()
-		.from(courseSplits)
-		.where(
-			and(
-				eq(courseSplits.courseId, subEvent.courseId),
-				eq(courseSplits.timingPointId, tp.id),
-			),
-		)
-		.orderBy(asc(courseSplits.sequenceOrder))
-		.limit(1);
-
-	if (!split) {
-		return leaveUnprocessed(
-			`${tp.code} is not on the course for ${input.competitorNumber}`,
-		);
-	}
-
-	// Calculate elapsedSeconds
-	const startTime =
-		entrant.actualStartTime ?? subEvent.actualStart ?? subEvent.scheduledStart;
-	let elapsedSeconds = 0;
-	if (startTime) {
-		elapsedSeconds = Math.max(
-			0,
-			(recordedTime.getTime() - startTime.getTime()) / 1000,
-		);
-	}
-
-	// Calculate dwellSeconds if OUT
-	let dwellSeconds: number | null = null;
-	if (input.subSplitKind === "out") {
-		const [inSplit] = await db
+		const [entrant] = await tx
 			.select()
-			.from(scoredSplitTimes)
+			.from(entrants)
 			.where(
 				and(
-					eq(scoredSplitTimes.entrantId, entrant.id),
-					eq(scoredSplitTimes.courseSplitId, split.id),
-					eq(scoredSplitTimes.subSplitKind, "in"),
+					inArray(
+						entrants.eventId,
+						subEvents.map((e) => e.id),
+					),
+					eq(entrants.competitorNumber, input.competitorNumber),
 				),
 			);
-		if (inSplit) {
-			dwellSeconds = calculateDwellSeconds(
-				inSplit.absoluteTimeUtc,
-				recordedTime,
+
+		if (!entrant) {
+			return leaveUnprocessed(
+				`No entrant with number ${input.competitorNumber}`,
 			);
 		}
-	}
 
-	// Calculate segment pace from preceding split
-	let segmentPaceSecondsPerKm: number | null = null;
-	const precedingSplits = await db
-		.select({
-			splitTime: scoredSplitTimes,
-			courseSplit: courseSplits,
-		})
-		.from(scoredSplitTimes)
-		.innerJoin(
-			courseSplits,
-			eq(scoredSplitTimes.courseSplitId, courseSplits.id),
-		)
-		.where(eq(scoredSplitTimes.entrantId, entrant.id))
-		.orderBy(desc(courseSplits.sequenceOrder));
+		const subEvent = subEvents.find((e) => e.id === entrant.eventId);
+		if (!subEvent) {
+			return leaveUnprocessed("Entrant's event not found");
+		}
 
-	const prev = precedingSplits.find(
-		(s) => s.courseSplit.sequenceOrder < split.sequenceOrder,
-	);
-	if (prev) {
-		const deltaDist =
-			split.distanceFromStartMeters - prev.courseSplit.distanceFromStartMeters;
-		const deltaSec = elapsedSeconds - prev.splitTime.elapsedSeconds;
-		segmentPaceSecondsPerKm = calculateSegmentPaceSecondsPerKm(
-			deltaDist,
-			deltaSec,
-		);
-	}
+		if (!tp) {
+			return leaveUnprocessed(`Unknown timing point ${input.timingPointCode}`);
+		}
 
-	// TSD Regularity penalties
-	let tsdDeviationSeconds: number | null = null;
-	let penaltyPoints = 0;
-	if (group.discipline === "tsd_regularity" && split.tsdIdealDurationSeconds) {
-		const penalty = calculateTsdPenalty(
-			elapsedSeconds,
-			split.tsdIdealDurationSeconds,
-			group.rulesConfig,
-		);
-		tsdDeviationSeconds = penalty.deviationSeconds;
-		penaltyPoints = penalty.penaltyPoints;
-	}
+		// Find matching courseSplit for this subEvent course
+		const [split] = await tx
+			.select()
+			.from(courseSplits)
+			.where(
+				and(
+					eq(courseSplits.courseId, subEvent.courseId),
+					eq(courseSplits.timingPointId, tp.id),
+				),
+			)
+			.orderBy(asc(courseSplits.sequenceOrder))
+			.limit(1);
 
-	// Upsert into scored_split_times
-	const [existingSplit] = await db
-		.select()
-		.from(scoredSplitTimes)
-		.where(
-			and(
-				eq(scoredSplitTimes.entrantId, entrant.id),
-				eq(scoredSplitTimes.courseSplitId, split.id),
-				eq(scoredSplitTimes.lap, 1),
-				eq(scoredSplitTimes.subSplitKind, input.subSplitKind),
-			),
-		);
+		if (!split) {
+			return leaveUnprocessed(
+				`${tp.code} is not on the course for ${input.competitorNumber}`,
+			);
+		}
 
-	let scoredId: string;
-	if (existingSplit) {
-		scoredId = existingSplit.id;
-		await db
-			.update(scoredSplitTimes)
-			.set({
-				absoluteTimeUtc: recordedTime,
-				elapsedSeconds,
-				dwellSeconds,
-				segmentPaceSecondsPerKm,
-				tsdDeviationSeconds,
-				penaltyPoints,
-				governingRawEventId: rawEvent.id,
-				dataStatus: "valid",
-				updatedAt: new Date(),
+		// Calculate elapsedSeconds
+		const startTime =
+			entrant.actualStartTime ??
+			subEvent.actualStart ??
+			subEvent.scheduledStart;
+		let elapsedSeconds = 0;
+		if (startTime) {
+			elapsedSeconds = Math.max(
+				0,
+				(recordedTime.getTime() - startTime.getTime()) / 1000,
+			);
+		}
+
+		// Calculate dwellSeconds if OUT
+		let dwellSeconds: number | null = null;
+		if (input.subSplitKind === "out") {
+			const [inSplit] = await tx
+				.select()
+				.from(scoredSplitTimes)
+				.where(
+					and(
+						eq(scoredSplitTimes.entrantId, entrant.id),
+						eq(scoredSplitTimes.courseSplitId, split.id),
+						eq(scoredSplitTimes.subSplitKind, "in"),
+					),
+				);
+			if (inSplit) {
+				dwellSeconds = calculateDwellSeconds(
+					inSplit.absoluteTimeUtc,
+					recordedTime,
+				);
+			}
+		}
+
+		// Calculate segment pace from preceding split
+		let segmentPaceSecondsPerKm: number | null = null;
+		const precedingSplits = await tx
+			.select({
+				splitTime: scoredSplitTimes,
+				courseSplit: courseSplits,
 			})
-			.where(eq(scoredSplitTimes.id, existingSplit.id));
-	} else {
-		const [inserted] = await db
+			.from(scoredSplitTimes)
+			.innerJoin(
+				courseSplits,
+				eq(scoredSplitTimes.courseSplitId, courseSplits.id),
+			)
+			.where(eq(scoredSplitTimes.entrantId, entrant.id))
+			.orderBy(desc(courseSplits.sequenceOrder));
+
+		const prev = precedingSplits.find(
+			(s) => s.courseSplit.sequenceOrder < split.sequenceOrder,
+		);
+		if (prev) {
+			const deltaDist =
+				split.distanceFromStartMeters -
+				prev.courseSplit.distanceFromStartMeters;
+			const deltaSec = elapsedSeconds - prev.splitTime.elapsedSeconds;
+			segmentPaceSecondsPerKm = calculateSegmentPaceSecondsPerKm(
+				deltaDist,
+				deltaSec,
+			);
+		}
+
+		// TSD Regularity penalties
+		let tsdDeviationSeconds: number | null = null;
+		let penaltyPoints = 0;
+		if (
+			group.discipline === "tsd_regularity" &&
+			split.tsdIdealDurationSeconds
+		) {
+			const penalty = calculateTsdPenalty(
+				elapsedSeconds,
+				split.tsdIdealDurationSeconds,
+				group.rulesConfig,
+			);
+			tsdDeviationSeconds = penalty.deviationSeconds;
+			penaltyPoints = penalty.penaltyPoints;
+		}
+
+		const [scored] = await tx
 			.insert(scoredSplitTimes)
 			.values({
 				entrantId: entrant.id,
@@ -1447,28 +1426,47 @@ export async function recordStationSplit(
 				dataStatus: "valid",
 				governingRawEventId: rawEvent.id,
 			})
-			.returning();
-		scoredId = inserted.id;
-	}
+			.onConflictDoUpdate({
+				target: [
+					scoredSplitTimes.entrantId,
+					scoredSplitTimes.courseSplitId,
+					scoredSplitTimes.lap,
+					scoredSplitTimes.subSplitKind,
+				],
+				set: {
+					absoluteTimeUtc: recordedTime,
+					elapsedSeconds,
+					dwellSeconds,
+					segmentPaceSecondsPerKm,
+					tsdDeviationSeconds,
+					penaltyPoints,
+					governingRawEventId: rawEvent.id,
+					dataStatus: "valid",
+					updatedAt: new Date(),
+				},
+			})
+			.returning({ id: scoredSplitTimes.id });
+		const scoredId = scored.id;
 
-	await db
-		.update(rawTimingEvents)
-		.set({ status: "matched" })
-		.where(eq(rawTimingEvents.id, rawEvent.id));
+		await tx
+			.update(rawTimingEvents)
+			.set({ status: "matched" })
+			.where(eq(rawTimingEvents.id, rawEvent.id));
 
-	// If entrant was registered or checked_in, advance to in_progress
-	if (entrant.status === "registered" || entrant.status === "checked_in") {
-		await db
-			.update(entrants)
-			.set({ status: "in_progress" })
-			.where(eq(entrants.id, entrant.id));
-	}
+		// If entrant was registered or checked_in, advance to in_progress
+		if (entrant.status === "registered" || entrant.status === "checked_in") {
+			await tx
+				.update(entrants)
+				.set({ status: "in_progress" })
+				.where(eq(entrants.id, entrant.id));
+		}
 
-	return {
-		rawEventId: rawEvent.id,
-		scoredSplitId: scoredId,
-		status: "matched",
-	};
+		return {
+			rawEventId: rawEvent.id,
+			scoredSplitId: scoredId,
+			status: "matched",
+		};
+	});
 }
 
 /**

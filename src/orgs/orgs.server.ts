@@ -323,6 +323,12 @@ export async function getOrganizationOverview(viewer: Viewer, slug: string) {
 	};
 }
 
+// Public pages are addressed by event-group slug alone, so slugs are unique platform-wide.
+const EVENT_GROUP_SLUG_TAKEN = {
+	event_groups_slug_unique_idx:
+		"That event address (slug) is already taken. Choose another.",
+};
+
 export async function createEventGroup(
 	viewer: Viewer,
 	data: z.infer<typeof createEventGroupInput>,
@@ -336,38 +342,24 @@ export async function createEventGroup(
 
 	const slug = data.slug ? slugify(data.slug) : slugify(data.name);
 
-	// Validate slug uniqueness within organization
-	const [existingSlug] = await db
-		.select({ id: eventGroups.id })
-		.from(eventGroups)
-		.where(
-			and(
-				eq(eventGroups.organizationId, data.organizationId),
-				eq(eventGroups.slug, slug),
-			),
-		);
-	if (existingSlug) {
-		throw new Error(
-			"An event group with this address (slug) already exists in this organization.",
-		);
-	}
-
 	const rulesConfig = getDefaultRulesConfig(data.discipline);
 
-	const [group] = await db
-		.insert(eventGroups)
-		.values({
-			organizationId: data.organizationId,
-			name: data.name,
-			slug,
-			discipline: data.discipline,
-			timeZone: data.timeZone,
-			location: data.location,
-			rulesConfig,
-			startDate: new Date(data.startDate),
-			endDate: new Date(data.endDate),
-		})
-		.returning({ id: eventGroups.id, slug: eventGroups.slug });
+	const [group] = await withConstraintMessages(EVENT_GROUP_SLUG_TAKEN, () =>
+		db
+			.insert(eventGroups)
+			.values({
+				organizationId: data.organizationId,
+				name: data.name,
+				slug,
+				discipline: data.discipline,
+				timeZone: data.timeZone,
+				location: data.location,
+				rulesConfig,
+				startDate: new Date(data.startDate),
+				endDate: new Date(data.endDate),
+			})
+			.returning({ id: eventGroups.id, slug: eventGroups.slug }),
+	);
 	return group;
 }
 
@@ -396,35 +388,20 @@ export async function updateEventGroup(
 
 	const slug = data.slug ? slugify(data.slug) : current.slug;
 
-	if (slug !== current.slug) {
-		const [existingSlug] = await db
-			.select({ id: eventGroups.id })
-			.from(eventGroups)
-			.where(
-				and(
-					eq(eventGroups.organizationId, current.organizationId),
-					eq(eventGroups.slug, slug),
-				),
-			);
-		if (existingSlug) {
-			throw new Error(
-				"An event group with this address (slug) already exists in this organization.",
-			);
-		}
-	}
-
-	await db
-		.update(eventGroups)
-		.set({
-			name: data.name,
-			slug,
-			discipline: data.discipline,
-			startDate: new Date(data.startDate),
-			endDate: new Date(data.endDate),
-			timeZone: data.timeZone,
-			location: data.location,
-		})
-		.where(eq(eventGroups.id, data.eventGroupId));
+	await withConstraintMessages(EVENT_GROUP_SLUG_TAKEN, () =>
+		db
+			.update(eventGroups)
+			.set({
+				name: data.name,
+				slug,
+				discipline: data.discipline,
+				startDate: new Date(data.startDate),
+				endDate: new Date(data.endDate),
+				timeZone: data.timeZone,
+				location: data.location,
+			})
+			.where(eq(eventGroups.id, data.eventGroupId)),
+	);
 }
 
 export async function deleteEventGroup(

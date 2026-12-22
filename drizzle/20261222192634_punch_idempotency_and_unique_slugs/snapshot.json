@@ -1,0 +1,166 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1d8b9f7e-857d-4ca2-bb06-060982b87d2f",
+  "prevIds": [
+    "a7a941d8-1e68-4513-bed6-a4d31f730c47"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "event_groups",
+        "event_groups_slug_idx"
+      ],
+      "writes": [
+        "s|idx|public.event_groups_slug_idx",
+        "n|idx|public.event_groups_slug_idx",
+        "e|idx|public.event_groups_slug_idx",
+        "n|rel|public.event_groups_slug_idx"
+      ],
+      "reads": [
+        "e|tbl|public.event_groups",
+        "n|sch|public",
+        "e|col|public.event_groups.slug"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "raw_timing_events",
+        "client_punch_id"
+      ],
+      "writes": [
+        "s|col|public.raw_timing_events.client_punch_id",
+        "n|col|public.raw_timing_events.client_punch_id",
+        "e|col|public.raw_timing_events.client_punch_id"
+      ],
+      "reads": [
+        "n|tbl|public.raw_timing_events",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "event_groups",
+        "event_groups_slug_unique_idx"
+      ],
+      "writes": [
+        "s|idx|public.event_groups_slug_unique_idx",
+        "n|idx|public.event_groups_slug_unique_idx",
+        "e|idx|public.event_groups_slug_unique_idx",
+        "n|rel|public.event_groups_slug_unique_idx"
+      ],
+      "reads": [
+        "n|tbl|public.event_groups",
+        "n|sch|public",
+        "n|col|public.event_groups.slug"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "raw_timing_events",
+        "raw_events_client_punch_idx"
+      ],
+      "writes": [
+        "s|idx|public.raw_events_client_punch_idx",
+        "n|idx|public.raw_events_client_punch_idx",
+        "e|idx|public.raw_events_client_punch_idx",
+        "n|rel|public.raw_events_client_punch_idx"
+      ],
+      "reads": [
+        "n|tbl|public.raw_timing_events",
+        "n|sch|public",
+        "n|col|public.raw_timing_events.event_group_id",
+        "n|col|public.raw_timing_events.client_punch_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "raw_timing_events",
+        "name": "client_punch_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "event_groups",
+        "name": "event_groups_slug_unique_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "slug",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "raw_timing_events",
+        "name": "raw_events_client_punch_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "event_group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "client_punch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"event_groups_slug_idx\"]"
+    }
+  ]
+}

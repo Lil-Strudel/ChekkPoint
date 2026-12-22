@@ -975,24 +975,25 @@ export async function editScoredSplit(
 		updates.dataStatus = input.dataStatus;
 	}
 
-	const [updated] = await db
-		.update(scoredSplitTimes)
-		.set(updates)
-		.where(eq(scoredSplitTimes.id, input.splitTimeId))
-		.returning();
+	return db.transaction(async (tx) => {
+		const [updated] = await tx
+			.update(scoredSplitTimes)
+			.set(updates)
+			.where(eq(scoredSplitTimes.id, input.splitTimeId))
+			.returning();
 
-	// Write immutable audit log
-	await db.insert(splitTimeAudits).values({
-		entrantId: existing.entrantId,
-		splitTimeId: existing.id,
-		action: "UPDATED",
-		previousState: toAuditState(existing),
-		newState: toAuditState(updated),
-		changedByPersonId: personId,
-		changeReason: input.changeReason.trim(),
+		await tx.insert(splitTimeAudits).values({
+			entrantId: existing.entrantId,
+			splitTimeId: existing.id,
+			action: "UPDATED",
+			previousState: toAuditState(existing),
+			newState: toAuditState(updated),
+			changedByPersonId: personId,
+			changeReason: input.changeReason.trim(),
+		});
+
+		return updated;
 	});
-
-	return updated;
 }
 
 /**
@@ -1015,39 +1016,53 @@ export async function insertScoredSplit(
 	if (!entrantRow) throw notFound();
 
 	const [eventRow] = await db
-		.select({ eventGroupId: events.eventGroupId })
+		.select({ eventGroupId: events.eventGroupId, courseId: events.courseId })
 		.from(events)
 		.where(eq(events.id, entrantRow.eventId))
 		.limit(1);
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
+
+	const [split] = await db
+		.select({ id: courseSplits.id })
+		.from(courseSplits)
+		.where(
+			and(
+				eq(courseSplits.id, input.courseSplitId),
+				eq(courseSplits.courseId, eventRow.courseId),
+			),
+		);
+	if (!split) throw new Error("That split is not on this entrant's course");
+
 	const personId =
 		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
-	const [inserted] = await db
-		.insert(scoredSplitTimes)
-		.values({
-			entrantId: input.entrantId,
-			courseSplitId: input.courseSplitId,
-			lap: input.lap,
-			subSplitKind: input.subSplitKind,
-			absoluteTimeUtc: new Date(input.absoluteTimeUtc),
-			elapsedSeconds: input.elapsedSeconds,
-			dataStatus: "confirmed",
-		})
-		.returning();
+	return db.transaction(async (tx) => {
+		const [inserted] = await tx
+			.insert(scoredSplitTimes)
+			.values({
+				entrantId: input.entrantId,
+				courseSplitId: input.courseSplitId,
+				lap: input.lap,
+				subSplitKind: input.subSplitKind,
+				absoluteTimeUtc: new Date(input.absoluteTimeUtc),
+				elapsedSeconds: input.elapsedSeconds,
+				dataStatus: "confirmed",
+			})
+			.returning();
 
-	await db.insert(splitTimeAudits).values({
-		entrantId: inserted.entrantId,
-		splitTimeId: inserted.id,
-		action: "CREATED",
-		previousState: null,
-		newState: toAuditState(inserted),
-		changedByPersonId: personId,
-		changeReason: input.changeReason.trim(),
+		await tx.insert(splitTimeAudits).values({
+			entrantId: inserted.entrantId,
+			splitTimeId: inserted.id,
+			action: "CREATED",
+			previousState: null,
+			newState: toAuditState(inserted),
+			changedByPersonId: personId,
+			changeReason: input.changeReason.trim(),
+		});
+
+		return inserted;
 	});
-
-	return inserted;
 }
 
 /**
@@ -1085,20 +1100,21 @@ export async function deleteScoredSplit(
 	const personId =
 		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
-	// Record audit entry before deletion
-	await db.insert(splitTimeAudits).values({
-		entrantId: existing.entrantId,
-		splitTimeId: existing.id,
-		action: "DELETED",
-		previousState: toAuditState(existing),
-		newState: null,
-		changedByPersonId: personId,
-		changeReason: input.changeReason.trim(),
-	});
+	await db.transaction(async (tx) => {
+		await tx.insert(splitTimeAudits).values({
+			entrantId: existing.entrantId,
+			splitTimeId: existing.id,
+			action: "DELETED",
+			previousState: toAuditState(existing),
+			newState: null,
+			changedByPersonId: personId,
+			changeReason: input.changeReason.trim(),
+		});
 
-	await db
-		.delete(scoredSplitTimes)
-		.where(eq(scoredSplitTimes.id, input.splitTimeId));
+		await tx
+			.delete(scoredSplitTimes)
+			.where(eq(scoredSplitTimes.id, input.splitTimeId));
+	});
 
 	return { success: true };
 }
@@ -1140,26 +1156,9 @@ export async function reassignRawTimingEvent(
 
 	await assertAuditPermission(viewer, rawEvent.eventGroupId);
 
-	if (input.promoteToMatched) {
-		// Demote existing matched events for this competitor & timing point to duplicate_subordinate
-		await db
-			.update(rawTimingEvents)
-			.set({ status: "duplicate_subordinate" })
-			.where(
-				and(
-					eq(rawTimingEvents.eventGroupId, rawEvent.eventGroupId),
-					eq(rawTimingEvents.competitorNumber, rawEvent.competitorNumber),
-					eq(rawTimingEvents.timingPointCode, rawEvent.timingPointCode),
-					eq(rawTimingEvents.subSplitKind, rawEvent.subSplitKind),
-					eq(rawTimingEvents.status, "matched"),
-				),
-			);
-	}
-
 	const updates: Partial<typeof rawTimingEvents.$inferInsert> = {
 		auditNote: `${rawEvent.auditNote ? `${rawEvent.auditNote}; ` : ""}${input.changeReason.trim()}`,
 	};
-
 	if (input.promoteToMatched) {
 		updates.status = "matched";
 	}
@@ -1167,13 +1166,29 @@ export async function reassignRawTimingEvent(
 		updates.competitorNumber = input.newCompetitorNumber;
 	}
 
-	const [updated] = await db
-		.update(rawTimingEvents)
-		.set(updates)
-		.where(eq(rawTimingEvents.id, input.rawEventId))
-		.returning();
+	return db.transaction(async (tx) => {
+		if (input.promoteToMatched) {
+			await tx
+				.update(rawTimingEvents)
+				.set({ status: "duplicate_subordinate" })
+				.where(
+					and(
+						eq(rawTimingEvents.eventGroupId, rawEvent.eventGroupId),
+						eq(rawTimingEvents.competitorNumber, rawEvent.competitorNumber),
+						eq(rawTimingEvents.timingPointCode, rawEvent.timingPointCode),
+						eq(rawTimingEvents.subSplitKind, rawEvent.subSplitKind),
+						eq(rawTimingEvents.status, "matched"),
+					),
+				);
+		}
 
-	return updated;
+		const [updated] = await tx
+			.update(rawTimingEvents)
+			.set(updates)
+			.where(eq(rawTimingEvents.id, input.rawEventId))
+			.returning();
+		return updated;
+	});
 }
 
 // ----------------------------------------------------------------------------
@@ -1566,145 +1581,135 @@ export async function certifyOfficialResults(
 
 	const entrantIds = entrantsRows.map((e) => e.id);
 
-	if (entrantIds.length > 0) {
-		// 1. Lock all splits to confirmed
-		await db
-			.update(scoredSplitTimes)
-			.set({ dataStatus: "confirmed", updatedAt: new Date() })
-			.where(inArray(scoredSplitTimes.entrantId, entrantIds));
+	const places = await rankEventFinishers(
+		eventRow.id,
+		groupRow.discipline === "tsd_regularity",
+	);
 
-		// 2. Load latest scored split per entrant for finish times
-		const allSplits = await db
-			.select()
-			.from(scoredSplitTimes)
-			.where(inArray(scoredSplitTimes.entrantId, entrantIds))
-			.orderBy(asc(scoredSplitTimes.elapsedSeconds));
+	// All-or-nothing: a failure part-way must not leave results half-certified.
+	await db.transaction(async (tx) => {
+		if (entrantIds.length > 0) {
+			// 1. Lock all splits to confirmed
+			await tx
+				.update(scoredSplitTimes)
+				.set({ dataStatus: "confirmed", updatedAt: new Date() })
+				.where(inArray(scoredSplitTimes.entrantId, entrantIds));
 
-		const splitByEntrant = new Map<string, typeof allSplits>();
-		for (const s of allSplits) {
-			const list = splitByEntrant.get(s.entrantId) ?? [];
-			list.push(s);
-			splitByEntrant.set(s.entrantId, list);
-		}
+			// 2. Load latest scored split per entrant for finish times
+			const allSplits = await tx
+				.select()
+				.from(scoredSplitTimes)
+				.where(inArray(scoredSplitTimes.entrantId, entrantIds))
+				.orderBy(asc(scoredSplitTimes.elapsedSeconds));
 
-		// Write audit trail for first split
-		if (allSplits.length > 0) {
-			await db.insert(splitTimeAudits).values({
-				entrantId: allSplits[0].entrantId,
-				splitTimeId: allSplits[0].id,
-				action: "CONFIRMED",
-				previousState: { totalConfirmed: allSplits.length },
-				newState: { dataStatus: "confirmed" },
-				changedByPersonId: personId,
-				changeReason: "Official race results certified by timing steward",
-			});
-		}
+			const splitByEntrant = new Map<string, typeof allSplits>();
+			for (const s of allSplits) {
+				const list = splitByEntrant.get(s.entrantId) ?? [];
+				list.push(s);
+				splitByEntrant.set(s.entrantId, list);
+			}
 
-		// 3. Write finishes and DNFs into person_race_history & refresh historical summaries
-		const raceName = `${groupRow.name} - ${eventRow.name}`;
-		const places = await rankEventFinishers(
-			eventRow.id,
-			groupRow.discipline === "tsd_regularity",
-		);
-		const raceDate = groupRow.startDate.toISOString().substring(0, 10);
+			// Write audit trail for first split
+			if (allSplits.length > 0) {
+				await tx.insert(splitTimeAudits).values({
+					entrantId: allSplits[0].entrantId,
+					splitTimeId: allSplits[0].id,
+					action: "CONFIRMED",
+					previousState: { totalConfirmed: allSplits.length },
+					newState: { dataStatus: "confirmed" },
+					changedByPersonId: personId,
+					changeReason: "Official race results certified by timing steward",
+				});
+			}
 
-		for (const ent of entrantsRows) {
-			const runnerSplits = splitByEntrant.get(ent.id) ?? [];
-			const lastSplit = runnerSplits[runnerSplits.length - 1];
-			const elapsedSec = lastSplit?.elapsedSeconds ?? null;
+			// 3. Write finishes and DNFs into person_race_history & refresh historical summaries
+			const raceName = `${groupRow.name} - ${eventRow.name}`;
+			const raceDate = groupRow.startDate.toISOString().substring(0, 10);
 
-			const raceStatus =
-				ent.status === "finished"
-					? ("finished" as const)
-					: ent.status === "dnf"
-						? ("dnf" as const)
-						: ("unknown" as const);
+			for (const ent of entrantsRows) {
+				const runnerSplits = splitByEntrant.get(ent.id) ?? [];
+				const lastSplit = runnerSplits[runnerSplits.length - 1];
+				const elapsedSec = lastSplit?.elapsedSeconds ?? null;
 
-			if (raceStatus === "finished" || raceStatus === "dnf") {
-				// Check for existing history entry
-				const [existingHist] = await db
-					.select({ id: personRaceHistory.id })
-					.from(personRaceHistory)
-					.where(
-						and(
-							eq(personRaceHistory.personId, ent.personId),
-							eq(personRaceHistory.raceName, raceName),
-							eq(personRaceHistory.raceDate, raceDate),
-						),
-					)
-					.limit(1);
+				const raceStatus =
+					ent.status === "finished"
+						? ("finished" as const)
+						: ent.status === "dnf"
+							? ("dnf" as const)
+							: ("unknown" as const);
 
-				if (!existingHist) {
-					await db.insert(personRaceHistory).values({
-						personId: ent.personId,
-						platform: "custom",
-						raceName,
-						raceDate,
-						distanceMeters: courseRow?.distanceMeters ?? null,
-						distanceLabel: formatDistanceLabel(courseRow?.distanceMeters),
-						elevationGainMeters: courseRow?.elevationGainMeters ?? null,
-						elapsedSeconds: elapsedSec ? Math.floor(elapsedSec) : null,
-						finishTimeFormatted: formatElapsedHms(elapsedSec),
-						overallPlace: places.get(ent.id)?.overallPlace ?? null,
-						genderPlace: places.get(ent.id)?.genderPlace ?? null,
-						categoryPlace: places.get(ent.id)?.divisionPlace ?? null,
-						status: raceStatus,
-					});
-				}
+				if (raceStatus === "finished" || raceStatus === "dnf") {
+					// Check for existing history entry
+					const [existingHist] = await tx
+						.select({ id: personRaceHistory.id })
+						.from(personRaceHistory)
+						.where(
+							and(
+								eq(personRaceHistory.personId, ent.personId),
+								eq(personRaceHistory.raceName, raceName),
+								eq(personRaceHistory.raceDate, raceDate),
+							),
+						)
+						.limit(1);
 
-				// Refresh person_historical_summaries
-				const allHist = await db
-					.select()
-					.from(personRaceHistory)
-					.where(eq(personRaceHistory.personId, ent.personId));
+					if (!existingHist) {
+						await tx.insert(personRaceHistory).values({
+							personId: ent.personId,
+							platform: "custom",
+							raceName,
+							raceDate,
+							distanceMeters: courseRow?.distanceMeters ?? null,
+							distanceLabel: formatDistanceLabel(courseRow?.distanceMeters),
+							elevationGainMeters: courseRow?.elevationGainMeters ?? null,
+							elapsedSeconds: elapsedSec ? Math.floor(elapsedSec) : null,
+							finishTimeFormatted: formatElapsedHms(elapsedSec),
+							overallPlace: places.get(ent.id)?.overallPlace ?? null,
+							genderPlace: places.get(ent.id)?.genderPlace ?? null,
+							categoryPlace: places.get(ent.id)?.divisionPlace ?? null,
+							status: raceStatus,
+						});
+					}
 
-				const totalRaces = allHist.length;
-				const totalFinishes = allHist.filter(
-					(h) => h.status === "finished",
-				).length;
-				const totalDnfs = allHist.filter((h) => h.status === "dnf").length;
-				const dnfRate = totalRaces > 0 ? totalDnfs / totalRaces : 0;
-				const maxDist = Math.max(
-					...allHist.map((h) => h.distanceMeters ?? 0),
-					0,
-				);
-				const maxElev = Math.max(
-					...allHist.map((h) => h.elevationGainMeters ?? 0),
-					0,
-				);
+					// Refresh person_historical_summaries
+					const allHist = await tx
+						.select()
+						.from(personRaceHistory)
+						.where(eq(personRaceHistory.personId, ent.personId));
 
-				const [existingSummary] = await db
-					.select({ id: personHistoricalSummaries.id })
-					.from(personHistoricalSummaries)
-					.where(eq(personHistoricalSummaries.personId, ent.personId))
-					.limit(1);
+					const totalRaces = allHist.length;
+					const totalFinishes = allHist.filter(
+						(h) => h.status === "finished",
+					).length;
+					const totalDnfs = allHist.filter((h) => h.status === "dnf").length;
+					const dnfRate = totalRaces > 0 ? totalDnfs / totalRaces : 0;
+					const maxDist = Math.max(
+						...allHist.map((h) => h.distanceMeters ?? 0),
+						0,
+					);
+					const maxElev = Math.max(
+						...allHist.map((h) => h.elevationGainMeters ?? 0),
+						0,
+					);
 
-				if (existingSummary) {
-					await db
-						.update(personHistoricalSummaries)
-						.set({
-							totalRaces,
-							totalFinishes,
-							totalDnfs,
-							dnfRate,
-							maxDistanceMeters: maxDist,
-							maxElevationGainMeters: maxElev,
-						})
-						.where(eq(personHistoricalSummaries.id, existingSummary.id));
-				} else {
-					await db.insert(personHistoricalSummaries).values({
-						personId: ent.personId,
+					const summary = {
 						totalRaces,
 						totalFinishes,
 						totalDnfs,
 						dnfRate,
 						maxDistanceMeters: maxDist,
 						maxElevationGainMeters: maxElev,
-					});
+					};
+					await tx
+						.insert(personHistoricalSummaries)
+						.values({ personId: ent.personId, ...summary })
+						.onConflictDoUpdate({
+							target: personHistoricalSummaries.personId,
+							set: summary,
+						});
 				}
 			}
 		}
-	}
+	});
 
 	return {
 		success: true,
