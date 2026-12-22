@@ -231,6 +231,7 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<FieldDeviceDetails>`, `<FieldStationPicker>` | `FieldDeviceDetails.tsx` | `Badge`, `ToggleGroup`, `Button` | The device's event, operator, access expiry and "remove access"; station choice for multi-station devices. |
 | `<FieldOperatorDialog>` | `FieldOperatorDialog.tsx` | `ui/dialog.tsx` | "Who's recording?" shift change, offline, with an optional station PIN. |
 | `<FieldDevicesCard>` | `FieldDevicesCard.tsx` | `Card`, `Dialog`, `ToggleGroup` | Organizer view of station links (with QR code via `uqr`) and recording devices, each revocable. |
+| `<FieldSyncNotices>` | `FieldSyncNotices.tsx` | `Button` | Banners for problems that put recorded times at risk: another tab holds the outbox, device access blocks queued writes, or the server rejected a write. |
 
 ### Nav Link Design Rationale
 Header navigation in `Header.tsx` preserves `.nav-link` with its sliding 1.5px forest underline transition (`::after`, `scaleX` 0→1) rather than stock button pills. This directly matches the starlink.com editorial design ethos established in ChekkPoint's foundations.

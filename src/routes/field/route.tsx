@@ -1,8 +1,9 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/solid-router";
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { FieldDeviceDetails } from "~/components/FieldDeviceDetails";
 import { FieldOperatorDialog } from "~/components/FieldOperatorDialog";
 import { ReadinessPill, useFieldReadiness } from "~/components/FieldReadiness";
+import { FieldSyncNotices } from "~/components/FieldSyncNotices";
 import { FieldUpdateBanner } from "~/components/FieldUpdateBanner";
 import { Button } from "~/components/ui/button";
 import {
@@ -10,6 +11,8 @@ import {
 	loadDevice,
 	refreshDeviceGrant,
 } from "~/field-ops/device-state";
+import { eventPack, startEventPackSync } from "~/field-ops/event-pack";
+import { getFieldDb, pendingWrites } from "~/field-ops/field-db";
 import { startPwa } from "~/pwa/pwa";
 
 export const Route = createFileRoute("/field")({
@@ -21,7 +24,6 @@ export const Route = createFileRoute("/field")({
 
 function FieldLayout() {
 	const [operatorOpen, setOperatorOpen] = createSignal(false);
-	const pendingWrites = () => 0;
 
 	onMount(() => {
 		startPwa();
@@ -31,6 +33,15 @@ function FieldLayout() {
 		onCleanup(() => window.removeEventListener("online", onOnline));
 	});
 
+	createEffect(() => {
+		const eventGroupId = device()?.grant.eventGroup.id;
+		if (!eventGroupId) return;
+		onCleanup(startEventPackSync(eventGroupId));
+		void getFieldDb(eventGroupId).catch((err) => {
+			console.error("Couldn't open this device's saved times", err);
+		});
+	});
+
 	const readiness = useFieldReadiness();
 
 	const needsOperator = () => Boolean(device() && !device()?.operator);
@@ -38,6 +49,7 @@ function FieldLayout() {
 	return (
 		<div class="flex h-dvh flex-col overflow-hidden">
 			<FieldUpdateBanner pendingWrites={pendingWrites()} />
+			<FieldSyncNotices />
 			<header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4">
 				<Link to="/field" class="flex items-center gap-2 text-foreground">
 					<svg class="h-5 w-6" viewBox="0 0 38 30" aria-hidden="true">
@@ -76,7 +88,7 @@ function FieldLayout() {
 			<FieldOperatorDialog
 				open={operatorOpen() || needsOperator()}
 				onOpenChange={setOperatorOpen}
-				staff={[]}
+				staff={eventPack()?.staff ?? []}
 				required={needsOperator()}
 			/>
 		</div>

@@ -37,5 +37,6 @@ export function createIdbStore(databaseName: string, storeName = "kv") {
 			run("readwrite", (store) => store.put(value, key)).then(() => {}),
 		delete: (key: string) =>
 			run("readwrite", (store) => store.delete(key)).then(() => {}),
+		clear: () => run("readwrite", (store) => store.clear()).then(() => {}),
 	};
 }

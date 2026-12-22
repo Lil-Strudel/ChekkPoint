@@ -49,6 +49,8 @@ import { Route as AuthedOrgsSlugEventsRouteImport } from './routes/_authed/orgs/
 import { Route as AuthedOrgsSlugMembersRouteImport } from './routes/_authed/orgs/$slug/members'
 import { Route as AuthedOrgsSlugSettingsRouteImport } from './routes/_authed/orgs/$slug/settings'
 import { Route as AuthedOrgsSlugTimingPointsRouteImport } from './routes/_authed/orgs/$slug/timing-points'
+import { Route as ApiShapesFieldEntrantsRouteImport } from './routes/api/shapes/field/entrants'
+import { Route as ApiShapesFieldPunchesRouteImport } from './routes/api/shapes/field/punches'
 import { Route as EventsSlugEntrantsEntrantIdRouteImport } from './routes/events/$slug/entrants/$entrantId'
 import { Route as AuthedOrgsSlugCoursesIndexRouteImport } from './routes/_authed/orgs/$slug/courses/index'
 import { Route as AuthedOrgsSlugCoursesCourseIdRouteImport } from './routes/_authed/orgs/$slug/courses/$courseId'
@@ -268,6 +270,16 @@ const AuthedOrgsSlugTimingPointsRoute =
     path: '/timing-points',
     getParentRoute: () => AuthedOrgsSlugRouteRoute,
   } as any)
+const ApiShapesFieldEntrantsRoute = ApiShapesFieldEntrantsRouteImport.update({
+  id: '/api/shapes/field/entrants',
+  path: '/api/shapes/field/entrants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiShapesFieldPunchesRoute = ApiShapesFieldPunchesRouteImport.update({
+  id: '/api/shapes/field/punches',
+  path: '/api/shapes/field/punches',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsSlugEntrantsEntrantIdRoute =
   EventsSlugEntrantsEntrantIdRouteImport.update({
     id: '/$entrantId',
@@ -424,6 +436,8 @@ export interface FileRoutesByFullPath {
   '/orgs/$slug/members': typeof AuthedOrgsSlugMembersRoute
   '/orgs/$slug/settings': typeof AuthedOrgsSlugSettingsRoute
   '/orgs/$slug/timing-points': typeof AuthedOrgsSlugTimingPointsRoute
+  '/api/shapes/field/entrants': typeof ApiShapesFieldEntrantsRoute
+  '/api/shapes/field/punches': typeof ApiShapesFieldPunchesRoute
   '/events/$slug/entrants/$entrantId': typeof EventsSlugEntrantsEntrantIdRoute
   '/orgs/$slug/': typeof AuthedOrgsSlugIndexRoute
   '/orgs/$slug/event-groups/$eventGroupSlug': typeof AuthedOrgsSlugEventGroupsEventGroupSlugRouteRouteWithChildren
@@ -479,6 +493,8 @@ export interface FileRoutesByTo {
   '/orgs/$slug/members': typeof AuthedOrgsSlugMembersRoute
   '/orgs/$slug/settings': typeof AuthedOrgsSlugSettingsRoute
   '/orgs/$slug/timing-points': typeof AuthedOrgsSlugTimingPointsRoute
+  '/api/shapes/field/entrants': typeof ApiShapesFieldEntrantsRoute
+  '/api/shapes/field/punches': typeof ApiShapesFieldPunchesRoute
   '/events/$slug/entrants/$entrantId': typeof EventsSlugEntrantsEntrantIdRoute
   '/orgs/$slug': typeof AuthedOrgsSlugIndexRoute
   '/orgs/$slug/courses/$courseId': typeof AuthedOrgsSlugCoursesCourseIdRoute
@@ -538,6 +554,8 @@ export interface FileRoutesById {
   '/_authed/orgs/$slug/members': typeof AuthedOrgsSlugMembersRoute
   '/_authed/orgs/$slug/settings': typeof AuthedOrgsSlugSettingsRoute
   '/_authed/orgs/$slug/timing-points': typeof AuthedOrgsSlugTimingPointsRoute
+  '/api/shapes/field/entrants': typeof ApiShapesFieldEntrantsRoute
+  '/api/shapes/field/punches': typeof ApiShapesFieldPunchesRoute
   '/events/$slug/entrants/$entrantId': typeof EventsSlugEntrantsEntrantIdRoute
   '/_authed/orgs/$slug/': typeof AuthedOrgsSlugIndexRoute
   '/_authed/orgs/$slug/event-groups/$eventGroupSlug': typeof AuthedOrgsSlugEventGroupsEventGroupSlugRouteRouteWithChildren
@@ -598,6 +616,8 @@ export interface FileRouteTypes {
     | '/orgs/$slug/members'
     | '/orgs/$slug/settings'
     | '/orgs/$slug/timing-points'
+    | '/api/shapes/field/entrants'
+    | '/api/shapes/field/punches'
     | '/events/$slug/entrants/$entrantId'
     | '/orgs/$slug/'
     | '/orgs/$slug/event-groups/$eventGroupSlug'
@@ -653,6 +673,8 @@ export interface FileRouteTypes {
     | '/orgs/$slug/members'
     | '/orgs/$slug/settings'
     | '/orgs/$slug/timing-points'
+    | '/api/shapes/field/entrants'
+    | '/api/shapes/field/punches'
     | '/events/$slug/entrants/$entrantId'
     | '/orgs/$slug'
     | '/orgs/$slug/courses/$courseId'
@@ -711,6 +733,8 @@ export interface FileRouteTypes {
     | '/_authed/orgs/$slug/members'
     | '/_authed/orgs/$slug/settings'
     | '/_authed/orgs/$slug/timing-points'
+    | '/api/shapes/field/entrants'
+    | '/api/shapes/field/punches'
     | '/events/$slug/entrants/$entrantId'
     | '/_authed/orgs/$slug/'
     | '/_authed/orgs/$slug/event-groups/$eventGroupSlug'
@@ -753,6 +777,8 @@ export interface RootRouteChildren {
   EventsIndexRoute: typeof EventsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiShapesHelloWorldRoute: typeof ApiShapesHelloWorldRoute
+  ApiShapesFieldEntrantsRoute: typeof ApiShapesFieldEntrantsRoute
+  ApiShapesFieldPunchesRoute: typeof ApiShapesFieldPunchesRoute
 }
 
 declare module '@tanstack/solid-router' {
@@ -1036,6 +1062,20 @@ declare module '@tanstack/solid-router' {
       fullPath: '/orgs/$slug/timing-points'
       preLoaderRoute: typeof AuthedOrgsSlugTimingPointsRouteImport
       parentRoute: typeof AuthedOrgsSlugRouteRoute
+    }
+    '/api/shapes/field/entrants': {
+      id: '/api/shapes/field/entrants'
+      path: '/api/shapes/field/entrants'
+      fullPath: '/api/shapes/field/entrants'
+      preLoaderRoute: typeof ApiShapesFieldEntrantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/shapes/field/punches': {
+      id: '/api/shapes/field/punches'
+      path: '/api/shapes/field/punches'
+      fullPath: '/api/shapes/field/punches'
+      preLoaderRoute: typeof ApiShapesFieldPunchesRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/events/$slug/entrants/$entrantId': {
       id: '/events/$slug/entrants/$entrantId'
@@ -1357,6 +1397,8 @@ const rootRouteChildren: RootRouteChildren = {
   EventsIndexRoute: EventsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiShapesHelloWorldRoute: ApiShapesHelloWorldRoute,
+  ApiShapesFieldEntrantsRoute: ApiShapesFieldEntrantsRoute,
+  ApiShapesFieldPunchesRoute: ApiShapesFieldPunchesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

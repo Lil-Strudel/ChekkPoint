@@ -1,6 +1,8 @@
 import { createSignal } from "solid-js";
 import { createIdbStore } from "../lib/idb-kv";
 import { setDeviceToken } from "./device-token";
+import { clearEventPacks } from "./event-pack";
+import { clearFieldData } from "./field-db";
 import { forgetThisDevice, getThisDeviceGrant } from "./field-device.functions";
 import {
 	type DeviceGrantInfo,
@@ -135,4 +137,5 @@ export async function checkStationPin(pin: string) {
 export async function forgetDevice() {
 	if (navigator.onLine) await forgetThisDevice().catch(() => {});
 	await persist(null);
+	await Promise.all([clearFieldData(), clearEventPacks()]);
 }

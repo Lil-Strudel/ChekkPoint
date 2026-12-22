@@ -153,3 +153,114 @@ export function deviceAccessCheck(
 			};
 	}
 }
+
+// Rosters and course data rarely change mid-race, but an hour is long enough to miss late entries.
+const STALE_PACK_MS = 60 * 60 * 1000;
+
+export function eventDataCheck(
+	pack: { fetchedAt: string; entrantCount: number } | null,
+	error: string | null,
+	now: number,
+	formatTime: (iso: string) => string,
+): ReadinessCheck {
+	const label = "Event data downloaded";
+	if (!pack) {
+		return {
+			id: "event-data",
+			label,
+			state: "fail",
+			detail: error
+				? `Download failed: ${error}`
+				: "Runners and course details download once this device has signal.",
+		};
+	}
+	const summary = `${pack.entrantCount} runners, downloaded ${formatTime(pack.fetchedAt)}.`;
+	if (now - new Date(pack.fetchedAt).getTime() > STALE_PACK_MS) {
+		return {
+			id: "event-data",
+			label,
+			state: "warn",
+			detail: `${summary} Connect to check for late changes.`,
+		};
+	}
+	return { id: "event-data", label, state: "ok", detail: summary };
+}
+
+export function queuedWritesCheck(
+	pending: number,
+	authProblem: string | null,
+): ReadinessCheck {
+	const label = "Times sent to the server";
+	if (pending === 0) {
+		return {
+			id: "queue",
+			label,
+			state: "ok",
+			detail: "Every time recorded here is on the server.",
+		};
+	}
+	const count = pending === 1 ? "1 change is" : `${pending} changes are`;
+	if (authProblem) {
+		return {
+			id: "queue",
+			label,
+			state: "fail",
+			detail: `${count} waiting: ${authProblem}. They're safe on this device and send once someone signs in or the device is set up again.`,
+		};
+	}
+	return {
+		id: "queue",
+		label,
+		state: "warn",
+		detail: `${count} waiting to send. They're safe on this device and send by themselves when there's signal.`,
+	};
+}
+
+export function liveSyncCheck(problem: string | null): ReadinessCheck {
+	const label = "Live updates from other stations";
+	return problem
+		? {
+				id: "sync",
+				label,
+				state: "warn",
+				detail: `${problem}. Times from other devices show up again when there's signal.`,
+			}
+		: {
+				id: "sync",
+				label,
+				state: "ok",
+				detail: "Times from other devices show up here as they're recorded.",
+			};
+}
+
+export function clockCheck(
+	offsetMs: number | null,
+	warnAboveMs: number,
+): ReadinessCheck {
+	const label = "Device clock";
+	if (offsetMs === null) {
+		return {
+			id: "clock",
+			label,
+			state: "warn",
+			detail: "Not checked yet. It's checked the next time there's signal.",
+		};
+	}
+	const seconds = Math.round(Math.abs(offsetMs) / 1000);
+	if (Math.abs(offsetMs) <= warnAboveMs) {
+		return {
+			id: "clock",
+			label,
+			state: "ok",
+			detail: "Matches the server's time.",
+		};
+	}
+	// A positive offset means the server is ahead, so the device is behind.
+	const direction = offsetMs > 0 ? "slow" : "fast";
+	return {
+		id: "clock",
+		label,
+		state: "warn",
+		detail: `This device's clock is ${seconds}s ${direction}. Times use the device clock, so set it to automatic in the device's settings.`,
+	};
+}

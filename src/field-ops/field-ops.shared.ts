@@ -62,6 +62,7 @@ export const recordStationSplitInput = z.object({
 	syncBatchId: z.uuid().optional(),
 	clientPunchId: z.string().min(1).max(100).optional(),
 	sourceOperator: z.string().trim().max(100).optional(),
+	deviceClockOffsetMs: z.number().int().optional(),
 	withPacer: z.boolean().default(false),
 	displayPrecisionDecimals: z.number().int().min(0).max(3).optional(),
 });

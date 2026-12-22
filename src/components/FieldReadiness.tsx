@@ -1,4 +1,11 @@
-import { createMemo, createSignal, For, type JSX, Show } from "solid-js";
+import {
+	createMemo,
+	createSignal,
+	For,
+	type JSX,
+	onCleanup,
+	Show,
+} from "solid-js";
 import { Button } from "~/components/ui/button";
 import {
 	Sheet,
@@ -7,13 +14,20 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "~/components/ui/sheet";
+import { CLOCK_DRIFT_WARNING_MS, clockSample } from "~/field-ops/clock";
 import { device, deviceLoaded, grantStatus } from "~/field-ops/device-state";
+import { eventPack, eventPackError } from "~/field-ops/event-pack";
+import { authProblem, pendingWrites, syncProblem } from "~/field-ops/field-db";
 import {
 	appFilesCheck,
 	type CheckState,
+	clockCheck,
 	deviceAccessCheck,
+	eventDataCheck,
 	homeScreenCheck,
+	liveSyncCheck,
 	overallReadiness,
+	queuedWritesCheck,
 	type ReadinessCheck,
 	storageCheck,
 } from "~/field-ops/readiness";
@@ -34,6 +48,15 @@ export function useFieldReadiness(
 	extraChecks: () => ReadinessCheck[] = () => [],
 ) {
 	const platform = detectPlatform();
+	const [now, setNow] = createSignal(Date.now());
+	const minuteTimer = setInterval(() => setNow(Date.now()), 60_000);
+	onCleanup(() => clearInterval(minuteTimer));
+	const packSummary = () => {
+		const pack = eventPack();
+		return pack
+			? { fetchedAt: pack.fetchedAt, entrantCount: pack.entrants.length }
+			: null;
+	};
 	const checks = createMemo(() => [
 		appFilesCheck(offlineShell()),
 		homeScreenCheck(isStandalone(), platform),
@@ -45,6 +68,19 @@ export function useFieldReadiness(
 						device()?.grant.expiresAt ?? null,
 						formatGrantDate,
 					),
+				]
+			: []),
+		...(device()
+			? [
+					eventDataCheck(
+						packSummary(),
+						eventPackError(),
+						now(),
+						formatGrantDate,
+					),
+					queuedWritesCheck(pendingWrites(), authProblem()),
+					liveSyncCheck(syncProblem()),
+					clockCheck(clockSample()?.offsetMs ?? null, CLOCK_DRIFT_WARNING_MS),
 				]
 			: []),
 		...extraChecks(),

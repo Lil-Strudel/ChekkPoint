@@ -2,8 +2,18 @@ import "@tanstack/solid-start/server-only";
 import { ELECTRIC_PROTOCOL_QUERY_PARAMS } from "@electric-sql/client";
 import { env } from "../env";
 
-// Only protocol params come from the client; the server picks the table.
-export async function proxyShape(request: Request, table: string) {
+export interface ShapeScope {
+	where?: string;
+	params?: string[];
+	columns?: string[];
+}
+
+// Only protocol params come from the client; the server picks the table and scope.
+export async function proxyShape(
+	request: Request,
+	table: string,
+	scope: ShapeScope = {},
+) {
 	const url = new URL(request.url);
 	const origin = new URL("/v1/shape", env.ELECTRIC_URL);
 
@@ -13,6 +23,12 @@ export async function proxyShape(request: Request, table: string) {
 		}
 	});
 	origin.searchParams.set("table", table);
+	if (scope.where) origin.searchParams.set("where", scope.where);
+	scope.params?.forEach((value, index) => {
+		origin.searchParams.set(`params[${index + 1}]`, value);
+	});
+	if (scope.columns)
+		origin.searchParams.set("columns", scope.columns.join(","));
 	if (env.ELECTRIC_SECRET) {
 		origin.searchParams.set("secret", env.ELECTRIC_SECRET);
 	}

@@ -58,6 +58,23 @@ const emergencyContacts = alias(people, "emergency_contacts");
 // RESOLUTION HELPERS
 // ============================================================================
 
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const UUID_PATTERN =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isUuid(value: string) {
+	return UUID_PATTERN.test(value);
+}
+
+/** The id Electric reports for this transaction, so a device can wait for its write to sync back. */
+async function currentTxid(tx: Transaction) {
+	const result = await tx.execute<{ txid: string }>(
+		sql`select pg_current_xact_id()::xid::text as txid`,
+	);
+	return Number(result.rows[0].txid);
+}
+
 export async function resolveEventGroupBySlugs(
 	viewer: Viewer,
 	orgSlug: string,
@@ -1214,6 +1231,7 @@ export async function recordStationSplit(
 					rawEventId: alreadyRecorded.id,
 					scoredSplitId: null,
 					status: alreadyRecorded.status,
+					txid: null,
 				};
 			}
 		}
@@ -1242,6 +1260,11 @@ export async function recordStationSplit(
 		const [rawEvent] = await tx
 			.insert(rawTimingEvents)
 			.values({
+				// A device-made id lets the device's optimistic row and the synced row share a key.
+				id:
+					input.clientPunchId && isUuid(input.clientPunchId)
+						? input.clientPunchId
+						: undefined,
 				eventGroupId: input.eventGroupId,
 				competitorNumber: input.competitorNumber,
 				timingPointCode,
@@ -1256,16 +1279,22 @@ export async function recordStationSplit(
 				syncBatchId: input.syncBatchId ?? null,
 				withPacer: input.withPacer,
 				clientPunchId: input.clientPunchId ?? null,
+				rawPayload:
+					input.deviceClockOffsetMs === undefined
+						? null
+						: { deviceClockOffsetMs: input.deviceClockOffsetMs },
 				status: initialStatus,
 				auditNote: isDuplicate ? "Clustered with earlier raw pulse" : null,
 			})
 			.returning();
+		const txid = await currentTxid(tx);
 
 		if (isDuplicate) {
 			return {
 				rawEventId: rawEvent.id,
 				scoredSplitId: null,
 				status: initialStatus,
+				txid,
 			};
 		}
 
@@ -1278,6 +1307,7 @@ export async function recordStationSplit(
 				rawEventId: rawEvent.id,
 				scoredSplitId: null,
 				status: "unprocessed" as RawTimingStatus,
+				txid,
 			};
 		};
 
@@ -1478,6 +1508,7 @@ export async function recordStationSplit(
 			rawEventId: rawEvent.id,
 			scoredSplitId: scoredId,
 			status: "matched",
+			txid,
 		};
 	});
 }
@@ -1609,7 +1640,7 @@ export async function reportRunnerDrop(
 	}
 
 	if (input.dropKind === "dnf") {
-		await db.transaction(async (tx) => {
+		const txid = await db.transaction(async (tx) => {
 			await tx
 				.update(entrants)
 				.set({
@@ -1630,21 +1661,25 @@ export async function reportRunnerDrop(
 						),
 					);
 			}
+			return currentTxid(tx);
 		});
-		return { success: true, status: "dnf", dropKind: "dnf" };
+		return { success: true, status: "dnf", dropKind: "dnf", txid };
 	}
 
-	await db
-		.update(entrants)
-		.set({
-			status: "retired",
-			dropLocationDescription:
-				input.dropLocationDescription ||
-				"Withdrew on course between checkpoints",
-			dropReason: input.dropReason,
-		})
-		.where(eq(entrants.id, ent.id));
-	return { success: true, status: "retired", dropKind: "retired" };
+	const txid = await db.transaction(async (tx) => {
+		await tx
+			.update(entrants)
+			.set({
+				status: "retired",
+				dropLocationDescription:
+					input.dropLocationDescription ||
+					"Withdrew on course between checkpoints",
+				dropReason: input.dropReason,
+			})
+			.where(eq(entrants.id, ent.id));
+		return currentTxid(tx);
+	});
+	return { success: true, status: "retired", dropKind: "retired", txid };
 }
 
 /**

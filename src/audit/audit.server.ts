@@ -1321,6 +1321,151 @@ export async function deleteTimeAllowance(
 // CQRS REBUILD ENGINE
 // ----------------------------------------------------------------------------
 
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type SplitsByCode = Awaited<ReturnType<typeof loadSplitsByCode>>;
+
+export async function loadSplitsByCode(courseId: string) {
+	const splitsRows = await db
+		.select({
+			id: courseSplits.id,
+			courseId: courseSplits.courseId,
+			timingPointId: courseSplits.timingPointId,
+			name: courseSplits.name,
+			sequenceOrder: courseSplits.sequenceOrder,
+			distanceFromStartMeters: courseSplits.distanceFromStartMeters,
+			timingPointCode: timingPoints.code,
+		})
+		.from(courseSplits)
+		.innerJoin(timingPoints, eq(timingPoints.id, courseSplits.timingPointId))
+		.where(eq(courseSplits.courseId, courseId))
+		.orderBy(asc(courseSplits.sequenceOrder));
+
+	return new Map(splitsRows.map((s) => [s.timingPointCode.toUpperCase(), s]));
+}
+
+/**
+ * Replays one entrant's valid raw punches into scored splits, inside the
+ * caller's transaction. Without a person to attribute it to, no audit row is
+ * written.
+ */
+export async function rebuildEntrantSplits(
+	tx: Transaction,
+	input: {
+		eventRow: typeof events.$inferSelect;
+		entrant: typeof entrants.$inferSelect;
+		splitByCode: SplitsByCode;
+		personId: string | null;
+		changeReason: string;
+	},
+) {
+	const { eventRow, entrant: ent, splitByCode, personId } = input;
+	const previousSplits = await tx
+		.select({ id: scoredSplitTimes.id })
+		.from(scoredSplitTimes)
+		.where(eq(scoredSplitTimes.entrantId, ent.id));
+
+	await tx
+		.delete(scoredSplitTimes)
+		.where(eq(scoredSplitTimes.entrantId, ent.id));
+
+	const rawEvents = await tx
+		.select()
+		.from(rawTimingEvents)
+		.where(
+			and(
+				eq(rawTimingEvents.eventGroupId, eventRow.eventGroupId),
+				eq(rawTimingEvents.competitorNumber, ent.competitorNumber),
+				sql`${rawTimingEvents.status} not in ('rejected_invalid', 'duplicate_subordinate')`,
+			),
+		)
+		.orderBy(asc(rawTimingEvents.recordedTimeUtc));
+
+	const startTime =
+		ent.actualStartTime ?? eventRow.actualStart ?? eventRow.scheduledStart;
+	const newlyInserted: Array<typeof scoredSplitTimes.$inferSelect> = [];
+	const governed = new Set<string>();
+
+	let lastDistance = 0;
+	let lastElapsed = 0;
+
+	for (const raw of rawEvents) {
+		const cs = splitByCode.get(raw.timingPointCode.toUpperCase());
+		if (!cs) continue;
+		// The earliest punch governs a split; later ones at the same split are repeats.
+		const slot = `${cs.id}:${raw.subSplitKind}`;
+		if (governed.has(slot)) continue;
+		governed.add(slot);
+
+		const elapsedSeconds =
+			(raw.recordedTimeUtc.getTime() - startTime.getTime()) / 1000;
+		const dataStatus = elapsedSeconds < 0 ? "bad" : "valid";
+
+		let dwellSeconds: number | null = null;
+		if (raw.subSplitKind === "out") {
+			const inSplit = newlyInserted.find(
+				(s) => s.courseSplitId === cs.id && s.subSplitKind === "in",
+			);
+			if (inSplit) {
+				dwellSeconds = Math.max(
+					0,
+					Math.round(
+						(raw.recordedTimeUtc.getTime() -
+							inSplit.absoluteTimeUtc.getTime()) /
+							1000,
+					),
+				);
+			}
+		}
+
+		let segmentPaceSecondsPerKm: number | null = null;
+		if (
+			cs.distanceFromStartMeters > lastDistance &&
+			elapsedSeconds > lastElapsed
+		) {
+			const deltaDistKm = (cs.distanceFromStartMeters - lastDistance) / 1000;
+			const deltaSec = elapsedSeconds - lastElapsed;
+			if (deltaDistKm > 0 && deltaSec > 0) {
+				segmentPaceSecondsPerKm = deltaSec / deltaDistKm;
+			}
+		}
+
+		lastDistance = cs.distanceFromStartMeters;
+		lastElapsed = elapsedSeconds;
+
+		const [inserted] = await tx
+			.insert(scoredSplitTimes)
+			.values({
+				entrantId: ent.id,
+				courseSplitId: cs.id,
+				lap: 1,
+				subSplitKind: raw.subSplitKind,
+				absoluteTimeUtc: raw.recordedTimeUtc,
+				elapsedSeconds,
+				dwellSeconds,
+				segmentPaceSecondsPerKm,
+				dataStatus,
+				governingRawEventId: raw.id,
+			})
+			.returning();
+
+		newlyInserted.push(inserted);
+	}
+
+	if (personId) {
+		await tx.insert(splitTimeAudits).values({
+			entrantId: ent.id,
+			splitTimeId: newlyInserted[0]?.id ?? null,
+			action: "REBUILT",
+			previousState: { count: previousSplits.length },
+			newState: { count: newlyInserted.length },
+			changedByPersonId: personId,
+			changeReason: input.changeReason,
+		});
+	}
+
+	return newlyInserted.length;
+}
+
 /**
  * Deterministic CQRS replay engine:
  * Replays `raw_timing_events` chronologically to derive `scored_split_times`.
@@ -1345,27 +1490,8 @@ export async function rebuildSplits(
 	const personId =
 		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
-	// Load course splits with timing point codes
-	const splitsRows = await db
-		.select({
-			id: courseSplits.id,
-			courseId: courseSplits.courseId,
-			timingPointId: courseSplits.timingPointId,
-			name: courseSplits.name,
-			sequenceOrder: courseSplits.sequenceOrder,
-			distanceFromStartMeters: courseSplits.distanceFromStartMeters,
-			timingPointCode: timingPoints.code,
-		})
-		.from(courseSplits)
-		.innerJoin(timingPoints, eq(timingPoints.id, courseSplits.timingPointId))
-		.where(eq(courseSplits.courseId, eventRow.courseId))
-		.orderBy(asc(courseSplits.sequenceOrder));
+	const splitByCode = await loadSplitsByCode(eventRow.courseId);
 
-	const splitByCode = new Map(
-		splitsRows.map((s) => [s.timingPointCode.toUpperCase(), s]),
-	);
-
-	// Load target entrants
 	const targetEntrants = await db
 		.select()
 		.from(entrants)
@@ -1379,112 +1505,15 @@ export async function rebuildSplits(
 	let totalRebuiltSplits = 0;
 
 	for (const ent of targetEntrants) {
-		totalRebuiltSplits += await db.transaction(async (tx) => {
-			const previousSplits = await tx
-				.select({ id: scoredSplitTimes.id })
-				.from(scoredSplitTimes)
-				.where(eq(scoredSplitTimes.entrantId, ent.id));
-
-			await tx
-				.delete(scoredSplitTimes)
-				.where(eq(scoredSplitTimes.entrantId, ent.id));
-
-			const rawEvents = await tx
-				.select()
-				.from(rawTimingEvents)
-				.where(
-					and(
-						eq(rawTimingEvents.eventGroupId, eventRow.eventGroupId),
-						eq(rawTimingEvents.competitorNumber, ent.competitorNumber),
-						sql`${rawTimingEvents.status} not in ('rejected_invalid', 'duplicate_subordinate')`,
-					),
-				)
-				.orderBy(asc(rawTimingEvents.recordedTimeUtc));
-
-			const startTime =
-				ent.actualStartTime ?? eventRow.actualStart ?? eventRow.scheduledStart;
-			const newlyInserted: Array<typeof scoredSplitTimes.$inferSelect> = [];
-			const governed = new Set<string>();
-
-			let lastDistance = 0;
-			let lastElapsed = 0;
-
-			for (const raw of rawEvents) {
-				const cs = splitByCode.get(raw.timingPointCode.toUpperCase());
-				if (!cs) continue;
-				// The earliest punch governs a split; later ones at the same split are repeats.
-				const slot = `${cs.id}:${raw.subSplitKind}`;
-				if (governed.has(slot)) continue;
-				governed.add(slot);
-
-				const elapsedSeconds =
-					(raw.recordedTimeUtc.getTime() - startTime.getTime()) / 1000;
-				const dataStatus = elapsedSeconds < 0 ? "bad" : "valid";
-
-				let dwellSeconds: number | null = null;
-				if (raw.subSplitKind === "out") {
-					const inSplit = newlyInserted.find(
-						(s) => s.courseSplitId === cs.id && s.subSplitKind === "in",
-					);
-					if (inSplit) {
-						dwellSeconds = Math.max(
-							0,
-							Math.round(
-								(raw.recordedTimeUtc.getTime() -
-									inSplit.absoluteTimeUtc.getTime()) /
-									1000,
-							),
-						);
-					}
-				}
-
-				let segmentPaceSecondsPerKm: number | null = null;
-				if (
-					cs.distanceFromStartMeters > lastDistance &&
-					elapsedSeconds > lastElapsed
-				) {
-					const deltaDistKm =
-						(cs.distanceFromStartMeters - lastDistance) / 1000;
-					const deltaSec = elapsedSeconds - lastElapsed;
-					if (deltaDistKm > 0 && deltaSec > 0) {
-						segmentPaceSecondsPerKm = deltaSec / deltaDistKm;
-					}
-				}
-
-				lastDistance = cs.distanceFromStartMeters;
-				lastElapsed = elapsedSeconds;
-
-				const [inserted] = await tx
-					.insert(scoredSplitTimes)
-					.values({
-						entrantId: ent.id,
-						courseSplitId: cs.id,
-						lap: 1,
-						subSplitKind: raw.subSplitKind,
-						absoluteTimeUtc: raw.recordedTimeUtc,
-						elapsedSeconds,
-						dwellSeconds,
-						segmentPaceSecondsPerKm,
-						dataStatus,
-						governingRawEventId: raw.id,
-					})
-					.returning();
-
-				newlyInserted.push(inserted);
-			}
-
-			await tx.insert(splitTimeAudits).values({
-				entrantId: ent.id,
-				splitTimeId: newlyInserted[0]?.id ?? null,
-				action: "REBUILT",
-				previousState: { count: previousSplits.length },
-				newState: { count: newlyInserted.length },
-				changedByPersonId: personId,
+		totalRebuiltSplits += await db.transaction((tx) =>
+			rebuildEntrantSplits(tx, {
+				eventRow,
+				entrant: ent,
+				splitByCode,
+				personId,
 				changeReason: input.changeReason.trim(),
-			});
-
-			return newlyInserted.length;
-		});
+			}),
+		);
 	}
 
 	return {
