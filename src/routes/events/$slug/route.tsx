@@ -144,20 +144,14 @@ function EventGroupLayoutContent() {
 							<Show when={portal().stationCode}>
 								{(stationCode) => (
 									<Link
-										to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-										params={{
-											slug: portal().orgSlug,
-											eventGroupSlug: portal().eventGroupSlug,
-										}}
+										to="/field"
 										class={buttonVariants({
 											variant: "outline",
 											size: "sm",
 											class: "text-xs font-semibold gap-1",
 										})}
 									>
-										<span>
-											Launch My Aid Station Logger ({stationCode()}) →
-										</span>
+										<span>Record times at {stationCode()} →</span>
 									</Link>
 								)}
 							</Show>

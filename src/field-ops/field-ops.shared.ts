@@ -339,19 +339,3 @@ export interface EntrantEmergencyDossier {
 	} | null;
 	isMedicalDataMasked: boolean;
 }
-
-export interface FieldLoggerData {
-	eventGroupId: string;
-	eventGroupName: string;
-	timeZone: string;
-	stations: StationCustodyOverview[];
-	candidateBibs: string[];
-	entrants: Array<{
-		id: string;
-		bibNumber: string;
-		firstName: string;
-		lastName: string;
-		status: string;
-		subEventName: string;
-	}>;
-}

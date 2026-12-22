@@ -107,14 +107,10 @@ function AllStationsCustodyPage() {
 
 				<div class="flex items-center gap-2">
 					<Link
-						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-						params={{
-							slug: params().slug,
-							eventGroupSlug: params().eventGroupSlug,
-						}}
+						to="/field"
 						class={buttonVariants({ variant: "default", size: "sm" })}
 					>
-						⏱️ Open Volunteer Logger
+						Open field app
 					</Link>
 				</div>
 			</div>
@@ -270,22 +266,6 @@ function AllStationsCustodyPage() {
 														})}
 													>
 														Board →
-													</Link>
-													<Link
-														to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-														params={{
-															slug: params().slug,
-															eventGroupSlug: params().eventGroupSlug,
-														}}
-														search={{ station: st.timingPoint.code }}
-														class={buttonVariants({
-															variant: "secondary",
-															size: "sm",
-															class: "text-xs h-7 px-2",
-														})}
-														title="Launch Field Logger for this station"
-													>
-														⏱️
 													</Link>
 												</td>
 											</tr>

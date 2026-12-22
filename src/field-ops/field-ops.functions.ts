@@ -4,7 +4,6 @@ import { sessionActor } from "./field-device.server";
 import {
 	getAllStationsCustodyData,
 	getEntrantEmergencyDossier,
-	getFieldLoggerData,
 	getNetControlSarData,
 	getRawTimingStreamData,
 	getStationCrossCheckData,
@@ -32,13 +31,6 @@ export const getAllStationsCustody = createServerFn({ method: "GET" })
 	.validator(eventGroupSlugParams)
 	.handler(({ context, data }) =>
 		getAllStationsCustodyData(context.viewer, data.slug, data.eventGroupSlug),
-	);
-
-export const getFieldLogger = createServerFn({ method: "GET" })
-	.middleware([authMiddleware])
-	.validator(eventGroupSlugParams)
-	.handler(({ context, data }) =>
-		getFieldLoggerData(context.viewer, data.slug, data.eventGroupSlug),
 	);
 
 export const getStationCrossCheck = createServerFn({ method: "GET" })

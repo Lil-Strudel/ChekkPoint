@@ -195,7 +195,7 @@ function EventGroupWorkspaceLayout() {
 					</Show>
 				</div>
 
-				{/* Right Actions: View Public Page & Launch Field Logger */}
+				{/* Right Actions: View Public Page & Open Field App */}
 				<div class="flex items-center gap-3 shrink-0">
 					<Link
 						to="/events/$slug"
@@ -209,19 +209,14 @@ function EventGroupWorkspaceLayout() {
 					</Link>
 
 					<Link
-						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-						params={{
-							slug: params().slug,
-							eventGroupSlug: params().eventGroupSlug,
-						}}
+						to="/field"
 						class={buttonVariants({
 							variant: "default",
 							size: "sm",
-							class: "gap-1.5 font-semibold text-xs",
+							class: "font-semibold text-xs",
 						})}
 					>
-						<span>⏱️</span>
-						<span>Launch Field Logger</span>
+						Open field app
 					</Link>
 				</div>
 			</nav>

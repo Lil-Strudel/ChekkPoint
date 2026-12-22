@@ -741,8 +741,8 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 				"Spectator route must render contextual staff credentials banner",
 			);
 			assert.ok(
-				content.includes("Launch My Aid Station Logger"),
-				"Spectator route must link to assigned station logger",
+				content.includes('to="/field"'),
+				"Spectator route must link staff to the field app",
 			);
 		});
 	});

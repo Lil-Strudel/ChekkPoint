@@ -1005,19 +1005,15 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 			);
 		});
 
-		it("verifies account.tsx volunteer shift links open that event group's logger", () => {
+		it("verifies account.tsx volunteer shifts link to the field app", () => {
 			const accountTsx = fs.readFileSync(
 				path.resolve("src/routes/_authed/account.tsx"),
 				"utf-8",
 			);
 			assert.ok(
-				accountTsx.includes(
-					'to="/orgs/$slug/event-groups/$eventGroupSlug/logger"',
-				),
-				"Volunteer shift link must be a typed Link to the event group's logger",
+				accountTsx.includes('to="/field"'),
+				"Volunteer shifts must link to the field app",
 			);
-			assert.match(accountTsx, /slug: shift\.organizationSlug/);
-			assert.match(accountTsx, /eventGroupSlug: shift\.eventGroupSlug/);
 		});
 	});
 

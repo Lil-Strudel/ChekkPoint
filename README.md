@@ -48,7 +48,7 @@ pnpm smoke       # request every page against a running server
 
 ## How some pieces work
 
-- **Checkpoint logger.** Punches are saved in the browser's localStorage before they are sent and retried every 15 seconds and when the device comes back online, so a volunteer losing signal loses nothing. Each punch carries a client id, and the server ignores a punch it has already recorded.
+- **Field app (`/field`).** The installable app volunteers record times with. After one online visit it opens and records with no signal: a service worker caches the app, an event pack (stations, courses, roster, staff) is kept in IndexedDB, and punches and runners sync through Electric (`/api/shapes/field/*`) into an OPFS SQLite database. Writes go into a durable outbox (`@tanstack/offline-transactions`) and are retried until the server accepts or rejects them. Each punch carries a client id, so a retry never records it twice. Devices record with a device grant (a bearer token from a personal setup or a station link) instead of a session, so an expired sign-in doesn't stop a station. A device that was never set up can keep an offline logbook; its times reach the raw stream as "Logbook to review" for an official to accept.
 - **Live pages.** Race-day pages and public results refresh every 15 to 30 seconds while the tab is visible. A refresh is skipped while a dialog is open or a field has focus.
 - **Audit trail.** Split edits, inserts, deletes and rebuilds are recorded per entrant in `split_time_audits`, and the history survives the split it describes being deleted.
 - **Platform admin pages.** `/manage-db`, `/hello` and `/redis` are diagnostics for platform admins; anyone else gets a 404.
@@ -68,7 +68,7 @@ Apply migrations from inside the app container, so Postgres never needs a public
 
 ### Railway: Electric sync
 
-The admin `/hello` page syncs through Electric, which needs one-time setup on Railway.
+The field app and the admin `/hello` page sync through Electric, which needs one-time setup on Railway.
 
 1. **Enable logical replication on Postgres.** Connect (`railway connect Postgres`, or `psql` with the public URL), then:
 
@@ -87,11 +87,19 @@ The admin `/hello` page syncs through Electric, which needs one-time setup on Ra
 
    ```sql
    CREATE ROLE electric WITH LOGIN REPLICATION PASSWORD '<a long random password>';
-   GRANT SELECT ON hello_world TO electric;
-   CREATE PUBLICATION electric_publication_default FOR TABLE hello_world;
+   GRANT SELECT ON hello_world, raw_timing_events, entrants TO electric;
+   CREATE PUBLICATION electric_publication_default
+     FOR TABLE hello_world, raw_timing_events, entrants;
    ```
 
-   Grant `SELECT` and add each newly synced table to the publication as you add shapes.
+   If the publication already exists, add the field tables to it instead:
+
+   ```sql
+   GRANT SELECT ON raw_timing_events, entrants TO electric;
+   ALTER PUBLICATION electric_publication_default ADD TABLE raw_timing_events, entrants;
+   ```
+
+   Grant `SELECT` and add each newly synced table to the publication as you add shapes. Synced tables also need `REPLICA IDENTITY FULL`, which their migrations set.
 
 2. **Add an Electric service** from the Docker image `electricsql/electric:1.8.1` (keep this in step with `compose.yaml`). Give it these variables:
 

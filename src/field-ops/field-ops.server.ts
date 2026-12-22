@@ -36,7 +36,6 @@ import {
 	calculateSegmentPaceSecondsPerKm,
 	calculateTsdPenalty,
 	type EntrantEmergencyDossier,
-	type FieldLoggerData,
 	type IngestMt63RadioBlockInput,
 	type NetControlSarData,
 	parseMt63Block,
@@ -282,79 +281,6 @@ export async function getAllStationsCustodyData(
 			distanceKm: st.distanceKm,
 		};
 	});
-}
-
-/**
- * Field Logger Workstation Data:
- * Provides genuine eventGroupId, all timing stations custody overviews,
- * candidate bib numbers for real Damerau-Levenshtein typo defense,
- * and entrant profiles for live entrant lookup and drop reporting.
- */
-export async function getFieldLoggerData(
-	viewer: Viewer,
-	slug: string,
-	eventGroupSlug: string,
-): Promise<FieldLoggerData> {
-	const { eventGroup } = await resolveEventGroupBySlugs(
-		viewer,
-		slug,
-		eventGroupSlug,
-	);
-	const stations = await getAllStationsCustodyData(
-		viewer,
-		slug,
-		eventGroupSlug,
-	);
-
-	// Fetch all sub-events in this event group
-	const subEvents = await db
-		.select({
-			id: events.id,
-			name: events.name,
-		})
-		.from(events)
-		.where(eq(events.eventGroupId, eventGroup.id));
-
-	const subEventMap = new Map(subEvents.map((se) => [se.id, se.name]));
-	const subEventIds = subEvents.map((se) => se.id);
-
-	let candidateEntrants: FieldLoggerData["entrants"] = [];
-	if (subEventIds.length > 0) {
-		const rows = await db
-			.select({
-				id: entrants.id,
-				bibNumber: entrants.competitorNumber,
-				status: entrants.status,
-				eventId: entrants.eventId,
-				firstName: people.firstName,
-				lastName: people.lastName,
-			})
-			.from(entrants)
-			.innerJoin(people, eq(entrants.personId, people.id))
-			.where(inArray(entrants.eventId, subEventIds));
-
-		candidateEntrants = rows.map((r) => ({
-			id: r.id,
-			bibNumber: r.bibNumber,
-			firstName: r.firstName,
-			lastName: r.lastName,
-			status: r.status,
-			subEventName: subEventMap.get(r.eventId) || "Sub-Event",
-		}));
-	}
-
-	const candidateBibs = Array.from(
-		new Set(candidateEntrants.map((e) => e.bibNumber).filter(Boolean)),
-	);
-
-	return {
-		eventGroupId: eventGroup.id,
-		eventGroupName: eventGroup.name,
-		timeZone: eventGroup.timeZone,
-		stations,
-		candidateBibs,
-		entrants: candidateEntrants,
-	};
 }
 
 /**

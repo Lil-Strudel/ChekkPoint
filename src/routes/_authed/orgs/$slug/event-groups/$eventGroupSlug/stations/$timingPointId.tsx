@@ -129,15 +129,10 @@ function StationCrossCheckBoardPage() {
 					</Button>
 
 					<Link
-						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-						params={{
-							slug: params().slug,
-							eventGroupSlug: params().eventGroupSlug,
-						}}
-						search={{ station: station().code }}
+						to="/field"
 						class={buttonVariants({ variant: "default", size: "sm" })}
 					>
-						⏱️ Open Station Logger
+						Open field app
 					</Link>
 				</div>
 			</div>

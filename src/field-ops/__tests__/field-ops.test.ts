@@ -383,21 +383,18 @@ describe("Wave 3: Field Operations, Volunteer Logger, Bib Grid & SAR Triage", ()
 			}
 		});
 
-		it("verifies kiosk mode suppression of Header and Footer on /logger route in __root.tsx", () => {
+		it("verifies kiosk mode suppression of Header and Footer on /field in __root.tsx", () => {
 			const root = fs.readFileSync(
 				path.join(process.cwd(), "src/routes/__root.tsx"),
 				"utf-8",
 			);
-			const logger = fs.readFileSync(
-				path.join(
-					process.cwd(),
-					"src/routes/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger.tsx",
-				),
+			const field = fs.readFileSync(
+				path.join(process.cwd(), "src/routes/field/route.tsx"),
 				"utf-8",
 			);
 			assert.ok(
-				logger.includes("staticData: { hideChrome: true }"),
-				"logger route must opt out of the site chrome via staticData",
+				field.includes("staticData: { hideChrome: true }"),
+				"the field app must opt out of the site chrome via staticData",
 			);
 			assert.ok(
 				root.includes("staticData.hideChrome"),

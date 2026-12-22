@@ -579,8 +579,8 @@ function Account() {
 						<CardHeader>
 							<CardTitle>My Volunteer & Staff Shifts</CardTitle>
 							<CardDescription>
-								Aid station and checkpoint timing assignments with direct
-								1-click station logger access.
+								Aid station and checkpoint timing assignments. Set up your phone
+								in the field app before race day to record at them.
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
@@ -600,7 +600,7 @@ function Account() {
 											<TableHead>Organization</TableHead>
 											<TableHead>Date</TableHead>
 											<TableHead>Assigned Stations</TableHead>
-											<TableHead class="text-right">Field Logger</TableHead>
+											<TableHead class="text-right">Field app</TableHead>
 										</TableRow>
 									</TableHeader>
 									<TableBody>
@@ -636,41 +636,15 @@ function Account() {
 														</div>
 													</TableCell>
 													<TableCell class="text-right whitespace-nowrap">
-														<div class="flex items-center justify-end gap-1.5">
-															<For each={shift.timingPoints}>
-																{(tp) => (
-																	<Link
-																		to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-																		params={{
-																			slug: shift.organizationSlug,
-																			eventGroupSlug: shift.eventGroupSlug,
-																		}}
-																		search={{ station: tp.code }}
-																		class={buttonVariants({
-																			variant: "secondary",
-																			size: "sm",
-																		})}
-																	>
-																		Log {tp.code}
-																	</Link>
-																)}
-															</For>
-															<Show when={shift.timingPoints.length === 0}>
-																<Link
-																	to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-																	params={{
-																		slug: shift.organizationSlug,
-																		eventGroupSlug: shift.eventGroupSlug,
-																	}}
-																	class={buttonVariants({
-																		variant: "secondary",
-																		size: "sm",
-																	})}
-																>
-																	Open logger
-																</Link>
-															</Show>
-														</div>
+														<Link
+															to="/field"
+															class={buttonVariants({
+																variant: "secondary",
+																size: "sm",
+															})}
+														>
+															Set up a device
+														</Link>
 													</TableCell>
 												</TableRow>
 											)}

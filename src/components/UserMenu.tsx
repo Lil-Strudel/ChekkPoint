@@ -11,7 +11,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { removeUnownedPunchOutboxes } from "~/field-ops/punch-outbox";
 
 function displayName(viewer: Viewer) {
 	const person = viewer.person;
@@ -25,7 +24,6 @@ export default function UserMenu() {
 	// session survives for the next person on a shared device.
 	const signOut = async () => {
 		await authClient.signOut();
-		removeUnownedPunchOutboxes();
 		const { clearHelloData } = await import("~/db/collections/hello");
 		await clearHelloData().catch(() => {});
 		window.location.assign("/");

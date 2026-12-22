@@ -1157,16 +1157,13 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				path.join(process.cwd(), "src/routes/__root.tsx"),
 				"utf-8",
 			);
-			const logger = fs.readFileSync(
-				path.join(
-					process.cwd(),
-					"src/routes/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger.tsx",
-				),
+			const field = fs.readFileSync(
+				path.join(process.cwd(), "src/routes/field/route.tsx"),
 				"utf-8",
 			);
 			assert.ok(
-				logger.includes("staticData: { hideChrome: true }"),
-				"logger route must opt out of the site chrome via staticData",
+				field.includes("staticData: { hideChrome: true }"),
+				"the field app must opt out of the site chrome via staticData",
 			);
 			assert.ok(
 				root.includes("staticData.hideChrome"),
@@ -1255,95 +1252,18 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			assert.equal(dropRes.error?.issues[0]?.message, "Invalid UUID");
 		});
 
-		it("verifies genuine Damerau-Levenshtein Typo HUD wiring and rendering in logger.tsx", () => {
-			const loggerPath = path.join(
-				process.cwd(),
-				"src/routes/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger.tsx",
-			);
-			assert.ok(fs.existsSync(loggerPath));
-			const code = fs.readFileSync(loggerPath, "utf-8");
-
-			// Must not be a dummy stub returning null
-			assert.ok(
-				!code.includes(
-					"const typoRecommendation = (): TypoRecommendation | null => {\n\t\tconst raw = bibInput().trim();\n\t\tif (!raw || raw.length < 1) return null;\n\t\t// Dummy mock candidate pool",
-				),
-				"logger.tsx must not contain the dummy facade typoRecommendation",
-			);
-
-			// Must invoke getTypoRecommendation
-			assert.ok(
-				code.includes("getTypoRecommendation(raw, candidateBibs()"),
-				"logger.tsx must invoke getTypoRecommendation with candidateBibs()",
-			);
-
-			// Must render Typo-Defense HUD in JSX
-			assert.ok(
-				code.includes("Typo Defense:"),
-				"logger.tsx must render Typo Defense banner in JSX",
+		it("verifies the field app's bib entry suggests the nearest registered bib", () => {
+			const code = fs.readFileSync(
+				path.join(process.cwd(), "src/components/FieldBibEntry.tsx"),
+				"utf-8",
 			);
 			assert.ok(
-				code.includes("Replace with #"),
-				"logger.tsx must provide 1-click replacement button in JSX",
+				code.includes("getTypoRecommendation(props.bib"),
+				"FieldBibEntry must run getTypoRecommendation on the typed bib",
 			);
 			assert.ok(
-				code.includes("Unregistered Bib:"),
-				"logger.tsx must render unregistered bib warning in JSX",
-			);
-		});
-
-		it("verifies genuine eventGroupId mutation payloads in logger.tsx", () => {
-			const loggerPath = path.join(
-				process.cwd(),
-				"src/routes/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger.tsx",
-			);
-			const code = fs.readFileSync(loggerPath, "utf-8");
-
-			// Must pass genuine eventGroupId()
-			assert.ok(
-				code.includes("eventGroupId: eventGroupId()"),
-				"logger.tsx must pass eventGroupId: eventGroupId() to mutations",
-			);
-
-			// Must NOT pass empty string "" for eventGroupId or entrantId
-			assert.ok(
-				!code.includes('eventGroupId: ""'),
-				'logger.tsx must never pass eventGroupId: ""',
-			);
-			assert.ok(
-				!code.includes('entrantId: ""'),
-				'logger.tsx must never pass entrantId: ""',
-			);
-		});
-
-		it("verifies responsive Mobile Bottom Sheet for screens < lg in logger.tsx", () => {
-			const loggerPath = path.join(
-				process.cwd(),
-				"src/routes/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger.tsx",
-			);
-			const code = fs.readFileSync(loggerPath, "utf-8");
-
-			// Must use Kobalte Sheet primitives
-			assert.ok(code.includes("<Sheet"), "logger.tsx must render <Sheet");
-			assert.ok(
-				code.includes("<SheetTrigger"),
-				"logger.tsx must render <SheetTrigger",
-			);
-			assert.ok(
-				code.includes('side="bottom"'),
-				'logger.tsx must configure SheetContent side="bottom"',
-			);
-
-			// Trigger must be responsive (< lg only)
-			assert.ok(
-				code.includes("lg:hidden"),
-				"logger.tsx must provide mobile-only (lg:hidden) trigger pill",
-			);
-
-			// Desktop aside must remain desktop-only
-			assert.ok(
-				code.includes("hidden lg:flex"),
-				"logger.tsx desktop queue must be hidden on mobile (hidden lg:flex)",
+				code.includes("Did you mean"),
+				"FieldBibEntry must offer the suggested bib",
 			);
 		});
 
