@@ -523,14 +523,14 @@ function CombinedNetControlSarPage() {
 												</span>
 											</div>
 											<Show when={d().historicalSummary?.safetyTriageNotes}>
-												<div>
-													<span class="font-semibold text-muted-foreground block">
-														Historical Safety Notes:
-													</span>
-													<span>
-														{d().historicalSummary!.safetyTriageNotes}
-													</span>
-												</div>
+												{(notes) => (
+													<div>
+														<span class="font-semibold text-muted-foreground block">
+															Historical Safety Notes:
+														</span>
+														<span>{notes()}</span>
+													</div>
+												)}
 											</Show>
 										</div>
 									</Show>
@@ -538,40 +538,37 @@ function CombinedNetControlSarPage() {
 
 								{/* Vehicle Crew (for Rally / Downhill) */}
 								<Show when={d().participantData.vehicle}>
-									<div class="rounded-xl border border-border bg-card/40 p-4 space-y-2 text-xs">
-										<div class="font-semibold uppercase tracking-wider text-muted-foreground">
-											Vehicle & Crew
+									{(vehicle) => (
+										<div class="rounded-xl border border-border bg-card/40 p-4 space-y-2 text-xs">
+											<div class="font-semibold uppercase tracking-wider text-muted-foreground">
+												Vehicle & Crew
+											</div>
+											<div class="font-mono text-foreground font-bold">
+												{vehicle().year} {vehicle().make} {vehicle().model}
+											</div>
+											<div class="text-muted-foreground">
+												Class: {vehicle().vehicleClass}
+											</div>
 										</div>
-										<div class="font-mono text-foreground font-bold">
-											{d().participantData.vehicle!.year}{" "}
-											{d().participantData.vehicle!.make}{" "}
-											{d().participantData.vehicle!.model}
-										</div>
-										<div class="text-muted-foreground">
-											Class: {d().participantData.vehicle!.vehicleClass}
-										</div>
-									</div>
+									)}
 								</Show>
 
 								{/* Last Known Split */}
 								<Show when={d().lastKnownSplit}>
-									<div class="rounded-xl border border-border bg-card/40 p-4 space-y-1.5 text-xs font-mono">
-										<div class="font-semibold uppercase tracking-wider text-muted-foreground font-sans">
-											Last Known Recorded Split
+									{(split) => (
+										<div class="rounded-xl border border-border bg-card/40 p-4 space-y-1.5 text-xs font-mono">
+											<div class="font-semibold uppercase tracking-wider text-muted-foreground font-sans">
+												Last Known Recorded Split
+											</div>
+											<div class="font-bold text-foreground">
+												{split().splitName} ({split().stationCode})
+											</div>
+											<div class="text-muted-foreground tabular-nums">
+												Time: {new Date(split().timeUtc).toLocaleTimeString()} ·
+												Elapsed: {formatDurationHms(split().elapsedSeconds)}
+											</div>
 										</div>
-										<div class="font-bold text-foreground">
-											{d().lastKnownSplit!.splitName} (
-											{d().lastKnownSplit!.stationCode})
-										</div>
-										<div class="text-muted-foreground tabular-nums">
-											Time:{" "}
-											{new Date(
-												d().lastKnownSplit!.timeUtc,
-											).toLocaleTimeString()}{" "}
-											· Elapsed:{" "}
-											{formatDurationHms(d().lastKnownSplit!.elapsedSeconds)}
-										</div>
-									</div>
+									)}
 								</Show>
 							</div>
 						)}

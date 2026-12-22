@@ -666,12 +666,11 @@ function BibGridCard(props: {
 
 	// Compute live dwell seconds for in_station cards
 	const dwellSeconds = () => {
-		if (props.zone === "in_station" && r().inTime && props.now) {
+		const inTime = r().inTime;
+		if (props.zone === "in_station" && inTime && props.now) {
 			return Math.max(
 				0,
-				Math.round(
-					(props.now.getTime() - new Date(r().inTime!).getTime()) / 1000,
-				),
+				Math.round((props.now.getTime() - new Date(inTime).getTime()) / 1000),
 			);
 		}
 		return r().dwellSeconds ?? null;

@@ -169,8 +169,10 @@ function SubEventEntrantsCheckInTab() {
 			await router.invalidate();
 			setIsCsvModalOpen(false);
 			setCsvText("");
-		} catch (err: any) {
-			setCsvUploadError(err?.message ?? "Failed to upload entrants.");
+		} catch (err) {
+			setCsvUploadError(
+				err instanceof Error ? err.message : "Failed to upload entrants.",
+			);
 		} finally {
 			setIsUploadingCsv(false);
 		}
@@ -618,15 +620,14 @@ function SubEventEntrantsCheckInTab() {
 														</span>
 													}
 												>
-													<Badge
-														variant={
-															TIER_VARIANTS[entrant.summary!.experienceTier] ??
-															"outline"
-														}
-														class="text-[10px] capitalize"
-													>
-														{entrant.summary!.experienceTier}
-													</Badge>
+													{(tier) => (
+														<Badge
+															variant={TIER_VARIANTS[tier()] ?? "outline"}
+															class="text-[10px] capitalize"
+														>
+															{tier()}
+														</Badge>
+													)}
 												</Show>
 											</TableCell>
 											<TableCell class="font-mono tabular-nums text-xs">
@@ -643,15 +644,17 @@ function SubEventEntrantsCheckInTab() {
 														<span class="text-xs text-muted-foreground">—</span>
 													}
 												>
-													<span
-														class={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-															entrant.projection!.expectedCutoffRisk
-																? "bg-destructive/15 text-destructive border border-destructive/30"
-																: "bg-muted text-muted-foreground"
-														}`}
-													>
-														{entrant.projection!.volunteersSarSafetyBadge}
-													</span>
+													{(badge) => (
+														<span
+															class={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+																entrant.projection?.expectedCutoffRisk
+																	? "bg-destructive/15 text-destructive border border-destructive/30"
+																	: "bg-muted text-muted-foreground"
+															}`}
+														>
+															{badge()}
+														</span>
+													)}
 												</Show>
 											</TableCell>
 											<TableCell class="text-right">

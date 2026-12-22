@@ -102,7 +102,7 @@ function Account() {
 	);
 	const [gender, setGender] = createSignal(person()?.gender ?? "");
 	const [birthdate, setBirthdate] = createSignal(
-		person()?.birthdate ? person()!.birthdate!.slice(0, 10) : "",
+		person()?.birthdate?.slice(0, 10) ?? "",
 	);
 	const [phone, setPhone] = createSignal(person()?.phone ?? "");
 	const [city, setCity] = createSignal(person()?.address?.city ?? "");
@@ -351,15 +351,17 @@ function Account() {
 									</p>
 								</div>
 								<Show when={viewer().person?.id}>
-									<Link
-										to="/athletes/$personId"
-										params={{ personId: viewer().person!.id }}
-										target="_blank"
-										class="inline-flex w-full items-center justify-center rounded-md border border-border bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground hover:bg-secondary/80 transition-colors gap-1.5"
-									>
-										<span>View Public Results Page</span>
-										<span>↗</span>
-									</Link>
+									{(personId) => (
+										<Link
+											to="/athletes/$personId"
+											params={{ personId: personId() }}
+											target="_blank"
+											class="inline-flex w-full items-center justify-center rounded-md border border-border bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground hover:bg-secondary/80 transition-colors gap-1.5"
+										>
+											<span>View Public Results Page</span>
+											<span>↗</span>
+										</Link>
+									)}
 								</Show>
 							</CardContent>
 						</Card>
@@ -414,14 +416,16 @@ function Account() {
 															when={ext.profileUrl}
 															fallback={ext.externalIdentifier}
 														>
-															<a
-																href={ext.profileUrl!}
-																target="_blank"
-																rel="noopener noreferrer"
-																class="text-foreground underline-offset-4 hover:underline"
-															>
-																{ext.externalIdentifier} ↗
-															</a>
+															{(profileUrl) => (
+																<a
+																	href={profileUrl()}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	class="text-foreground underline-offset-4 hover:underline"
+																>
+																	{ext.externalIdentifier} ↗
+																</a>
+															)}
 														</Show>
 													</TableCell>
 													<TableCell>

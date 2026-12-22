@@ -55,14 +55,16 @@ function SubEventCourseCutoffsTab() {
 
 				<div class="flex items-center gap-3">
 					<Show when={course().gpxRouteUrl}>
-						<a
-							href={course().gpxRouteUrl!}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="text-xs text-forest hover:underline font-semibold"
-						>
-							Download GPX Route ↗
-						</a>
+						{(gpxRouteUrl) => (
+							<a
+								href={gpxRouteUrl()}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="text-xs text-forest hover:underline font-semibold"
+							>
+								Download GPX Route ↗
+							</a>
+						)}
 					</Show>
 				</div>
 			</div>

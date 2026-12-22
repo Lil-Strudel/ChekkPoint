@@ -1038,8 +1038,9 @@ export async function closeBackyardYard(
 			and(eq(entrants.eventId, event.id), eq(entrants.status, "in_progress")),
 		);
 
+	const completed = new Set(completedIds);
 	const entrantsToSweep = inProgressEntrants
-		.filter((e) => !completedIds!.includes(e.id))
+		.filter((e) => !completed.has(e.id))
 		.map((e) => e.id);
 
 	if (entrantsToSweep.length === 0) {

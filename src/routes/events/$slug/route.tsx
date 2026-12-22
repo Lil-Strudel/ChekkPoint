@@ -48,7 +48,17 @@ function EventGroupLayout() {
 
 	const group = () => data().eventGroup;
 	const disc = () => DISCIPLINE_META[group().discipline];
-	const staffBridge = () => data().staffBridge;
+	const staffPortal = () => {
+		const bridge = data().staffBridge;
+		if (!bridge?.isStaff || !bridge.orgSlug || !bridge.eventGroupSlug) {
+			return null;
+		}
+		return {
+			orgSlug: bridge.orgSlug,
+			eventGroupSlug: bridge.eventGroupSlug,
+			stationCode: bridge.stationCode,
+		};
+	};
 
 	const [followedBibs, setFollowedBibs] = createSignal<string[]>([]);
 	const [activeTelemetryEntrantId, setActiveTelemetryEntrantId] = createSignal<
@@ -133,57 +143,61 @@ function EventGroupLayout() {
 	return (
 		<main class="page-wrap pb-24 pt-12">
 			{/* Contextual Staff Access Banner */}
-			<Show when={staffBridge()?.isStaff}>
-				<div class="mb-6 rounded-xl border border-forest/30 bg-forest/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-					<div class="flex items-center gap-2.5">
-						<span class="text-lg">🛡️</span>
-						<div>
-							<div class="font-bold text-foreground">
-								Staff Credentials Detected
-							</div>
-							<div class="text-muted-foreground">
-								You have authorized access to manage race control or record
-								times for {group().name}.
+			<Show when={staffPortal()}>
+				{(portal) => (
+					<div class="mb-6 rounded-xl border border-forest/30 bg-forest/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+						<div class="flex items-center gap-2.5">
+							<span class="text-lg">🛡️</span>
+							<div>
+								<div class="font-bold text-foreground">
+									Staff Credentials Detected
+								</div>
+								<div class="text-muted-foreground">
+									You have authorized access to manage race control or record
+									times for {group().name}.
+								</div>
 							</div>
 						</div>
-					</div>
 
-					<div class="flex flex-wrap items-center gap-2">
-						<Link
-							to="/orgs/$slug/event-groups/$eventGroupSlug"
-							params={{
-								slug: staffBridge()!.orgSlug!,
-								eventGroupSlug: staffBridge()!.eventGroupSlug!,
-							}}
-							class={buttonVariants({
-								variant: "default",
-								size: "sm",
-								class: "text-xs font-semibold gap-1",
-							})}
-						>
-							<span>Open Race Control →</span>
-						</Link>
-
-						<Show when={staffBridge()?.stationCode}>
+						<div class="flex flex-wrap items-center gap-2">
 							<Link
-								to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
+								to="/orgs/$slug/event-groups/$eventGroupSlug"
 								params={{
-									slug: staffBridge()!.orgSlug!,
-									eventGroupSlug: staffBridge()!.eventGroupSlug!,
+									slug: portal().orgSlug,
+									eventGroupSlug: portal().eventGroupSlug,
 								}}
 								class={buttonVariants({
-									variant: "outline",
+									variant: "default",
 									size: "sm",
 									class: "text-xs font-semibold gap-1",
 								})}
 							>
-								<span>
-									Launch My Aid Station Logger ({staffBridge()!.stationCode}) →
-								</span>
+								<span>Open Race Control →</span>
 							</Link>
-						</Show>
+
+							<Show when={portal().stationCode}>
+								{(stationCode) => (
+									<Link
+										to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
+										params={{
+											slug: portal().orgSlug,
+											eventGroupSlug: portal().eventGroupSlug,
+										}}
+										class={buttonVariants({
+											variant: "outline",
+											size: "sm",
+											class: "text-xs font-semibold gap-1",
+										})}
+									>
+										<span>
+											Launch My Aid Station Logger ({stationCode()}) →
+										</span>
+									</Link>
+								)}
+							</Show>
+						</div>
 					</div>
-				</div>
+				)}
 			</Show>
 
 			{/* Pinned "Following (N)" Watchlist Ribbon */}
@@ -313,12 +327,14 @@ function EventGroupLayout() {
 						</SheetDescription>
 					</SheetHeader>
 					<Show when={activeTelemetryEntrantId()}>
-						<EntrantTelemetryView
-							slug={params().slug}
-							entrantId={activeTelemetryEntrantId()!}
-							isSheet={true}
-							onClose={() => setActiveTelemetryEntrantId(null)}
-						/>
+						{(entrantId) => (
+							<EntrantTelemetryView
+								slug={params().slug}
+								entrantId={entrantId()}
+								isSheet={true}
+								onClose={() => setActiveTelemetryEntrantId(null)}
+							/>
+						)}
 					</Show>
 				</SheetContent>
 			</Sheet>

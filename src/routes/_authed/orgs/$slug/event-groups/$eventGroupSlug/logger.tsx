@@ -188,6 +188,11 @@ function FullScreenVolunteerLoggerPage() {
 		return getTypoRecommendation(raw, candidateBibs(), 1);
 	};
 
+	const oneEditTypo = () => {
+		const recommendation = typoRecommendation();
+		return recommendation?.distance === 1 ? recommendation : null;
+	};
+
 	const matchedRunner = () => {
 		const raw = bibInput().trim();
 		if (!raw) return null;
@@ -376,15 +381,17 @@ function FullScreenVolunteerLoggerPage() {
 
 				{/* Center: Verification Banner */}
 				<Show when={selectedStation()}>
-					<div class="hidden xl:flex items-center gap-1.5 text-xs">
-						<span class="size-2 rounded-full bg-forest animate-pulse" />
-						<span class="font-bold text-foreground font-serif">
-							{selectedStation()!.name}
-						</span>
-						<Badge variant="sage" class="text-[10px] font-mono">
-							{selectedStation()!.code}
-						</Badge>
-					</div>
+					{(station) => (
+						<div class="hidden xl:flex items-center gap-1.5 text-xs">
+							<span class="size-2 rounded-full bg-forest animate-pulse" />
+							<span class="font-bold text-foreground font-serif">
+								{station().name}
+							</span>
+							<Badge variant="sage" class="text-[10px] font-mono">
+								{station().code}
+							</Badge>
+						</div>
+					)}
 				</Show>
 
 				{/* Right: Clock & MT63 Sync Modal Trigger */}
@@ -458,50 +465,48 @@ function FullScreenVolunteerLoggerPage() {
 						{/* Typo-Defense HUD Banner & Chips */}
 						<Show when={bibInput().trim().length > 0}>
 							{/* Case 1: Damerau-Levenshtein Typo Recommendation (Distance = 1) */}
-							<Show
-								when={
-									typoRecommendation() && typoRecommendation()!.distance === 1
-								}
-							>
-								<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2.5 flex items-center justify-between gap-2 text-xs">
-									<div class="flex items-center gap-2 text-amber-800 dark:text-amber-300">
-										<span class="text-sm font-bold">⚠️ Typo Defense:</span>
-										<span>
-											Did you mean{" "}
-											<strong class="font-mono underline">
-												#{typoRecommendation()!.recommendedBib}
-											</strong>
-											?
-										</span>
+							<Show when={oneEditTypo()}>
+								{(typo) => (
+									<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2.5 flex items-center justify-between gap-2 text-xs">
+										<div class="flex items-center gap-2 text-amber-800 dark:text-amber-300">
+											<span class="text-sm font-bold">⚠️ Typo Defense:</span>
+											<span>
+												Did you mean{" "}
+												<strong class="font-mono underline">
+													#{typo().recommendedBib}
+												</strong>
+												?
+											</span>
+										</div>
+										<button
+											type="button"
+											onClick={() => setBibInput(typo().recommendedBib)}
+											class="px-2.5 py-1 rounded-md bg-amber-600 text-white font-mono font-bold text-xs hover:bg-amber-700 cursor-pointer shadow-xs shrink-0"
+										>
+											Replace with #{typo().recommendedBib}
+										</button>
 									</div>
-									<button
-										type="button"
-										onClick={() =>
-											setBibInput(typoRecommendation()!.recommendedBib)
-										}
-										class="px-2.5 py-1 rounded-md bg-amber-600 text-white font-mono font-bold text-xs hover:bg-amber-700 cursor-pointer shadow-xs shrink-0"
-									>
-										Replace with #{typoRecommendation()!.recommendedBib}
-									</button>
-								</div>
+								)}
 							</Show>
 
 							{/* Case 2: Exact Match Registered Athlete */}
 							<Show when={matchedRunner()}>
-								<div class="rounded-xl bg-forest/10 border border-forest/30 px-3 py-1.5 flex items-center justify-between text-xs text-forest">
-									<div class="flex items-center gap-2">
-										<span class="font-bold">✓ Registered:</span>
-										<span class="font-semibold text-foreground">
-											{matchedRunner()!.firstName} {matchedRunner()!.lastName}
+								{(runner) => (
+									<div class="rounded-xl bg-forest/10 border border-forest/30 px-3 py-1.5 flex items-center justify-between text-xs text-forest">
+										<div class="flex items-center gap-2">
+											<span class="font-bold">✓ Registered:</span>
+											<span class="font-semibold text-foreground">
+												{runner().firstName} {runner().lastName}
+											</span>
+											<Badge variant="sage" class="text-[10px] font-normal">
+												{runner().subEventName}
+											</Badge>
+										</div>
+										<span class="font-mono text-[10px] uppercase text-muted-foreground">
+											{runner().status}
 										</span>
-										<Badge variant="sage" class="text-[10px] font-normal">
-											{matchedRunner()!.subEventName}
-										</Badge>
 									</div>
-									<span class="font-mono text-[10px] uppercase text-muted-foreground">
-										{matchedRunner()!.status}
-									</span>
-								</div>
+								)}
 							</Show>
 
 							{/* Case 3: Unregistered Bib Warning (Distance > 1 or no close match) */}
@@ -509,7 +514,7 @@ function FullScreenVolunteerLoggerPage() {
 								when={
 									candidateBibs().length > 0 &&
 									isUnregisteredBib() &&
-									(!typoRecommendation() || typoRecommendation()!.distance > 1)
+									!oneEditTypo()
 								}
 							>
 								<div class="rounded-xl bg-destructive/10 border border-destructive/30 px-3 py-1.5 flex items-center justify-between text-xs text-destructive">

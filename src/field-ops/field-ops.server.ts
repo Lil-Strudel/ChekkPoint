@@ -1354,7 +1354,7 @@ export async function recordStationSplit(
 		const penalty = calculateTsdPenalty(
 			elapsedSeconds,
 			split.tsdIdealDurationSeconds,
-			group.rulesConfig as any,
+			group.rulesConfig,
 		);
 		tsdDeviationSeconds = penalty.deviationSeconds;
 		penaltyPoints = penalty.penaltyPoints;
@@ -1659,11 +1659,11 @@ export async function ingestMt63RadioBlock(
 			});
 
 			importedCount++;
-		} catch (err: any) {
+		} catch (err) {
 			errors.push({
 				line: punch.rawLine,
 				lineNumber: punch.lineNumber,
-				reason: err.message || "Failed to record split",
+				reason: err instanceof Error ? err.message : "Failed to record split",
 			});
 		}
 	}

@@ -64,8 +64,9 @@ function SubEventOverviewGunStartTab() {
 
 	const hasStarted = () => Boolean(event().actualStartIso);
 	const elapsedSeconds = () => {
-		if (!event().actualStartIso) return 0;
-		const startMs = new Date(event().actualStartIso!).getTime();
+		const startIso = event().actualStartIso;
+		if (!startIso) return 0;
+		const startMs = new Date(startIso).getTime();
 		return Math.max(0, Math.floor((now().getTime() - startMs) / 1000));
 	};
 

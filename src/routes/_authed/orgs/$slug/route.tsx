@@ -94,11 +94,13 @@ function OrgLayout() {
 								</div>
 							}
 						>
-							<img
-								src={org().logo!}
-								alt={org().name}
-								class="h-9 w-9 shrink-0 rounded-md object-cover border border-border"
-							/>
+							{(logo) => (
+								<img
+									src={logo()}
+									alt={org().name}
+									class="h-9 w-9 shrink-0 rounded-md object-cover border border-border"
+								/>
+							)}
 						</Show>
 
 						<Show when={!collapsed()}>

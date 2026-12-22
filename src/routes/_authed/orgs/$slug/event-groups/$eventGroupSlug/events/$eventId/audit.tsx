@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
+import type { z } from "zod";
 import {
 	certifyOfficialResultsFn,
 	confirmScoredSplitFn,
@@ -14,6 +15,10 @@ import {
 	reassignRawTimingEventFn,
 	rebuildSplitsFn,
 } from "~/audit/audit.functions";
+import type {
+	editScoredSplitInput,
+	insertScoredSplitInput,
+} from "~/audit/audit.shared";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -49,6 +54,14 @@ export const Route = createFileRoute(
 	component: ForensicAuditPage,
 });
 
+type ScoredSplit = Awaited<
+	ReturnType<typeof getForensicWorkstation>
+>["scoredSplits"][number];
+type EditableDataStatus = NonNullable<
+	z.infer<typeof editScoredSplitInput>["dataStatus"]
+>;
+type SubSplitKind = z.infer<typeof insertScoredSplitInput>["subSplitKind"];
+
 function ForensicAuditPage() {
 	const initialData = Route.useLoaderData();
 	const params = Route.useParams();
@@ -76,16 +89,18 @@ function ForensicAuditPage() {
 
 	// Modals State
 	const [isEditSplitOpen, setIsEditSplitOpen] = createSignal(false);
-	const [editingSplit, setEditingSplit] = createSignal<any>(null);
+	const [editingSplit, setEditingSplit] = createSignal<ScoredSplit | null>(
+		null,
+	);
 	const [editElapsedSeconds, setEditElapsedSeconds] = createSignal("");
-	const [editDataStatus, setEditDataStatus] = createSignal("valid");
+	const [editDataStatus, setEditDataStatus] =
+		createSignal<EditableDataStatus>("valid");
 	const [editChangeReason, setEditChangeReason] = createSignal("");
 
 	const [isInsertSplitOpen, setIsInsertSplitOpen] = createSignal(false);
 	const [insertCourseSplitId, setInsertCourseSplitId] = createSignal("");
-	const [insertSubSplitKind, setInsertSubSplitKind] = createSignal<
-		"in" | "out" | "point"
-	>("point");
+	const [insertSubSplitKind, setInsertSubSplitKind] =
+		createSignal<SubSplitKind>("point");
 	const [insertElapsedSeconds, setInsertElapsedSeconds] = createSignal("");
 	const [insertTimeOfDay, setInsertTimeOfDay] = createSignal("");
 	const [insertChangeReason, setInsertChangeReason] = createSignal("");
@@ -123,7 +138,7 @@ function ForensicAuditPage() {
 			} else if (res.selectedEntrant?.id) {
 				setSelectedEntrantId(res.selectedEntrant.id);
 			}
-		} catch (err: any) {
+		} catch (err) {
 			console.error("Failed to refresh workstation data:", err);
 		}
 	};
@@ -173,14 +188,16 @@ function ForensicAuditPage() {
 				},
 			});
 			await refreshData();
-		} catch (err: any) {
-			setActionError(err.message || "Failed to confirm split");
+		} catch (err) {
+			setActionError(
+				err instanceof Error ? err.message : "Failed to confirm split",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
 	};
 
-	const openEditSplitModal = (split: any) => {
+	const openEditSplitModal = (split: ScoredSplit) => {
 		setEditingSplit(split);
 		setEditElapsedSeconds(String(split.elapsedSeconds));
 		setEditDataStatus(split.dataStatus);
@@ -203,14 +220,16 @@ function ForensicAuditPage() {
 				data: {
 					splitTimeId: split.id,
 					elapsedSeconds: Number(editElapsedSeconds()),
-					dataStatus: editDataStatus() as any,
+					dataStatus: editDataStatus(),
 					changeReason: editChangeReason().trim(),
 				},
 			});
 			setIsEditSplitOpen(false);
 			await refreshData();
-		} catch (err: any) {
-			setActionError(err.message || "Failed to edit split");
+		} catch (err) {
+			setActionError(
+				err instanceof Error ? err.message : "Failed to edit split",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -231,8 +250,8 @@ function ForensicAuditPage() {
 				data: { splitTimeId, changeReason: reason.trim() },
 			});
 			await refreshData();
-		} catch (err: any) {
-			alert(err.message || "Failed to delete split");
+		} catch (err) {
+			alert(err instanceof Error ? err.message : "Failed to delete split");
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -274,8 +293,10 @@ function ForensicAuditPage() {
 			});
 			setIsInsertSplitOpen(false);
 			await refreshData();
-		} catch (err: any) {
-			setActionError(err.message || "Failed to insert split");
+		} catch (err) {
+			setActionError(
+				err instanceof Error ? err.message : "Failed to insert split",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -302,8 +323,8 @@ function ForensicAuditPage() {
 				},
 			});
 			await refreshData();
-		} catch (err: any) {
-			alert(err.message || "Failed to promote raw event");
+		} catch (err) {
+			alert(err instanceof Error ? err.message : "Failed to promote raw event");
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -345,8 +366,10 @@ function ForensicAuditPage() {
 			});
 			setIsGrantAllowanceOpen(false);
 			await refreshData();
-		} catch (err: any) {
-			setActionError(err.message || "Failed to grant time allowance");
+		} catch (err) {
+			setActionError(
+				err instanceof Error ? err.message : "Failed to grant time allowance",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -359,8 +382,10 @@ function ForensicAuditPage() {
 			setIsSubmitting(true);
 			await deleteTimeAllowanceFn({ data: { allowanceId } });
 			await refreshData();
-		} catch (err: any) {
-			alert(err.message || "Failed to revoke time allowance");
+		} catch (err) {
+			alert(
+				err instanceof Error ? err.message : "Failed to revoke time allowance",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -400,8 +425,10 @@ function ForensicAuditPage() {
 			alert(
 				"Splits successfully re-evaluated and projected from raw timing stream.",
 			);
-		} catch (err: any) {
-			setActionError(err.message || "Failed to rebuild splits");
+		} catch (err) {
+			setActionError(
+				err instanceof Error ? err.message : "Failed to rebuild splits",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -424,8 +451,8 @@ function ForensicAuditPage() {
 			});
 			await refreshData();
 			alert(`Successfully swept ${res.sweptCount} entrant(s) to DNF.`);
-		} catch (err: any) {
-			alert(err.message || "Failed to establish drops");
+		} catch (err) {
+			alert(err instanceof Error ? err.message : "Failed to establish drops");
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -447,8 +474,8 @@ function ForensicAuditPage() {
 			});
 			await refreshData();
 			alert("Official results certified! Race standings are locked.");
-		} catch (err: any) {
-			alert(err.message || "Failed to certify results");
+		} catch (err) {
+			alert(err instanceof Error ? err.message : "Failed to certify results");
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -470,8 +497,10 @@ function ForensicAuditPage() {
 			document.body.appendChild(link);
 			link.click();
 			document.body.removeChild(link);
-		} catch (err: any) {
-			alert(err.message || "Failed to generate CSV export");
+		} catch (err) {
+			alert(
+				err instanceof Error ? err.message : "Failed to generate CSV export",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -718,371 +747,382 @@ function ForensicAuditPage() {
 								</Card>
 							}
 						>
-							{/* Competitor Hero Bar */}
-							<Card class="p-4 flex flex-wrap items-center justify-between gap-4 bg-card/60">
-								<div>
-									<div class="flex items-center gap-2 mb-1">
-										<span class="text-xl font-bold font-mono text-forest tabular-nums">
-											#{data().selectedEntrant!.bibNumber}
-										</span>
-										<h2 class="text-lg font-bold text-foreground">
-											{data().selectedEntrant!.displayName}
-										</h2>
-										<Badge variant="outline" class="text-xs">
-											{data().selectedEntrant!.division}
-										</Badge>
-										<Badge variant="clay" class="text-xs">
-											{data().selectedEntrant!.status}
-										</Badge>
+							{(entrant) => (
+								<>
+									{/* Competitor Hero Bar */}
+									<Card class="p-4 flex flex-wrap items-center justify-between gap-4 bg-card/60">
+										<div>
+											<div class="flex items-center gap-2 mb-1">
+												<span class="text-xl font-bold font-mono text-forest tabular-nums">
+													#{entrant().bibNumber}
+												</span>
+												<h2 class="text-lg font-bold text-foreground">
+													{entrant().displayName}
+												</h2>
+												<Badge variant="outline" class="text-xs">
+													{entrant().division}
+												</Badge>
+												<Badge variant="clay" class="text-xs">
+													{entrant().status}
+												</Badge>
+											</div>
+											<div class="text-xs text-muted-foreground font-mono tabular-nums">
+												Start Time:{" "}
+												{entrant().actualStartTime ?? "Scheduled Gun Start"}
+											</div>
+										</div>
+
+										<div class="flex flex-wrap items-center gap-2">
+											<Button
+												size="sm"
+												variant="outline"
+												onClick={openInsertSplitModal}
+												class="text-xs"
+											>
+												+ Insert Split
+											</Button>
+											<Button
+												size="sm"
+												variant="outline"
+												onClick={openGrantAllowanceModal}
+												class="text-xs"
+											>
+												+ Time Allowance
+											</Button>
+											<Button
+												size="sm"
+												variant="default"
+												onClick={() => openRebuildModal("runner")}
+												class="text-xs font-semibold"
+											>
+												⚡ Rebuild Splits
+											</Button>
+										</div>
+									</Card>
+
+									{/* Inspector Sub-Tabs */}
+									<div class="flex items-center gap-2 border-b border-border pb-1 text-xs font-semibold">
+										<button
+											type="button"
+											onClick={() => setInspectorView("splits")}
+											class={`px-3 py-1.5 rounded-t cursor-pointer ${
+												inspectorView() === "splits"
+													? "border-b-2 border-forest text-foreground font-bold"
+													: "text-muted-foreground hover:text-foreground"
+											}`}
+										>
+											Course Splits ({data().scoredSplits.length})
+										</button>
+										<button
+											type="button"
+											onClick={() => setInspectorView("raw")}
+											class={`px-3 py-1.5 rounded-t cursor-pointer ${
+												inspectorView() === "raw"
+													? "border-b-2 border-forest text-foreground font-bold"
+													: "text-muted-foreground hover:text-foreground"
+											}`}
+										>
+											Raw Timing Pulses ({data().rawTimingEvents.length})
+										</button>
+										<button
+											type="button"
+											onClick={() => setInspectorView("allowances")}
+											class={`px-3 py-1.5 rounded-t cursor-pointer ${
+												inspectorView() === "allowances"
+													? "border-b-2 border-forest text-foreground font-bold"
+													: "text-muted-foreground hover:text-foreground"
+											}`}
+										>
+											Time Allowances ({data().timeAllowances.length})
+										</button>
+										<button
+											type="button"
+											onClick={() => setInspectorView("audit")}
+											class={`px-3 py-1.5 rounded-t cursor-pointer ${
+												inspectorView() === "audit"
+													? "border-b-2 border-forest text-foreground font-bold"
+													: "text-muted-foreground hover:text-foreground"
+											}`}
+										>
+											Audit Ledger ({data().auditLog.length})
+										</button>
 									</div>
-									<div class="text-xs text-muted-foreground font-mono tabular-nums">
-										Start Time:{" "}
-										{data().selectedEntrant!.actualStartTime ??
-											"Scheduled Gun Start"}
-									</div>
-								</div>
 
-								<div class="flex flex-wrap items-center gap-2">
-									<Button
-										size="sm"
-										variant="outline"
-										onClick={openInsertSplitModal}
-										class="text-xs"
-									>
-										+ Insert Split
-									</Button>
-									<Button
-										size="sm"
-										variant="outline"
-										onClick={openGrantAllowanceModal}
-										class="text-xs"
-									>
-										+ Time Allowance
-									</Button>
-									<Button
-										size="sm"
-										variant="default"
-										onClick={() => openRebuildModal("runner")}
-										class="text-xs font-semibold"
-									>
-										⚡ Rebuild Splits
-									</Button>
-								</div>
-							</Card>
-
-							{/* Inspector Sub-Tabs */}
-							<div class="flex items-center gap-2 border-b border-border pb-1 text-xs font-semibold">
-								<button
-									type="button"
-									onClick={() => setInspectorView("splits")}
-									class={`px-3 py-1.5 rounded-t cursor-pointer ${
-										inspectorView() === "splits"
-											? "border-b-2 border-forest text-foreground font-bold"
-											: "text-muted-foreground hover:text-foreground"
-									}`}
-								>
-									Course Splits ({data().scoredSplits.length})
-								</button>
-								<button
-									type="button"
-									onClick={() => setInspectorView("raw")}
-									class={`px-3 py-1.5 rounded-t cursor-pointer ${
-										inspectorView() === "raw"
-											? "border-b-2 border-forest text-foreground font-bold"
-											: "text-muted-foreground hover:text-foreground"
-									}`}
-								>
-									Raw Timing Pulses ({data().rawTimingEvents.length})
-								</button>
-								<button
-									type="button"
-									onClick={() => setInspectorView("allowances")}
-									class={`px-3 py-1.5 rounded-t cursor-pointer ${
-										inspectorView() === "allowances"
-											? "border-b-2 border-forest text-foreground font-bold"
-											: "text-muted-foreground hover:text-foreground"
-									}`}
-								>
-									Time Allowances ({data().timeAllowances.length})
-								</button>
-								<button
-									type="button"
-									onClick={() => setInspectorView("audit")}
-									class={`px-3 py-1.5 rounded-t cursor-pointer ${
-										inspectorView() === "audit"
-											? "border-b-2 border-forest text-foreground font-bold"
-											: "text-muted-foreground hover:text-foreground"
-									}`}
-								>
-									Audit Ledger ({data().auditLog.length})
-								</button>
-							</div>
-
-							{/* SUB-VIEW 1: COURSE SPLITS */}
-							<Show when={inspectorView() === "splits"}>
-								<Card class="overflow-x-auto">
-									<Table>
-										<TableHeader>
-											<TableRow>
-												<TableHead class="w-12">Seq</TableHead>
-												<TableHead>Station / Split</TableHead>
-												<TableHead>Time of Day</TableHead>
-												<TableHead>Elapsed</TableHead>
-												<TableHead>Pace</TableHead>
-												<TableHead>Dwell</TableHead>
-												<TableHead>Status</TableHead>
-												<TableHead class="text-right">Actions</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											<For each={data().scoredSplits}>
-												{(sp) => (
+									{/* SUB-VIEW 1: COURSE SPLITS */}
+									<Show when={inspectorView() === "splits"}>
+										<Card class="overflow-x-auto">
+											<Table>
+												<TableHeader>
 													<TableRow>
-														<TableCell class="font-mono tabular-nums text-muted-foreground">
-															{sp.sequenceOrder}
-														</TableCell>
-														<TableCell class="font-bold text-foreground">
-															<div>{sp.splitName}</div>
-															<div class="text-[10px] font-mono text-muted-foreground">
-																{sp.subSplitKind.toUpperCase()} · Lap {sp.lap}
-															</div>
-														</TableCell>
-														<TableCell class="font-mono tabular-nums text-xs">
-															{sp.timeOfDayFormatted}
-														</TableCell>
-														<TableCell class="font-mono font-bold tabular-nums">
-															{sp.elapsedFormatted}
-														</TableCell>
-														<TableCell class="font-mono tabular-nums text-xs">
-															{sp.paceFormatted}
-														</TableCell>
-														<TableCell class="font-mono tabular-nums text-xs">
-															{sp.dwellFormatted}
-														</TableCell>
-														<TableCell>
-															<Badge
-																variant={
-																	sp.dataStatus === "confirmed"
-																		? "forest"
-																		: sp.dataStatus === "bad"
-																			? "clay"
-																			: sp.dataStatus === "questionable"
-																				? "clay"
-																				: "outline"
-																}
-																class="text-[10px]"
-															>
-																{sp.dataStatus}
-															</Badge>
-														</TableCell>
-														<TableCell class="text-right">
-															<div class="flex items-center justify-end gap-1.5">
-																<Show when={sp.dataStatus !== "confirmed"}>
+														<TableHead class="w-12">Seq</TableHead>
+														<TableHead>Station / Split</TableHead>
+														<TableHead>Time of Day</TableHead>
+														<TableHead>Elapsed</TableHead>
+														<TableHead>Pace</TableHead>
+														<TableHead>Dwell</TableHead>
+														<TableHead>Status</TableHead>
+														<TableHead class="text-right">Actions</TableHead>
+													</TableRow>
+												</TableHeader>
+												<TableBody>
+													<For each={data().scoredSplits}>
+														{(sp) => (
+															<TableRow>
+																<TableCell class="font-mono tabular-nums text-muted-foreground">
+																	{sp.sequenceOrder}
+																</TableCell>
+																<TableCell class="font-bold text-foreground">
+																	<div>{sp.splitName}</div>
+																	<div class="text-[10px] font-mono text-muted-foreground">
+																		{sp.subSplitKind.toUpperCase()} · Lap{" "}
+																		{sp.lap}
+																	</div>
+																</TableCell>
+																<TableCell class="font-mono tabular-nums text-xs">
+																	{sp.timeOfDayFormatted}
+																</TableCell>
+																<TableCell class="font-mono font-bold tabular-nums">
+																	{sp.elapsedFormatted}
+																</TableCell>
+																<TableCell class="font-mono tabular-nums text-xs">
+																	{sp.paceFormatted}
+																</TableCell>
+																<TableCell class="font-mono tabular-nums text-xs">
+																	{sp.dwellFormatted}
+																</TableCell>
+																<TableCell>
+																	<Badge
+																		variant={
+																			sp.dataStatus === "confirmed"
+																				? "forest"
+																				: sp.dataStatus === "bad"
+																					? "clay"
+																					: sp.dataStatus === "questionable"
+																						? "clay"
+																						: "outline"
+																		}
+																		class="text-[10px]"
+																	>
+																		{sp.dataStatus}
+																	</Badge>
+																</TableCell>
+																<TableCell class="text-right">
+																	<div class="flex items-center justify-end gap-1.5">
+																		<Show when={sp.dataStatus !== "confirmed"}>
+																			<Button
+																				size="sm"
+																				variant="default"
+																				onClick={() =>
+																					handleConfirmSplit(sp.id)
+																				}
+																				class="h-7 px-2 text-[11px]"
+																			>
+																				Confirm
+																			</Button>
+																		</Show>
+																		<Button
+																			size="sm"
+																			variant="outline"
+																			onClick={() => openEditSplitModal(sp)}
+																			class="h-7 px-2 text-[11px]"
+																		>
+																			Edit
+																		</Button>
+																		<Button
+																			size="sm"
+																			variant="destructive"
+																			onClick={() => handleDeleteSplit(sp.id)}
+																			class="h-7 px-2 text-[11px]"
+																		>
+																			Delete
+																		</Button>
+																	</div>
+																</TableCell>
+															</TableRow>
+														)}
+													</For>
+												</TableBody>
+											</Table>
+										</Card>
+									</Show>
+
+									{/* SUB-VIEW 2: RAW TIMING PULSES */}
+									<Show when={inspectorView() === "raw"}>
+										<Card class="overflow-x-auto">
+											<Table>
+												<TableHeader>
+													<TableRow>
+														<TableHead>Point Code</TableHead>
+														<TableHead>Kind</TableHead>
+														<TableHead>Recorded UTC</TableHead>
+														<TableHead>Source / Device</TableHead>
+														<TableHead>Status</TableHead>
+														<TableHead>Audit Note</TableHead>
+														<TableHead class="text-right">Action</TableHead>
+													</TableRow>
+												</TableHeader>
+												<TableBody>
+													<For each={data().rawTimingEvents}>
+														{(raw) => (
+															<TableRow>
+																<TableCell class="font-mono font-bold text-forest">
+																	{raw.timingPointCode}
+																</TableCell>
+																<TableCell class="font-mono uppercase text-xs">
+																	{raw.subSplitKind}
+																</TableCell>
+																<TableCell class="font-mono tabular-nums text-xs">
+																	{raw.recordedTimeUtc
+																		.replace("T", " ")
+																		.substring(0, 19)}
+																</TableCell>
+																<TableCell class="text-xs text-muted-foreground">
+																	{raw.source} ({raw.sourceDeviceId || "direct"}
+																	)
+																</TableCell>
+																<TableCell>
+																	<Badge
+																		variant={
+																			raw.status === "matched"
+																				? "forest"
+																				: raw.status === "flagged_discrepancy"
+																					? "clay"
+																					: "outline"
+																		}
+																		class="text-[10px]"
+																	>
+																		{raw.status}
+																	</Badge>
+																</TableCell>
+																<TableCell class="text-xs text-muted-foreground truncate max-w-[150px]">
+																	{raw.auditNote || "—"}
+																</TableCell>
+																<TableCell class="text-right">
+																	<Show when={raw.status !== "matched"}>
+																		<Button
+																			size="sm"
+																			variant="outline"
+																			onClick={() =>
+																				handlePromoteRawEvent(raw.id)
+																			}
+																			class="h-7 px-2 text-[11px]"
+																		>
+																			Promote to Matched
+																		</Button>
+																	</Show>
+																</TableCell>
+															</TableRow>
+														)}
+													</For>
+												</TableBody>
+											</Table>
+										</Card>
+									</Show>
+
+									{/* SUB-VIEW 3: TIME ALLOWANCES */}
+									<Show when={inspectorView() === "allowances"}>
+										<Card class="overflow-x-auto">
+											<Table>
+												<TableHeader>
+													<TableRow>
+														<TableHead>Checkpoint</TableHead>
+														<TableHead>Reason</TableHead>
+														<TableHead>Duration</TableHead>
+														<TableHead>Authorized By</TableHead>
+														<TableHead>Notes</TableHead>
+														<TableHead class="text-right">Action</TableHead>
+													</TableRow>
+												</TableHeader>
+												<TableBody>
+													<For each={data().timeAllowances}>
+														{(al) => (
+															<TableRow>
+																<TableCell class="font-bold">
+																	{al.splitName}
+																</TableCell>
+																<TableCell>
+																	<Badge variant="outline" class="text-xs">
+																		{al.reason}
+																	</Badge>
+																</TableCell>
+																<TableCell class="font-mono font-bold tabular-nums text-forest">
+																	+{Math.floor(al.durationSeconds / 60)}m{" "}
+																	{al.durationSeconds % 60}s
+																</TableCell>
+																<TableCell class="text-xs">
+																	{al.authorizedByName}
+																</TableCell>
+																<TableCell class="text-xs text-muted-foreground">
+																	{al.notes || "—"}
+																</TableCell>
+																<TableCell class="text-right">
 																	<Button
 																		size="sm"
-																		variant="default"
-																		onClick={() => handleConfirmSplit(sp.id)}
+																		variant="destructive"
+																		onClick={() => handleDeleteAllowance(al.id)}
 																		class="h-7 px-2 text-[11px]"
 																	>
-																		Confirm
+																		Revoke
 																	</Button>
-																</Show>
-																<Button
-																	size="sm"
-																	variant="outline"
-																	onClick={() => openEditSplitModal(sp)}
-																	class="h-7 px-2 text-[11px]"
-																>
-																	Edit
-																</Button>
-																<Button
-																	size="sm"
-																	variant="destructive"
-																	onClick={() => handleDeleteSplit(sp.id)}
-																	class="h-7 px-2 text-[11px]"
-																>
-																	Delete
-																</Button>
-															</div>
-														</TableCell>
-													</TableRow>
-												)}
-											</For>
-										</TableBody>
-									</Table>
-								</Card>
-							</Show>
+																</TableCell>
+															</TableRow>
+														)}
+													</For>
+												</TableBody>
+											</Table>
+										</Card>
+									</Show>
 
-							{/* SUB-VIEW 2: RAW TIMING PULSES */}
-							<Show when={inspectorView() === "raw"}>
-								<Card class="overflow-x-auto">
-									<Table>
-										<TableHeader>
-											<TableRow>
-												<TableHead>Point Code</TableHead>
-												<TableHead>Kind</TableHead>
-												<TableHead>Recorded UTC</TableHead>
-												<TableHead>Source / Device</TableHead>
-												<TableHead>Status</TableHead>
-												<TableHead>Audit Note</TableHead>
-												<TableHead class="text-right">Action</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											<For each={data().rawTimingEvents}>
-												{(raw) => (
+									{/* SUB-VIEW 4: AUDIT LEDGER */}
+									<Show when={inspectorView() === "audit"}>
+										<Card class="overflow-x-auto">
+											<Table>
+												<TableHeader>
 													<TableRow>
-														<TableCell class="font-mono font-bold text-forest">
-															{raw.timingPointCode}
-														</TableCell>
-														<TableCell class="font-mono uppercase text-xs">
-															{raw.subSplitKind}
-														</TableCell>
-														<TableCell class="font-mono tabular-nums text-xs">
-															{raw.recordedTimeUtc
-																.replace("T", " ")
-																.substring(0, 19)}
-														</TableCell>
-														<TableCell class="text-xs text-muted-foreground">
-															{raw.source} ({raw.sourceDeviceId || "direct"})
-														</TableCell>
-														<TableCell>
-															<Badge
-																variant={
-																	raw.status === "matched"
-																		? "forest"
-																		: raw.status === "flagged_discrepancy"
-																			? "clay"
-																			: "outline"
-																}
-																class="text-[10px]"
-															>
-																{raw.status}
-															</Badge>
-														</TableCell>
-														<TableCell class="text-xs text-muted-foreground truncate max-w-[150px]">
-															{raw.auditNote || "—"}
-														</TableCell>
-														<TableCell class="text-right">
-															<Show when={raw.status !== "matched"}>
-																<Button
-																	size="sm"
-																	variant="outline"
-																	onClick={() => handlePromoteRawEvent(raw.id)}
-																	class="h-7 px-2 text-[11px]"
-																>
-																	Promote to Matched
-																</Button>
-															</Show>
-														</TableCell>
+														<TableHead>Action</TableHead>
+														<TableHead>Changed By</TableHead>
+														<TableHead>Reason</TableHead>
+														<TableHead class="text-right">Timestamp</TableHead>
 													</TableRow>
-												)}
-											</For>
-										</TableBody>
-									</Table>
-								</Card>
-							</Show>
-
-							{/* SUB-VIEW 3: TIME ALLOWANCES */}
-							<Show when={inspectorView() === "allowances"}>
-								<Card class="overflow-x-auto">
-									<Table>
-										<TableHeader>
-											<TableRow>
-												<TableHead>Checkpoint</TableHead>
-												<TableHead>Reason</TableHead>
-												<TableHead>Duration</TableHead>
-												<TableHead>Authorized By</TableHead>
-												<TableHead>Notes</TableHead>
-												<TableHead class="text-right">Action</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											<For each={data().timeAllowances}>
-												{(al) => (
-													<TableRow>
-														<TableCell class="font-bold">
-															{al.splitName}
-														</TableCell>
-														<TableCell>
-															<Badge variant="outline" class="text-xs">
-																{al.reason}
-															</Badge>
-														</TableCell>
-														<TableCell class="font-mono font-bold tabular-nums text-forest">
-															+{Math.floor(al.durationSeconds / 60)}m{" "}
-															{al.durationSeconds % 60}s
-														</TableCell>
-														<TableCell class="text-xs">
-															{al.authorizedByName}
-														</TableCell>
-														<TableCell class="text-xs text-muted-foreground">
-															{al.notes || "—"}
-														</TableCell>
-														<TableCell class="text-right">
-															<Button
-																size="sm"
-																variant="destructive"
-																onClick={() => handleDeleteAllowance(al.id)}
-																class="h-7 px-2 text-[11px]"
-															>
-																Revoke
-															</Button>
-														</TableCell>
-													</TableRow>
-												)}
-											</For>
-										</TableBody>
-									</Table>
-								</Card>
-							</Show>
-
-							{/* SUB-VIEW 4: AUDIT LEDGER */}
-							<Show when={inspectorView() === "audit"}>
-								<Card class="overflow-x-auto">
-									<Table>
-										<TableHeader>
-											<TableRow>
-												<TableHead>Action</TableHead>
-												<TableHead>Changed By</TableHead>
-												<TableHead>Reason</TableHead>
-												<TableHead class="text-right">Timestamp</TableHead>
-											</TableRow>
-										</TableHeader>
-										<TableBody>
-											<For each={data().auditLog}>
-												{(au) => (
-													<TableRow>
-														<TableCell>
-															<Badge
-																variant={
-																	au.action === "CONFIRMED"
-																		? "forest"
-																		: au.action === "REBUILT"
-																			? "clay"
-																			: "outline"
-																}
-																class="text-[10px] font-mono"
-															>
-																{au.action}
-															</Badge>
-														</TableCell>
-														<TableCell class="font-medium text-xs">
-															{au.changedByName}
-														</TableCell>
-														<TableCell class="text-xs text-foreground font-semibold">
-															{au.changeReason}
-														</TableCell>
-														<TableCell class="text-right font-mono tabular-nums text-xs text-muted-foreground">
-															{au.createdAt.replace("T", " ").substring(0, 19)}
-														</TableCell>
-													</TableRow>
-												)}
-											</For>
-										</TableBody>
-									</Table>
-								</Card>
-							</Show>
+												</TableHeader>
+												<TableBody>
+													<For each={data().auditLog}>
+														{(au) => (
+															<TableRow>
+																<TableCell>
+																	<Badge
+																		variant={
+																			au.action === "CONFIRMED"
+																				? "forest"
+																				: au.action === "REBUILT"
+																					? "clay"
+																					: "outline"
+																		}
+																		class="text-[10px] font-mono"
+																	>
+																		{au.action}
+																	</Badge>
+																</TableCell>
+																<TableCell class="font-medium text-xs">
+																	{au.changedByName}
+																</TableCell>
+																<TableCell class="text-xs text-foreground font-semibold">
+																	{au.changeReason}
+																</TableCell>
+																<TableCell class="text-right font-mono tabular-nums text-xs text-muted-foreground">
+																	{au.createdAt
+																		.replace("T", " ")
+																		.substring(0, 19)}
+																</TableCell>
+															</TableRow>
+														)}
+													</For>
+												</TableBody>
+											</Table>
+										</Card>
+									</Show>
+								</>
+							)}
 						</Show>
 					</div>
 				</div>
@@ -1290,7 +1330,9 @@ function ForensicAuditPage() {
 							<select
 								id="audit-data-status"
 								value={editDataStatus()}
-								onChange={(e) => setEditDataStatus(e.currentTarget.value)}
+								onChange={(e) =>
+									setEditDataStatus(e.currentTarget.value as EditableDataStatus)
+								}
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<option value="valid">Valid</option>
@@ -1386,7 +1428,7 @@ function ForensicAuditPage() {
 								id="audit-sub-split-kind"
 								value={insertSubSplitKind()}
 								onChange={(e) =>
-									setInsertSubSplitKind(e.currentTarget.value as any)
+									setInsertSubSplitKind(e.currentTarget.value as SubSplitKind)
 								}
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
