@@ -5,6 +5,7 @@ import {
 	useRouter,
 } from "@tanstack/solid-router";
 import { createSignal, Show } from "solid-js";
+import * as z from "zod";
 import { authClient } from "~/auth/client";
 import { safeRedirect } from "~/auth/redirect";
 import { getAuthOptions } from "~/auth/session.functions";
@@ -20,8 +21,8 @@ import {
 } from "~/components/ui/text-field";
 
 export const Route = createFileRoute("/sign-in")({
-	validateSearch: (search: { redirect?: string }): { redirect?: string } => ({
-		redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+	validateSearch: z.object({
+		redirect: z.string().optional().catch(undefined),
 	}),
 	beforeLoad: ({ context, search }) => {
 		if (context.viewer) throw redirect({ href: safeRedirect(search.redirect) });

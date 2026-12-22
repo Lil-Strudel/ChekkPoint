@@ -1,7 +1,7 @@
 import "@tanstack/solid-start/server-only";
 import { notFound } from "@tanstack/solid-router";
 import { and, asc, count, desc, eq, ilike, inArray, or } from "drizzle-orm";
-import type { z } from "zod";
+import type * as z from "zod";
 import { db } from "../db";
 import {
 	courseSplits,
@@ -27,6 +27,7 @@ import {
 	formatDuration,
 	formatPersonDisplayName,
 	getEventGroupTemporalState,
+	isUuid,
 	type omniboxSearchInput,
 	type organizerSlugInput,
 	type PublicDiscipline,
@@ -970,38 +971,19 @@ export async function loadPublicAthleteById(
 ) {
 	const now = new Date();
 
-	let personRow:
-		| {
-				id: string;
-				userId: string | null;
-				firstName: string;
-				lastName: string;
-				gender: string | null;
-				address: {
-					city?: string;
-					state?: string;
-					country?: string;
-				} | null;
-		  }
-		| undefined;
-
-	try {
-		const [found] = await db
-			.select({
-				id: people.id,
-				userId: people.userId,
-				firstName: people.firstName,
-				lastName: people.lastName,
-				gender: people.gender,
-				address: people.address,
-			})
-			.from(people)
-			.where(eq(people.id, data.personId))
-			.limit(1);
-		personRow = found;
-	} catch {
-		throw notFound();
-	}
+	if (!isUuid(data.personId)) throw notFound();
+	const [personRow] = await db
+		.select({
+			id: people.id,
+			userId: people.userId,
+			firstName: people.firstName,
+			lastName: people.lastName,
+			gender: people.gender,
+			address: people.address,
+		})
+		.from(people)
+		.where(eq(people.id, data.personId))
+		.limit(1);
 
 	if (!personRow) {
 		throw notFound();
@@ -1198,17 +1180,12 @@ export async function loadPublicCourseById(
 ) {
 	const now = new Date();
 
-	let courseRow: typeof courses.$inferSelect | undefined;
-	try {
-		const [found] = await db
-			.select()
-			.from(courses)
-			.where(eq(courses.id, data.courseId))
-			.limit(1);
-		courseRow = found;
-	} catch {
-		throw notFound();
-	}
+	if (!isUuid(data.courseId)) throw notFound();
+	const [courseRow] = await db
+		.select()
+		.from(courses)
+		.where(eq(courses.id, data.courseId))
+		.limit(1);
 
 	if (!courseRow) {
 		throw notFound();

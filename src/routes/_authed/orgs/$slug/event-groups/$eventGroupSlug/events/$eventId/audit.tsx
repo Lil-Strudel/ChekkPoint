@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
-import type { z } from "zod";
+import type * as z from "zod";
 import {
 	certifyOfficialResultsFn,
 	confirmScoredSplitFn,

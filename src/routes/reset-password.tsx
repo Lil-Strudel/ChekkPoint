@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createSignal, Show } from "solid-js";
+import * as z from "zod";
 import { authClient } from "~/auth/client";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -11,8 +12,8 @@ import {
 } from "~/components/ui/text-field";
 
 export const Route = createFileRoute("/reset-password")({
-	validateSearch: (search: { token?: string }) => ({
-		token: typeof search.token === "string" ? search.token : undefined,
+	validateSearch: z.object({
+		token: z.string().optional().catch(undefined),
 	}),
 	component: ResetPassword,
 });

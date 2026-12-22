@@ -1,84 +1,22 @@
-import { z } from "zod";
+import * as z from "zod";
+import {
+	ENTRANT_STATUSES,
+	ParticipantDataSchema,
+	RulesConfigSchema,
+} from "../db/json-schemas.ts";
+import { isoInstant } from "../lib/time-schemas.ts";
+import { STAFF_ROLES } from "../orgs/orgs.shared.ts";
 
-export const AddressSchema = z.object({
-	street1: z.string().optional(),
-	street2: z.string().optional(),
-	city: z.string().optional(),
-	state: z.string().optional(),
-	postalCode: z.string().optional(),
-	country: z.string().default("US"),
-});
-
-export const SoloCompetitorSchema = z.object({
-	kind: z.literal("solo_competitor"),
-	medicalNotes: z.string().optional(),
-	pacerName: z.string().optional(),
-	tShirtSize: z.string().optional(),
-});
-
-export const VehicleCrewSchema = z.object({
-	kind: z.literal("vehicle_crew"),
-	driver: z.object({
-		name: z.string(),
-		licenseNumber: z.string(),
-		phone: z.string().optional(),
-	}),
-	coDriver: z
-		.object({
-			name: z.string(),
-			licenseNumber: z.string(),
-			phone: z.string().optional(),
-		})
-		.optional(),
-	vehicle: z.object({
-		make: z.string(),
-		model: z.string(),
-		year: z.number().int(),
-		vehicleClass: z.string(),
-	}),
-});
-
-export const RelayTeamSchema = z.object({
-	kind: z.literal("relay_team"),
-	teamName: z.string(),
-	captainContact: z.object({
-		name: z.string(),
-		phone: z.string(),
-		email: z.string().optional(),
-		address: AddressSchema.optional(),
-	}),
-	members: z.array(
-		z.object({
-			legNumber: z.number().int(),
-			name: z.string(),
-			phone: z.string().optional(),
-		}),
-	),
-});
-
-export const ParticipantDataSchema = z.discriminatedUnion("kind", [
+export {
+	AddressSchema,
+	type ParticipantData,
+	ParticipantDataSchema,
+	RelayTeamSchema,
+	type RulesConfig,
+	RulesConfigSchema,
 	SoloCompetitorSchema,
 	VehicleCrewSchema,
-	RelayTeamSchema,
-]);
-
-export type ParticipantData = z.infer<typeof ParticipantDataSchema>;
-
-export const RulesConfigSchema = z.object({
-	timeFormat: z
-		.enum(["HH:MM:SS", "HH:MM:SS.sss", "MM:SS.sss"])
-		.default("HH:MM:SS"),
-	displayPrecisionDecimals: z.number().int().min(0).max(3).default(0),
-	allowSelfCheckIn: z.boolean().default(false),
-	requirePacerRegistration: z.boolean().default(false),
-	earlyPenaltyFactor: z.number().default(2.0),
-	latePenaltyFactor: z.number().default(1.0),
-	gracePeriodSeconds: z.number().default(0.0),
-	yardDistanceMiles: z.number().default(4.166667),
-	yardTimeLimitSeconds: z.number().default(3600),
-});
-
-export type RulesConfig = z.infer<typeof RulesConfigSchema>;
+} from "../db/json-schemas.ts";
 
 // ============================================================================
 // ROUTE PARAMS SCHEMAS
@@ -92,7 +30,7 @@ export const eventGroupSlugParams = z.object({
 export const subEventParams = z.object({
 	slug: z.string().trim().min(1),
 	eventGroupSlug: z.string().trim().min(1),
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 });
 
 // ============================================================================
@@ -100,12 +38,12 @@ export const subEventParams = z.object({
 // ============================================================================
 
 export const updateEventGroupRulesInput = z.object({
-	eventGroupId: z.string().uuid(),
+	eventGroupId: z.uuid(),
 	rulesConfig: RulesConfigSchema,
 });
 
 export const partialRulesConfigInput = z.object({
-	eventGroupId: z.string().uuid(),
+	eventGroupId: z.uuid(),
 	timeFormat: z.enum(["HH:MM:SS", "HH:MM:SS.sss", "MM:SS.sss"]).optional(),
 	displayPrecisionDecimals: z.number().int().min(0).max(3).optional(),
 	allowSelfCheckIn: z.boolean().optional(),
@@ -121,44 +59,39 @@ export const partialRulesConfigInput = z.object({
 // STAFF & STATION MATRIX SCHEMAS
 // ============================================================================
 
-export const staffRoleEnumSchema = z.enum([
-	"volunteer",
-	"checkpoint_captain",
-	"official",
-	"medical",
-]);
+export const staffRoleEnumSchema = z.enum(STAFF_ROLES);
 
 export const assignStaffTimingPointInput = z.object({
-	eventGroupId: z.string().uuid(),
-	staffId: z.string().uuid(),
-	timingPointId: z.string().uuid(),
+	eventGroupId: z.uuid(),
+	staffId: z.uuid(),
+	timingPointId: z.uuid(),
 });
 
 export const removeStaffTimingPointInput = z.object({
-	eventGroupId: z.string().uuid(),
-	staffId: z.string().uuid(),
-	timingPointId: z.string().uuid(),
+	eventGroupId: z.uuid(),
+	staffId: z.uuid(),
+	timingPointId: z.uuid(),
 });
 
 export const updateStaffRolesInput = z.object({
-	eventGroupId: z.string().uuid(),
-	staffId: z.string().uuid(),
+	eventGroupId: z.uuid(),
+	staffId: z.uuid(),
 	roles: z.array(staffRoleEnumSchema).min(1),
 });
 
 export const rosterStaffMemberInput = z.object({
-	eventGroupId: z.string().uuid(),
-	personId: z.string().uuid().optional(),
+	eventGroupId: z.uuid(),
+	personId: z.uuid().optional(),
 	email: z.email().optional(),
 	firstName: z.string().trim().optional(),
 	lastName: z.string().trim().optional(),
 	roles: z.array(staffRoleEnumSchema).min(1),
-	timingPointId: z.string().uuid().optional(),
+	timingPointId: z.uuid().optional(),
 });
 
 export const removeStaffMemberInput = z.object({
-	eventGroupId: z.string().uuid(),
-	staffId: z.string().uuid(),
+	eventGroupId: z.uuid(),
+	staffId: z.uuid(),
 });
 
 // ============================================================================
@@ -166,12 +99,12 @@ export const removeStaffMemberInput = z.object({
 // ============================================================================
 
 export const startEventGunInput = z.object({
-	eventId: z.string().uuid(),
-	actualStart: z.string().optional(),
+	eventId: z.uuid(),
+	actualStart: isoInstant.optional(),
 });
 
 export const resetEventGunInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 });
 
 const localStartTime = z
@@ -182,23 +115,23 @@ const localStartTime = z
 	);
 
 export const createSubEventInput = z.object({
-	eventGroupId: z.string().uuid(),
+	eventGroupId: z.uuid(),
 	name: z.string().trim().min(1).max(80),
-	courseId: z.string().uuid(),
+	courseId: z.uuid(),
 	lapsRequired: z.number().int().positive().default(1),
 	scheduledStart: localStartTime,
 });
 
 export const updateSubEventInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	name: z.string().trim().min(1).max(80),
-	courseId: z.string().uuid(),
+	courseId: z.uuid(),
 	lapsRequired: z.number().int().positive(),
 	scheduledStart: localStartTime,
 });
 
 export const deleteSubEventInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 });
 
 // ============================================================================
@@ -206,42 +139,42 @@ export const deleteSubEventInput = z.object({
 // ============================================================================
 
 export const backyardCloseYardInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	completedYardNumber: z.number().int().positive(),
-	completedEntrantIds: z.array(z.string().uuid()).optional(),
+	completedEntrantIds: z.array(z.uuid()).max(5000).optional(),
 });
 
 export const tsdGenerateIntervalStartsInput = z.object({
-	eventId: z.string().uuid(),
-	baseStartTimeUtc: z.string(),
+	eventId: z.uuid(),
+	baseStartTimeUtc: isoInstant,
 	intervalSeconds: z.number().positive().default(60),
 });
 
 export const tsdRevealSecretCheckpointsInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	reveal: z.boolean(),
 });
 
 export const downhillGateReleaseInput = z.object({
-	eventId: z.string().uuid(),
-	entrantId: z.string().uuid(),
-	actualStartTime: z.string(),
+	eventId: z.uuid(),
+	entrantId: z.uuid(),
+	actualStartTime: isoInstant,
 });
 
 export const downhillRedFlagHoldInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	holdNote: z.string().trim().min(1),
 });
 
 export const xcoCheckLappedPullInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	leaderLap: z.number().int().positive(),
 	leaderLapTimeSeconds: z.number().positive(),
 });
 
 export const fixedTimeRecordPartialLapInput = z.object({
-	eventId: z.string().uuid(),
-	entrantId: z.string().uuid(),
+	eventId: z.uuid(),
+	entrantId: z.uuid(),
 	partialDistanceMeters: z.number().nonnegative(),
 });
 
@@ -250,32 +183,24 @@ export const fixedTimeRecordPartialLapInput = z.object({
 // ============================================================================
 
 export const checkInEntrantInput = z.object({
-	entrantId: z.string().uuid(),
-	status: z.enum([
-		"registered",
-		"checked_in",
-		"dns",
-		"in_progress",
-		"finished",
-		"dnf",
-		"dq",
-		"retired",
-	]),
+	entrantId: z.uuid(),
+	// Over-time-limit is set by cutoff enforcement, never by hand at check-in.
+	status: z.enum(ENTRANT_STATUSES).exclude(["otl"]),
 	competitorNumber: z.string().trim().optional(),
 	rfidCode: z.string().trim().nullable().optional(),
 	emergencyContactIsOnSite: z.boolean().optional(),
 });
 
 export const updateEntrantWorkspaceInput = z.object({
-	entrantId: z.string().uuid(),
-	targetEventId: z.string().uuid().optional(), // For sub-event distance transfer
+	entrantId: z.uuid(),
+	targetEventId: z.uuid().optional(), // For sub-event distance transfer
 	competitorNumber: z.string().trim().min(1),
 	rfidCode: z.string().trim().nullable().optional(),
 	division: z.string().trim().min(1),
-	scheduledStartTime: z.string().nullable().optional(),
-	actualStartTime: z.string().nullable().optional(),
+	scheduledStartTime: isoInstant.nullable().optional(),
+	actualStartTime: isoInstant.nullable().optional(),
 	participantData: ParticipantDataSchema,
-	emergencyContactPersonId: z.string().uuid().nullable().optional(),
+	emergencyContactPersonId: z.uuid().nullable().optional(),
 	emergencyContactFirstName: z.string().trim().optional(),
 	emergencyContactLastName: z.string().trim().optional(),
 	emergencyContactPhone: z.string().trim().optional(),
@@ -284,12 +209,12 @@ export const updateEntrantWorkspaceInput = z.object({
 });
 
 export const verifyExternalProfileInput = z.object({
-	externalProfileId: z.string().uuid(),
+	externalProfileId: z.uuid(),
 	status: z.enum(["manual_verified", "rejected"]),
 });
 
 export const recalculateEntrantProjectionInput = z.object({
-	entrantId: z.string().uuid(),
+	entrantId: z.uuid(),
 });
 
 // ============================================================================

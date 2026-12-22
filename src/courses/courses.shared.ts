@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 export const SUB_SPLIT_IN = 1;
 export const SUB_SPLIT_OUT = 2;
@@ -58,9 +58,6 @@ export const moveSplitInput = z.object({
 	direction: z.enum(["up", "down"]),
 });
 
-export const deleteCourseInput = courseIdInput;
-export const cloneCourseInput = copyCourseInput;
-
 export const generateStartFinishSplitsInput = z.object({
 	courseId: z.uuid(),
 });
@@ -70,5 +67,3 @@ export const reorderCourseSplitInput = z.object({
 	splitId: z.uuid(),
 	newSequenceOrder: z.number().int().positive(),
 });
-
-export const deleteCourseSplitInput = splitIdInput;

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/solid-start";
-import { z } from "zod";
+import * as z from "zod";
 import { athleteSelfCheckIn, loadAccountOverview } from "./account.server";
 import { authMiddleware } from "./middleware";
 import {

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
-import { z } from "zod";
+import * as z from "zod";
 import FormSelect from "~/components/FormSelect";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -22,12 +22,12 @@ import {
 } from "~/public/public.shared";
 
 const athletesSearchSchema = z.object({
-	q: z.string().optional(),
-	discipline: z.enum(PUBLIC_DISCIPLINES).optional(),
+	q: z.coerce.string().max(100).optional().catch(undefined),
+	discipline: z.enum(PUBLIC_DISCIPLINES).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/athletes/")({
-	validateSearch: (search) => athletesSearchSchema.parse(search),
+	validateSearch: athletesSearchSchema,
 	loader: () => getPublicAthletesDirectory({ data: {} }),
 	component: AthletesDirectoryPage,
 });

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
-import { z } from "zod";
+import * as z from "zod";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -30,12 +30,12 @@ import {
 } from "~/db/schema-metadata";
 
 const manageDbSearchSchema = z.object({
-	collection: z.string().optional(),
-	view: z.enum(["schema", "data"]).optional(),
+	collection: z.string().optional().catch(undefined),
+	view: z.enum(["schema", "data"]).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_admin/manage-db")({
-	validateSearch: (search) => manageDbSearchSchema.parse(search),
+	validateSearch: manageDbSearchSchema,
 	loaderDeps: ({ search }) => ({
 		collection: search.collection,
 		view: search.view,

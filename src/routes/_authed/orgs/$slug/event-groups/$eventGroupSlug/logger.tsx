@@ -8,7 +8,7 @@ import {
 	onMount,
 	Show,
 } from "solid-js";
-import { z } from "zod";
+import * as z from "zod";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import {
@@ -45,13 +45,14 @@ import {
 } from "~/field-ops/punch-outbox";
 
 const loggerSearchSchema = z.object({
-	station: z.string().optional(),
+	// The router JSON-parses search values, so a station code like "12" arrives as a number.
+	station: z.coerce.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/logger",
 )({
-	validateSearch: (search) => loggerSearchSchema.parse(search),
+	validateSearch: loggerSearchSchema,
 	loader: ({ params }) =>
 		getFieldLogger({
 			data: { slug: params.slug, eventGroupSlug: params.eventGroupSlug },

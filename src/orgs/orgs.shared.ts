@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { isTimeZone } from "../lib/zoned-time.ts";
 
 export const STAFF_ROLES = [
@@ -78,7 +78,7 @@ export const updateOrganizationDetailsInput = z.object({
 		)
 		.refine((slug) => !RESERVED_SLUGS.has(slug), "That address is reserved."),
 	logo: z.httpUrl().nullable().optional(),
-	description: z.string().trim().optional(),
+	description: z.string().trim().max(2000).optional(),
 	location: z.string().trim().optional(),
 	timeZone: z.string().refine(isTimeZone, "Pick a valid time zone."),
 	website: z.httpUrl().nullable().optional(),
@@ -113,7 +113,7 @@ export const createEventGroupInput = z
 		...eventGroupFields,
 	})
 	.refine((g) => g.endDate >= g.startDate, {
-		message: "The event group can't end before it starts.",
+		error: "The event group can't end before it starts.",
 		path: ["endDate"],
 	});
 
@@ -124,7 +124,7 @@ export const updateEventGroupInput = z
 		...eventGroupFields,
 	})
 	.refine((g) => g.endDate >= g.startDate, {
-		message: "The event group can't end before it starts.",
+		error: "The event group can't end before it starts.",
 		path: ["endDate"],
 	});
 
@@ -171,7 +171,7 @@ export const assignStaffInput = z.object({
 	lastName: z.string().trim(),
 	email: z.email(),
 	roles: z.array(z.enum(STAFF_ROLES)).min(1),
-	timingPointIds: z.array(z.uuid()),
+	timingPointIds: z.array(z.uuid()).max(500),
 });
 
 export const removeStaffInput = z.object({
@@ -184,27 +184,4 @@ export const recordTimeInput = z.object({
 	timingPointId: z.uuid(),
 	competitorNumber: z.string().trim().min(1),
 	subSplitKind: z.enum(["in", "out", "point"]),
-});
-
-export const cloneCourseInput = z.object({
-	courseId: z.uuid(),
-	name: z.string().trim().min(1),
-});
-
-export const deleteCourseInput = z.object({
-	courseId: z.uuid(),
-});
-
-export const generateStartFinishSplitsInput = z.object({
-	courseId: z.uuid(),
-});
-
-export const reorderCourseSplitInput = z.object({
-	courseId: z.uuid(),
-	splitId: z.uuid(),
-	newSequenceOrder: z.number().int().positive(),
-});
-
-export const deleteCourseSplitInput = z.object({
-	splitId: z.uuid(),
 });

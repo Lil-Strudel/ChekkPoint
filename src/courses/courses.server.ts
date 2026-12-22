@@ -1,6 +1,6 @@
 import "@tanstack/solid-start/server-only";
 import { and, asc, count, desc, eq } from "drizzle-orm";
-import type { z } from "zod";
+import type * as z from "zod";
 import { orgRolesCan } from "../auth/access";
 import {
 	ForbiddenError,

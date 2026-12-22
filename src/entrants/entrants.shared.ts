@@ -1,7 +1,7 @@
-import { z } from "zod";
-import { entrantStatusEnum, ParticipantDataSchema } from "../db/schema";
+import * as z from "zod";
+import { ENTRANT_STATUSES, ParticipantDataSchema } from "../db/json-schemas";
 
-export const ENTRANT_STATUSES = entrantStatusEnum.enumValues;
+export { ENTRANT_STATUSES };
 
 export type EntrantStatus = (typeof ENTRANT_STATUSES)[number];
 

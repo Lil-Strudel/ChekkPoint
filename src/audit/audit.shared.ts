@@ -1,11 +1,12 @@
-import { z } from "zod";
+import * as z from "zod";
+import { isoInstant } from "../lib/time-schemas.ts";
 
 // ============================================================================
 // 1. ZOD VALIDATION SCHEMAS
 // ============================================================================
 
 export const problemQueueFilterInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	filterKind: z
 		.enum([
 			"all",
@@ -22,114 +23,120 @@ export const problemQueueFilterInput = z.object({
 export const subEventAuditParams = z.object({
 	slug: z.string().min(1),
 	eventGroupSlug: z.string().min(1),
-	eventId: z.string().uuid(),
-	selectedEntrantId: z.string().uuid().optional(),
+	eventId: z.uuid(),
+	selectedEntrantId: z.uuid().optional(),
 });
 
 export const publicEntrantTelemetryInput = z.object({
 	slug: z.string().min(1),
-	entrantId: z.string().uuid(),
+	entrantId: z.uuid(),
 });
 
 export const reassignRawTimingEventInput = z.object({
-	eventId: z.string().uuid(),
-	rawEventId: z.string().uuid(),
+	eventId: z.uuid(),
+	rawEventId: z.uuid(),
 	newCompetitorNumber: z.string().optional(),
 	newLapNumber: z.number().int().optional(),
 	promoteToMatched: z.boolean().optional(),
 	changeReason: z
 		.string()
-		.min(3, "Change reason must be at least 3 characters"),
+		.min(3, "Change reason must be at least 3 characters")
+		.max(500, "Change reason must be at most 500 characters"),
 });
 
 export const editScoredSplitInput = z.object({
-	splitTimeId: z.string().uuid(),
+	splitTimeId: z.uuid(),
 	elapsedSeconds: z.number().optional(),
-	absoluteTimeUtc: z.string().optional(),
+	absoluteTimeUtc: isoInstant.optional(),
 	dataStatus: z
 		.enum(["provisional", "valid", "questionable", "bad", "confirmed"])
 		.optional(),
 	changeReason: z
 		.string()
-		.min(3, "Change reason must be at least 3 characters"),
+		.min(3, "Change reason must be at least 3 characters")
+		.max(500, "Change reason must be at most 500 characters"),
 });
 
 export const insertScoredSplitInput = z.object({
-	entrantId: z.string().uuid(),
-	courseSplitId: z.string().uuid(),
+	entrantId: z.uuid(),
+	courseSplitId: z.uuid(),
 	lap: z.number().int().default(1),
 	subSplitKind: z.enum(["in", "out", "point"]),
-	absoluteTimeUtc: z.string(),
+	absoluteTimeUtc: isoInstant,
 	elapsedSeconds: z.number().min(0, "Elapsed seconds must be positive"),
 	changeReason: z
 		.string()
-		.min(3, "Change reason must be at least 3 characters"),
+		.min(3, "Change reason must be at least 3 characters")
+		.max(500, "Change reason must be at most 500 characters"),
 });
 
 export const deleteScoredSplitInput = z.object({
-	splitTimeId: z.string().uuid(),
-	changeReason: z
-		.string()
-		.min(3, "Change reason must be at least 3 characters"),
-});
-
-export const confirmScoredSplitInput = z.object({
-	splitTimeId: z.string().uuid(),
+	splitTimeId: z.uuid(),
 	changeReason: z
 		.string()
 		.min(3, "Change reason must be at least 3 characters")
+		.max(500, "Change reason must be at most 500 characters"),
+});
+
+export const confirmScoredSplitInput = z.object({
+	splitTimeId: z.uuid(),
+	changeReason: z
+		.string()
+		.min(3, "Change reason must be at least 3 characters")
+		.max(500, "Change reason must be at most 500 characters")
 		.default("Confirmed by timing steward"),
 });
 
 export const createTimeAllowanceInput = z.object({
-	entrantId: z.string().uuid(),
-	splitId: z.string().uuid(),
-	startTime: z.string(),
-	endTime: z.string(),
+	entrantId: z.uuid(),
+	splitId: z.uuid(),
+	startTime: isoInstant,
+	endTime: isoInstant,
 	durationSeconds: z
 		.number()
 		.int()
 		.positive("Duration must be greater than zero"),
-	reason: z.string().min(1, "Reason is required"),
-	notes: z.string().optional(),
+	reason: z.string().min(1, "Reason is required").max(200),
+	notes: z.string().max(2000).optional(),
 });
 
 export const updateTimeAllowanceInput = z.object({
-	allowanceId: z.string().uuid(),
-	startTime: z.string().optional(),
-	endTime: z.string().optional(),
+	allowanceId: z.uuid(),
+	startTime: isoInstant.optional(),
+	endTime: isoInstant.optional(),
 	durationSeconds: z
 		.number()
 		.int()
 		.positive("Duration must be greater than zero")
 		.optional(),
-	reason: z.string().optional(),
-	notes: z.string().optional(),
+	reason: z.string().max(200).optional(),
+	notes: z.string().max(2000).optional(),
 });
 
 export const deleteTimeAllowanceInput = z.object({
-	allowanceId: z.string().uuid(),
+	allowanceId: z.uuid(),
 });
 
 export const rebuildSplitsInput = z.object({
-	eventId: z.string().uuid(),
-	entrantId: z.string().uuid().optional(),
+	eventId: z.uuid(),
+	entrantId: z.uuid().optional(),
 	changeReason: z
 		.string()
-		.min(3, "Change reason must be at least 3 characters"),
+		.min(3, "Change reason must be at least 3 characters")
+		.max(500, "Change reason must be at most 500 characters"),
 });
 
 export const establishDropsInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	defaultStatus: z.enum(["dnf", "dns"]).default("dnf"),
 });
 
 export const certifyOfficialResultsInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 });
 
 export const exportResultsInput = z.object({
-	eventId: z.string().uuid(),
+	eventId: z.uuid(),
 	format: z.enum(["ultrasignup", "itra", "standard"]),
 });
 

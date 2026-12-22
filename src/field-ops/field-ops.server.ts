@@ -36,6 +36,7 @@ import {
 	type NetControlSarData,
 	parseMt63Block,
 	type QuickActionSplitInput,
+	type RawStreamStatusFilter,
 	type RecordStationSplitInput,
 	type ReportRunnerDropInput,
 	type SarStage1Alert,
@@ -1067,7 +1068,7 @@ export async function getRawTimingStreamData(
 	slug: string,
 	eventGroupSlug: string,
 	params?: {
-		status?: string;
+		status?: RawStreamStatusFilter;
 		limit?: number;
 		offset?: number;
 	},
@@ -1086,7 +1087,7 @@ export async function getRawTimingStreamData(
 	const baseFilter = filterStatus
 		? and(
 				eq(rawTimingEvents.eventGroupId, eventGroup.id),
-				eq(rawTimingEvents.status, filterStatus as RawTimingStatus),
+				eq(rawTimingEvents.status, filterStatus),
 			)
 		: eq(rawTimingEvents.eventGroupId, eventGroup.id);
 

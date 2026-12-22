@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { z } from "zod";
+import * as z from "zod";
 import { mergeOrganizationMetadata } from "../../orgs/format.ts";
 import { parseOrganizationMeta } from "../../public/public.shared.ts";
 

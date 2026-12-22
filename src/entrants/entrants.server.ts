@@ -1,7 +1,7 @@
 import "@tanstack/solid-start/server-only";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { z } from "zod";
+import type * as z from "zod";
 import { orgRolesCan } from "../auth/access";
 import { findOrCreatePerson } from "../auth/people.server";
 import {

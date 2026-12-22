@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import type {
 	disciplineEnum,
 	entrantStatusEnum,
@@ -514,13 +514,17 @@ export const athletesDirectoryInput = z.object({
 	discipline: z.enum(PUBLIC_DISCIPLINES).optional(),
 });
 
+// A malformed ID in a public URL is a missing page, not a bad request, so the
+// handlers turn anything that isn't a UUID into a 404.
 export const athleteIdInput = z.object({
-	personId: z.string().trim().min(1),
+	personId: z.string().trim().min(1).max(100),
 });
 
 export const courseIdInput = z.object({
-	courseId: z.string().trim().min(1),
+	courseId: z.string().trim().min(1).max(100),
 });
+
+export const isUuid = (value: string) => z.uuid().safeParse(value).success;
 
 export const organizerSlugInput = z.object({
 	slug: z.string().trim().min(1),

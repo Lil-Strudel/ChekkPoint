@@ -1,4 +1,6 @@
-import { z } from "zod";
+import * as z from "zod";
+import { instant } from "../lib/time-schemas.ts";
+import { eventGroupSlugParams } from "../race-control/race-control.shared.ts";
 import {
 	calculateDwellSeconds,
 	calculateSegmentPaceSecondsPerKm,
@@ -50,16 +52,14 @@ export const rawTimingStatusSchema = z.enum([
 ]);
 
 export const recordStationSplitInput = z.object({
-	eventGroupId: z.string().uuid(),
+	eventGroupId: z.uuid(),
 	competitorNumber: z.string().min(1),
 	timingPointCode: z.string().min(1),
 	subSplitKind: subSplitKindSchema,
-	recordedTimeUtc: z
-		.union([z.string(), z.date()])
-		.transform((val) => (typeof val === "string" ? new Date(val) : val)),
+	recordedTimeUtc: instant,
 	source: timingSourceSchema.default("manual_web_entry"),
 	sourceDeviceId: z.string().optional(),
-	syncBatchId: z.string().uuid().optional(),
+	syncBatchId: z.uuid().optional(),
 	clientPunchId: z.string().min(1).max(100).optional(),
 	withPacer: z.boolean().default(false),
 	displayPrecisionDecimals: z.number().int().min(0).max(3).optional(),
@@ -67,61 +67,33 @@ export const recordStationSplitInput = z.object({
 export type RecordStationSplitInput = z.infer<typeof recordStationSplitInput>;
 
 export const quickActionSplitInput = z.object({
-	eventGroupId: z.string().uuid(),
-	timingPointId: z.string().uuid(),
-	entrantId: z.string().uuid(),
+	eventGroupId: z.uuid(),
+	timingPointId: z.uuid(),
+	entrantId: z.uuid(),
 	action: z.enum(["record_in", "record_out", "stopped_here"]),
-	recordedTimeUtc: z
-		.union([z.string(), z.date()])
-		.optional()
-		.transform((val) =>
-			val ? (typeof val === "string" ? new Date(val) : val) : new Date(),
-		),
+	recordedTimeUtc: instant.optional().transform((val) => val ?? new Date()),
 });
 export type QuickActionSplitInput = z.infer<typeof quickActionSplitInput>;
 
-export const batchIngestSplitsInput = z.object({
-	eventGroupId: z.string().uuid(),
-	syncBatchId: z.string().uuid().optional(),
-	punches: z.array(
-		z.object({
-			competitorNumber: z.string().min(1),
-			timingPointCode: z.string().min(1),
-			subSplitKind: subSplitKindSchema,
-			recordedTimeUtc: z
-				.union([z.string(), z.date()])
-				.transform((val) => (typeof val === "string" ? new Date(val) : val)),
-			source: timingSourceSchema.default("manual_web_entry"),
-			withPacer: z.boolean().default(false),
-		}),
-	),
-});
-export type BatchIngestSplitsInput = z.infer<typeof batchIngestSplitsInput>;
-
 export const reportRunnerDropInput = z
 	.object({
-		eventGroupId: z.string().uuid(),
-		entrantId: z.string().uuid().optional(),
+		eventGroupId: z.uuid(),
+		entrantId: z.uuid().optional(),
 		competitorNumber: z.string().optional(),
-		timingPointId: z.string().uuid().optional(),
+		timingPointId: z.uuid().optional(),
 		dropKind: z.enum(["dnf", "retired"]),
-		dropLocationDescription: z.string().optional(),
-		dropReason: z.string().default("voluntary"),
-		recordedTimeUtc: z
-			.union([z.string(), z.date()])
-			.optional()
-			.transform((val) =>
-				val ? (typeof val === "string" ? new Date(val) : val) : new Date(),
-			),
+		dropLocationDescription: z.string().max(500).optional(),
+		dropReason: z.string().max(100).default("voluntary"),
+		recordedTimeUtc: instant.optional().transform((val) => val ?? new Date()),
 	})
 	.refine((data) => Boolean(data.entrantId || data.competitorNumber), {
-		message: "Either entrantId or competitorNumber must be provided",
+		error: "Either entrantId or competitorNumber must be provided",
 	});
 export type ReportRunnerDropInput = z.infer<typeof reportRunnerDropInput>;
 
 export const ingestMt63RadioBlockInput = z.object({
-	eventGroupId: z.string().uuid(),
-	rawText: z.string().min(1),
+	eventGroupId: z.uuid(),
+	rawText: z.string().min(1).max(100_000),
 	fallbackStationCode: z.string().optional(),
 });
 export type IngestMt63RadioBlockInput = z.infer<
@@ -129,52 +101,47 @@ export type IngestMt63RadioBlockInput = z.infer<
 >;
 
 export const simulateTestPulseInput = z.object({
-	eventGroupId: z.string().uuid(),
+	eventGroupId: z.uuid(),
 	timingPointCode: z.string().min(1),
 	competitorNumber: z.string().min(1),
 	subSplitKind: subSplitKindSchema.default("point"),
 	source: timingSourceSchema.default("optical_photocell"),
-	recordedTimeUtc: z
-		.union([z.string(), z.date()])
-		.optional()
-		.transform((val) =>
-			val ? (typeof val === "string" ? new Date(val) : val) : new Date(),
-		),
+	recordedTimeUtc: instant.optional().transform((val) => val ?? new Date()),
 });
 export type SimulateTestPulseInput = z.infer<typeof simulateTestPulseInput>;
 
-export const eventGroupSlugParams = z.object({
-	slug: z.string().min(1),
-	eventGroupSlug: z.string().min(1),
-});
+export { eventGroupSlugParams };
 export type EventGroupSlugParams = z.infer<typeof eventGroupSlugParams>;
 
 export const stationParams = z.object({
 	slug: z.string().min(1),
 	eventGroupSlug: z.string().min(1),
-	timingPointId: z.string().uuid(),
+	timingPointId: z.uuid(),
 });
 export type StationParams = z.infer<typeof stationParams>;
 
 export const sarParams = z.object({
 	slug: z.string().min(1),
 	eventGroupSlug: z.string().min(1),
-	eventId: z.string().uuid().optional(),
+	eventId: z.uuid().optional(),
 });
 export type SarParams = z.infer<typeof sarParams>;
+
+export const rawStreamStatusFilter = rawTimingStatusSchema.or(z.literal("all"));
+export type RawStreamStatusFilter = z.infer<typeof rawStreamStatusFilter>;
 
 export const rawStreamParams = z.object({
 	slug: z.string().min(1),
 	eventGroupSlug: z.string().min(1),
-	status: z.string().optional(),
+	status: rawStreamStatusFilter.optional(),
 	limit: z.number().int().min(1).max(200).default(50).optional(),
 	offset: z.number().int().min(0).default(0).optional(),
 });
 export type RawStreamParams = z.infer<typeof rawStreamParams>;
 
 export const emergencyDossierInput = z.object({
-	eventGroupId: z.string().uuid(),
-	entrantId: z.string().uuid(),
+	eventGroupId: z.uuid(),
+	entrantId: z.uuid(),
 });
 export type EmergencyDossierInput = z.infer<typeof emergencyDossierInput>;
 

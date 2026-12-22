@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
-import { z } from "zod";
+import * as z from "zod";
 import DateBlock from "~/components/DateBlock";
 import FormSelect from "~/components/FormSelect";
 import UpcomingEventRow from "~/components/UpcomingEventRow";
@@ -18,13 +18,13 @@ import {
 } from "~/public/public.shared";
 
 const eventsSearchSchema = z.object({
-	q: z.string().optional(),
-	discipline: z.enum(PUBLIC_DISCIPLINES).optional(),
-	tab: z.enum(["all", "live", "upcoming", "past"]).optional(),
+	q: z.coerce.string().max(100).optional().catch(undefined),
+	discipline: z.enum(PUBLIC_DISCIPLINES).optional().catch(undefined),
+	tab: z.enum(["all", "live", "upcoming", "past"]).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/events/")({
-	validateSearch: (search) => eventsSearchSchema.parse(search),
+	validateSearch: eventsSearchSchema,
 	loader: () => getPublicEventsDirectory({ data: {} }),
 	component: EventsDirectoryPage,
 });

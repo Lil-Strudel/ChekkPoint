@@ -1,6 +1,6 @@
 import { notFound } from "@tanstack/solid-router";
 import { createServerFn } from "@tanstack/solid-start";
-import { z } from "zod";
+import * as z from "zod";
 import { authMiddleware } from "../auth/middleware";
 import { loadViewer } from "../auth/session.server";
 import {

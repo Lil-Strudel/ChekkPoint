@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
-import { z } from "zod";
+import * as z from "zod";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -18,27 +18,30 @@ import {
 	ingestMt63Block,
 	simulatePulse,
 } from "~/field-ops/field-ops.functions";
-import type { SubSplitKind, TimingSource } from "~/field-ops/field-ops.shared";
+import {
+	rawStreamStatusFilter,
+	type SubSplitKind,
+	type TimingSource,
+} from "~/field-ops/field-ops.shared";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 const rawStreamSearchSchema = z.object({
-	status: z.string().optional(),
+	status: rawStreamStatusFilter.optional().catch(undefined),
 });
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/raw-stream",
 )({
-	validateSearch: (search) => rawStreamSearchSchema.parse(search),
-	loader: ({ params, location }) => {
-		const searchParams = new URLSearchParams(location.search);
-		return getRawTimingStream({
+	validateSearch: rawStreamSearchSchema,
+	loaderDeps: ({ search }) => ({ status: search.status }),
+	loader: ({ params, deps }) =>
+		getRawTimingStream({
 			data: {
 				slug: params.slug,
 				eventGroupSlug: params.eventGroupSlug,
-				status: searchParams.get("status") ?? undefined,
+				status: deps.status,
 			},
-		});
-	},
+		}),
 	component: RawTimingStreamPage,
 });
 

@@ -18,30 +18,7 @@ export type CollectionCategory =
 	| "Access & Staffing"
 	| "System Demo";
 
-export type CollectionKey =
-	| "organizations"
-	| "eventGroups"
-	| "courses"
-	| "events"
-	| "timingPoints"
-	| "courseSplits"
-	| "people"
-	| "entrants"
-	| "personExternalProfiles"
-	| "personRaceHistory"
-	| "personHistoricalSummaries"
-	| "entrantHistoricalProjections"
-	| "rawTimingEvents"
-	| "scoredSplitTimes"
-	| "timeAllowances"
-	| "splitTimeAudits"
-	| "users"
-	| "organizationMembers"
-	| "eventGroupStaff"
-	| "eventGroupStaffTimingPoints"
-	| "helloWorld";
-
-export const ALL_COLLECTION_KEYS: readonly CollectionKey[] = [
+export const ALL_COLLECTION_KEYS = [
 	"organizations",
 	"eventGroups",
 	"courses",
@@ -64,6 +41,8 @@ export const ALL_COLLECTION_KEYS: readonly CollectionKey[] = [
 	"eventGroupStaffTimingPoints",
 	"helloWorld",
 ] as const;
+
+export type CollectionKey = (typeof ALL_COLLECTION_KEYS)[number];
 
 export function isCollectionKey(key: string): key is CollectionKey {
 	return (ALL_COLLECTION_KEYS as readonly string[]).includes(key);
