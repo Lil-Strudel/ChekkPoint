@@ -224,6 +224,9 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<EntrantTelemetryView>` | `EntrantTelemetryView.tsx` | `Card`, `Table`, `Badge` | Entrant splits and projections; `EntrantTelemetrySheetContent` fetches it for the slide-over sheet. |
 | `<OmniboxSearch>` | `OmniboxSearch.tsx` | `ui/combobox.tsx` | Home-page search across events, athletes, courses and organizers. |
 | `<LiveEventCard>`, `<UpcomingEventRow>`, `<DateBlock>`, `<EmptyState>` | same names | `Card`, `Badge` | Public directory building blocks. |
+| `<ReadinessPill>`, `<ReadinessList>`, `<AppVersion>` | `FieldReadiness.tsx` | `ui/button.tsx`, `ui/sheet.tsx` | Field app offline status: header pill (green/clay/destructive dot) opening a sheet of readiness checks, install help and build version. `useFieldReadiness()` builds the checks. |
+| `<FieldInstallHelp>` | `FieldInstallHelp.tsx` | `ui/button.tsx`, `ui/alert.tsx` | Add-to-home-screen help per platform (install prompt, iOS Share steps, Android menu steps) and a "Protect storage" request. Hidden once installed. |
+| `<FieldUpdateBanner>` | `FieldUpdateBanner.tsx` | `ui/button.tsx` | "New version ready" bar; the update button stays disabled while writes are waiting to sync. |
 
 ### Nav Link Design Rationale
 Header navigation in `Header.tsx` preserves `.nav-link` with its sliding 1.5px forest underline transition (`::after`, `scaleX` 0→1) rather than stock button pills. This directly matches the starlink.com editorial design ethos established in ChekkPoint's foundations.

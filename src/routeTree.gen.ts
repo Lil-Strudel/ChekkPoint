@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as FieldRouteRouteImport } from './routes/field/route'
 import { Route as ForAthletesRouteImport } from './routes/for-athletes'
 import { Route as ForOrganizersRouteImport } from './routes/for-organizers'
 import { Route as ForVolunteersRouteImport } from './routes/for-volunteers'
@@ -29,6 +30,8 @@ import { Route as AthletesPersonIdRouteImport } from './routes/athletes/$personI
 import { Route as CoursesCourseIdRouteImport } from './routes/courses/$courseId'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsSlugRouteRouteImport } from './routes/events/$slug/route'
+import { Route as FieldIndexRouteImport } from './routes/field/index'
+import { Route as FieldReadyRouteImport } from './routes/field/ready'
 import { Route as OrganizersSlugRouteImport } from './routes/organizers/$slug'
 import { Route as AuthedAcceptInvitationInvitationIdRouteImport } from './routes/_authed/accept-invitation/$invitationId'
 import { Route as AuthedOrgsIndexRouteImport } from './routes/_authed/orgs/index'
@@ -81,6 +84,11 @@ const AuthedRoute = AuthedRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FieldRouteRoute = FieldRouteRouteImport.update({
+  id: '/field',
+  path: '/field',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForAthletesRoute = ForAthletesRouteImport.update({
@@ -162,6 +170,16 @@ const EventsSlugRouteRoute = EventsSlugRouteRouteImport.update({
   id: '/events/$slug',
   path: '/events/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const FieldIndexRoute = FieldIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FieldRouteRoute,
+} as any)
+const FieldReadyRoute = FieldReadyRouteImport.update({
+  id: '/ready',
+  path: '/ready',
+  getParentRoute: () => FieldRouteRoute,
 } as any)
 const OrganizersSlugRoute = OrganizersSlugRouteImport.update({
   id: '/organizers/$slug',
@@ -370,6 +388,7 @@ const AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdSarRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/field': typeof FieldRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/for-athletes': typeof ForAthletesRoute
   '/for-organizers': typeof ForOrganizersRoute
@@ -385,9 +404,11 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthedAccountRoute
   '/athletes/$personId': typeof AthletesPersonIdRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/field/ready': typeof FieldReadyRoute
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/athletes/': typeof AthletesIndexRoute
   '/events/': typeof EventsIndexRoute
+  '/field/': typeof FieldIndexRoute
   '/orgs/$slug': typeof AuthedOrgsSlugRouteRouteWithChildren
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/orgs/new': typeof AuthedOrgsNewRoute
@@ -439,9 +460,11 @@ export interface FileRoutesByTo {
   '/account': typeof AuthedAccountRoute
   '/athletes/$personId': typeof AthletesPersonIdRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/field/ready': typeof FieldReadyRoute
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/athletes': typeof AthletesIndexRoute
   '/events': typeof EventsIndexRoute
+  '/field': typeof FieldIndexRoute
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/orgs/new': typeof AuthedOrgsNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -477,6 +500,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/field': typeof FieldRouteRouteWithChildren
   '/_admin': typeof AdminRouteWithChildren
   '/_authed': typeof AuthedRouteWithChildren
   '/about': typeof AboutRoute
@@ -494,9 +518,11 @@ export interface FileRoutesById {
   '/_authed/account': typeof AuthedAccountRoute
   '/athletes/$personId': typeof AthletesPersonIdRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/field/ready': typeof FieldReadyRoute
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/athletes/': typeof AthletesIndexRoute
   '/events/': typeof EventsIndexRoute
+  '/field/': typeof FieldIndexRoute
   '/_authed/orgs/$slug': typeof AuthedOrgsSlugRouteRouteWithChildren
   '/_authed/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/_authed/orgs/new': typeof AuthedOrgsNewRoute
@@ -536,6 +562,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/field'
     | '/about'
     | '/for-athletes'
     | '/for-organizers'
@@ -551,9 +578,11 @@ export interface FileRouteTypes {
     | '/account'
     | '/athletes/$personId'
     | '/courses/$courseId'
+    | '/field/ready'
     | '/organizers/$slug'
     | '/athletes/'
     | '/events/'
+    | '/field/'
     | '/orgs/$slug'
     | '/accept-invitation/$invitationId'
     | '/orgs/new'
@@ -605,9 +634,11 @@ export interface FileRouteTypes {
     | '/account'
     | '/athletes/$personId'
     | '/courses/$courseId'
+    | '/field/ready'
     | '/organizers/$slug'
     | '/athletes'
     | '/events'
+    | '/field'
     | '/accept-invitation/$invitationId'
     | '/orgs/new'
     | '/api/auth/$'
@@ -642,6 +673,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/field'
     | '/_admin'
     | '/_authed'
     | '/about'
@@ -659,9 +691,11 @@ export interface FileRouteTypes {
     | '/_authed/account'
     | '/athletes/$personId'
     | '/courses/$courseId'
+    | '/field/ready'
     | '/organizers/$slug'
     | '/athletes/'
     | '/events/'
+    | '/field/'
     | '/_authed/orgs/$slug'
     | '/_authed/accept-invitation/$invitationId'
     | '/_authed/orgs/new'
@@ -700,6 +734,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FieldRouteRoute: typeof FieldRouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   AuthedRoute: typeof AuthedRouteWithChildren
   AboutRoute: typeof AboutRoute
@@ -748,6 +783,13 @@ declare module '@tanstack/solid-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/field': {
+      id: '/field'
+      path: '/field'
+      fullPath: '/field'
+      preLoaderRoute: typeof FieldRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/for-athletes': {
@@ -861,6 +903,20 @@ declare module '@tanstack/solid-router' {
       fullPath: '/events/$slug'
       preLoaderRoute: typeof EventsSlugRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/field/': {
+      id: '/field/'
+      path: '/'
+      fullPath: '/field/'
+      preLoaderRoute: typeof FieldIndexRouteImport
+      parentRoute: typeof FieldRouteRoute
+    }
+    '/field/ready': {
+      id: '/field/ready'
+      path: '/ready'
+      fullPath: '/field/ready'
+      preLoaderRoute: typeof FieldReadyRouteImport
+      parentRoute: typeof FieldRouteRoute
     }
     '/organizers/$slug': {
       id: '/organizers/$slug'
@@ -1110,6 +1166,20 @@ declare module '@tanstack/solid-router' {
   }
 }
 
+interface FieldRouteRouteChildren {
+  FieldReadyRoute: typeof FieldReadyRoute
+  FieldIndexRoute: typeof FieldIndexRoute
+}
+
+const FieldRouteRouteChildren: FieldRouteRouteChildren = {
+  FieldReadyRoute: FieldReadyRoute,
+  FieldIndexRoute: FieldIndexRoute,
+}
+
+const FieldRouteRouteWithChildren = FieldRouteRoute._addFileChildren(
+  FieldRouteRouteChildren,
+)
+
 interface AdminRouteChildren {
   AdminHelloRoute: typeof AdminHelloRoute
   AdminManageDbRoute: typeof AdminManageDbRoute
@@ -1268,6 +1338,7 @@ const EventsSlugRouteRouteWithChildren = EventsSlugRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FieldRouteRoute: FieldRouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   AuthedRoute: AuthedRouteWithChildren,
   AboutRoute: AboutRoute,

@@ -18,13 +18,23 @@ import { SITE_DESCRIPTION, SITE_NAME } from "../lib/head";
 import styleCss from "../styles.css?url";
 
 export const Route = createRootRoute({
-	beforeLoad: async () => ({ viewer: await getViewer() }),
+	beforeLoad: async ({ location }) => {
+		// The field app is cached for offline use, so its document must not carry
+		// whoever was signed in when it was cached; it loads its own identity.
+		if (isFieldPath(location.pathname)) return { viewer: null };
+		return { viewer: await loadViewerOrNullOffline() };
+	},
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ title: SITE_NAME },
 			{ name: "description", content: SITE_DESCRIPTION },
+			{ name: "theme-color", content: "#f4f1ea" },
+			{ name: "mobile-web-app-capable", content: "yes" },
+			{ name: "apple-mobile-web-app-capable", content: "yes" },
+			{ name: "apple-mobile-web-app-title", content: "ChekkPoint" },
+			{ name: "apple-mobile-web-app-status-bar-style", content: "default" },
 		],
 		links: [
 			{
@@ -42,6 +52,9 @@ export const Route = createRootRoute({
 				crossorigin: "anonymous",
 			},
 			{ rel: "stylesheet", href: styleCss },
+			{ rel: "manifest", href: "/manifest.webmanifest" },
+			{ rel: "icon", href: "/icons/icon.svg", type: "image/svg+xml" },
+			{ rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
 		],
 	}),
 	shellComponent: RootComponent,
@@ -49,6 +62,21 @@ export const Route = createRootRoute({
 	notFoundComponent: RootNotFound,
 	onCatch: (error) => console.error(error),
 });
+
+function isFieldPath(pathname: string) {
+	return pathname === "/field" || pathname.startsWith("/field/");
+}
+
+async function loadViewerOrNullOffline() {
+	try {
+		return await getViewer();
+	} catch (err) {
+		// A failed fetch in the browser means no network: treat it as signed out
+		// rather than showing the error page.
+		if (typeof window !== "undefined" && err instanceof TypeError) return null;
+		throw err;
+	}
+}
 
 function RootComponent(props: { children: JSX.Element }) {
 	const hideChrome = useRouterState({
