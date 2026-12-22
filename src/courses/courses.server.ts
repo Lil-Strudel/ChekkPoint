@@ -8,7 +8,7 @@ import {
 	requireOrgPermission,
 } from "../auth/permissions.server";
 import type { Viewer } from "../auth/session.server";
-import { db } from "../db";
+import { db, type Tx } from "../db";
 import { withConstraintMessages } from "../db/errors.server";
 import {
 	courseSplits,
@@ -248,17 +248,31 @@ export async function createSplit(
 		"update",
 	);
 	await requireOwnTimingPoint(organizationId, data.timingPointId);
-	const [{ last }] = await db
-		.select({ last: max(courseSplits.sequenceOrder) })
-		.from(courseSplits)
-		.where(eq(courseSplits.courseId, courseId));
-	const [split] = await withConstraintMessages(courseConstraints, () =>
-		db
-			.insert(courseSplits)
-			.values({ ...data, courseId, sequenceOrder: (last ?? 0) + 1 })
-			.returning({ id: courseSplits.id }),
-	);
-	return split;
+	return db.transaction(async (tx) => {
+		const splits = await tx
+			.select({
+				id: courseSplits.id,
+				distanceFromStartMeters: courseSplits.distanceFromStartMeters,
+			})
+			.from(courseSplits)
+			.where(eq(courseSplits.courseId, courseId))
+			.orderBy(asc(courseSplits.sequenceOrder));
+		const [split] = await withConstraintMessages(courseConstraints, () =>
+			tx
+				.insert(courseSplits)
+				.values({ ...data, courseId, sequenceOrder: splits.length + 1 })
+				.returning({ id: courseSplits.id }),
+		);
+		const after = splits.findIndex(
+			(s) => s.distanceFromStartMeters > data.distanceFromStartMeters,
+		);
+		if (after !== -1) {
+			const ids = splits.map((s) => s.id);
+			ids.splice(after, 0, split.id);
+			await writeSequence(tx, ids);
+		}
+		return split;
+	});
 }
 
 export async function generateStartFinishSplits(
@@ -399,28 +413,18 @@ export async function deleteSplit(
 ) {
 	const split = await requireSplit(viewer, data.splitId);
 	await db.transaction(async (tx) => {
-		// Delete the split
 		await tx.delete(courseSplits).where(eq(courseSplits.id, data.splitId));
 
-		// Renumber remaining splits cleanly using negative offsets to avoid unique index collisions
 		const remaining = await tx
 			.select({ id: courseSplits.id })
 			.from(courseSplits)
 			.where(eq(courseSplits.courseId, split.courseId))
 			.orderBy(asc(courseSplits.sequenceOrder));
 
-		for (let i = 0; i < remaining.length; i++) {
-			await tx
-				.update(courseSplits)
-				.set({ sequenceOrder: -1000 - i })
-				.where(eq(courseSplits.id, remaining[i].id));
-		}
-		for (let i = 0; i < remaining.length; i++) {
-			await tx
-				.update(courseSplits)
-				.set({ sequenceOrder: i + 1 })
-				.where(eq(courseSplits.id, remaining[i].id));
-		}
+		await writeSequence(
+			tx,
+			remaining.map((s) => s.id),
+		);
 	});
 }
 
@@ -450,22 +454,27 @@ export async function moveSplit(
 		const [moved] = splits.splice(idx, 1);
 		splits.splice(targetIdx, 0, moved);
 
-		// Step 1: Shift to negative temporary sequence orders to avoid index collisions
-		for (let i = 0; i < splits.length; i++) {
-			await tx
-				.update(courseSplits)
-				.set({ sequenceOrder: -1000 - i })
-				.where(eq(courseSplits.id, splits[i].id));
-		}
-
-		// Step 2: Write final contiguous positive sequence orders 1..N
-		for (let i = 0; i < splits.length; i++) {
-			await tx
-				.update(courseSplits)
-				.set({ sequenceOrder: i + 1 })
-				.where(eq(courseSplits.id, splits[i].id));
-		}
+		await writeSequence(
+			tx,
+			splits.map((s) => s.id),
+		);
 	});
+}
+
+async function writeSequence(tx: Tx, splitIds: string[]) {
+	// Parking every row on a negative order first keeps the unique (course, order) index from colliding mid-update.
+	for (const [i, id] of splitIds.entries()) {
+		await tx
+			.update(courseSplits)
+			.set({ sequenceOrder: -1000 - i })
+			.where(eq(courseSplits.id, id));
+	}
+	for (const [i, id] of splitIds.entries()) {
+		await tx
+			.update(courseSplits)
+			.set({ sequenceOrder: i + 1 })
+			.where(eq(courseSplits.id, id));
+	}
 }
 
 export async function reorderCourseSplit(
@@ -495,20 +504,9 @@ export async function reorderCourseSplit(
 		const [moved] = splits.splice(idx, 1);
 		splits.splice(targetIdx, 0, moved);
 
-		// Negative offset park
-		for (let i = 0; i < splits.length; i++) {
-			await tx
-				.update(courseSplits)
-				.set({ sequenceOrder: -1000 - i })
-				.where(eq(courseSplits.id, splits[i].id));
-		}
-
-		// Final 1..N order
-		for (let i = 0; i < splits.length; i++) {
-			await tx
-				.update(courseSplits)
-				.set({ sequenceOrder: i + 1 })
-				.where(eq(courseSplits.id, splits[i].id));
-		}
+		await writeSequence(
+			tx,
+			splits.map((s) => s.id),
+		);
 	});
 }
