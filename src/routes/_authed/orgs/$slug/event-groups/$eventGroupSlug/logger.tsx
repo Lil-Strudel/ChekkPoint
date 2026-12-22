@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
-import { createSignal, onCleanup, For, Show } from "solid-js";
+import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import {
@@ -24,6 +24,12 @@ import {
 	recordSplit,
 } from "~/field-ops/field-ops.functions";
 import {
+	type LocalPunch,
+	loadPunches,
+	savePunches,
+	trimPunches,
+} from "~/field-ops/punch-outbox";
+import {
 	damerauLevenshtein,
 	getTypoRecommendation,
 	type SubSplitKind,
@@ -45,17 +51,6 @@ export const Route = createFileRoute(
 		}),
 	component: FullScreenVolunteerLoggerPage,
 });
-
-interface LocalPunch {
-	id: string;
-	stationCode: string;
-	bibNumber: string;
-	subSplitKind: SubSplitKind;
-	withPacer: boolean;
-	recordedTimeUtc: Date;
-	synced: boolean;
-	error?: string;
-}
 
 interface FifoTicket {
 	id: string;
@@ -93,8 +88,67 @@ function FullScreenVolunteerLoggerPage() {
 	const [activeKind, setActiveKind] = createSignal<SubSplitKind>("in");
 	const [withPacer, setWithPacer] = createSignal(false);
 
-	// Punches queue (recent & offline outbox)
 	const [recentPunches, setRecentPunches] = createSignal<LocalPunch[]>([]);
+	const unsentCount = () => recentPunches().filter((p) => !p.synced).length;
+	const inFlight = new Set<string>();
+
+	const updatePunch = (id: string, patch: Partial<LocalPunch>) =>
+		setRecentPunches((prev) =>
+			prev.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+		);
+
+	const sendPunch = async (punch: LocalPunch) => {
+		if (inFlight.has(punch.id)) return;
+		inFlight.add(punch.id);
+		try {
+			await recordSplit({
+				data: {
+					eventGroupId: eventGroupId(),
+					competitorNumber: punch.bibNumber,
+					timingPointCode: punch.stationCode,
+					subSplitKind: punch.subSplitKind,
+					recordedTimeUtc: punch.recordedTimeUtc,
+					withPacer: punch.withPacer,
+					source: "manual_web_entry",
+					clientPunchId: punch.id,
+				},
+			});
+			updatePunch(punch.id, { synced: true, error: undefined });
+		} catch (err: unknown) {
+			updatePunch(punch.id, {
+				error: err instanceof Error ? err.message : String(err),
+			});
+		} finally {
+			inFlight.delete(punch.id);
+		}
+	};
+
+	const flushOutbox = async () => {
+		const unsent = recentPunches()
+			.filter((p) => !p.synced)
+			.reverse();
+		for (const punch of unsent) await sendPunch(punch);
+	};
+
+	onMount(() => {
+		setRecentPunches(loadPunches(eventGroupId()));
+		void flushOutbox();
+		const retry = setInterval(() => void flushOutbox(), 15_000);
+		const onOnline = () => void flushOutbox();
+		window.addEventListener("online", onOnline);
+		onCleanup(() => {
+			clearInterval(retry);
+			window.removeEventListener("online", onOnline);
+		});
+	});
+
+	createEffect(
+		on(
+			recentPunches,
+			(punches) => savePunches(eventGroupId(), punches),
+			{ defer: true },
+		),
+	);
 
 	// Decoupled FIFO Chute Queue
 	const [fifoTickets, setFifoTickets] = createSignal<FifoTicket[]>([]);
@@ -193,7 +247,7 @@ function FullScreenVolunteerLoggerPage() {
 			setActiveFifoTicketId(null);
 		}
 
-		const localId = `punch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+		const localId = crypto.randomUUID();
 		const newPunch: LocalPunch = {
 			id: localId,
 			stationCode: st.code,
@@ -204,30 +258,10 @@ function FullScreenVolunteerLoggerPage() {
 			synced: false,
 		};
 
-		setRecentPunches((prev) => [newPunch, ...prev.slice(0, 49)]);
+		setRecentPunches((prev) => trimPunches([newPunch, ...prev]));
 		setBibInput("");
 		setWithPacer(false);
-
-		// Synchronous or background dispatch
-		try {
-			await recordSplit({
-				data: {
-					eventGroupId: eventGroupId(),
-					competitorNumber: bib,
-					timingPointCode: st.code,
-					subSplitKind: kind,
-					recordedTimeUtc: punchTime,
-					withPacer: newPunch.withPacer,
-					source: "manual_web_entry",
-				},
-			});
-			setRecentPunches((prev) =>
-				prev.map((p) => (p.id === localId ? { ...p, synced: true } : p)),
-			);
-		} catch (err: unknown) {
-			// Buffered offline
-			console.warn("Punch queued locally (offline or server error):", err);
-		}
+		await sendPunch(newPunch);
 	};
 
 	// Open Drop Modal
@@ -374,6 +408,15 @@ function FullScreenVolunteerLoggerPage() {
 							</Badge>
 						</Show>
 					</button>
+					<Show when={unsentCount() > 0}>
+						<Badge
+							variant="destructive"
+							class="text-[10px] font-mono"
+							title="Saved on this device and retried automatically until the server accepts them"
+						>
+							{unsentCount()} unsent
+						</Badge>
+					</Show>
 				</div>
 			</header>
 
@@ -670,22 +713,7 @@ function FullScreenVolunteerLoggerPage() {
 
 										{/* Recent Punches Feed */}
 										<For each={recentPunches()}>
-											{(punch) => (
-												<div class="rounded-xl border border-border bg-surface p-2.5 flex items-center justify-between text-xs font-mono">
-													<div>
-														<span class="font-bold text-forest">#{punch.bibNumber}</span>
-														<span class="text-muted-foreground ml-2">
-															{punch.subSplitKind.toUpperCase()}
-														</span>
-														<Show when={punch.withPacer}>
-															<span class="ml-1 text-[10px] text-forest">+P</span>
-														</Show>
-													</div>
-													<div class="text-muted-foreground tabular-nums">
-														{punch.recordedTimeUtc.toLocaleTimeString([], { hour12: false })}
-													</div>
-												</div>
-											)}
+											{(punch) => <PunchRow punch={punch} />}
 										</For>
 
 										<Show when={recentPunches().length === 0 && fifoTickets().length === 0}>
@@ -746,22 +774,7 @@ function FullScreenVolunteerLoggerPage() {
 
 						{/* Recent Punches Feed */}
 						<For each={recentPunches()}>
-							{(punch) => (
-								<div class="rounded-xl border border-border bg-surface p-2.5 flex items-center justify-between text-xs font-mono">
-									<div>
-										<span class="font-bold text-forest">#{punch.bibNumber}</span>
-										<span class="text-muted-foreground ml-2">
-											{punch.subSplitKind.toUpperCase()}
-										</span>
-										<Show when={punch.withPacer}>
-											<span class="ml-1 text-[10px] text-forest">+P</span>
-										</Show>
-									</div>
-									<div class="text-muted-foreground tabular-nums">
-										{punch.recordedTimeUtc.toLocaleTimeString([], { hour12: false })}
-									</div>
-								</div>
-							)}
+							{(punch) => <PunchRow punch={punch} />}
 						</For>
 
 						<Show when={recentPunches().length === 0 && fifoTickets().length === 0}>
@@ -937,6 +950,35 @@ function FullScreenVolunteerLoggerPage() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
+		</div>
+	);
+}
+
+function PunchRow(props: { punch: LocalPunch }) {
+	return (
+		<div class="rounded-xl border border-border bg-surface p-2.5 text-xs font-mono">
+			<div class="flex items-center justify-between">
+				<div>
+					<span class="font-bold text-forest">#{props.punch.bibNumber}</span>
+					<span class="text-muted-foreground ml-2">
+						{props.punch.subSplitKind.toUpperCase()}
+					</span>
+					<Show when={props.punch.withPacer}>
+						<span class="ml-1 text-[10px] text-forest">+P</span>
+					</Show>
+				</div>
+				<div class="flex items-center gap-2 text-muted-foreground tabular-nums">
+					<Show when={!props.punch.synced}>
+						<Badge variant="destructive" class="text-[9px] py-0 px-1">
+							Unsent
+						</Badge>
+					</Show>
+					{props.punch.recordedTimeUtc.toLocaleTimeString([], { hour12: false })}
+				</div>
+			</div>
+			<Show when={!props.punch.synced && props.punch.error}>
+				<p class="mt-1 text-[10px] text-destructive">{props.punch.error}</p>
+			</Show>
 		</div>
 	);
 }

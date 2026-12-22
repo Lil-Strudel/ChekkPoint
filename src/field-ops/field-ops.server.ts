@@ -1099,7 +1099,26 @@ export async function recordStationSplit(
 	if (!group) throw new Error("Event group not found");
 
 	const recordedTime = input.recordedTimeUtc;
-	const clusterWindowMs = 30 * 1000;
+
+	if (input.clientPunchId) {
+		const [alreadyRecorded] = await db
+			.select({ id: rawTimingEvents.id, status: rawTimingEvents.status })
+			.from(rawTimingEvents)
+			.where(
+				and(
+					eq(rawTimingEvents.eventGroupId, input.eventGroupId),
+					sql`${rawTimingEvents.rawPayload}->>'clientPunchId' = ${input.clientPunchId}`,
+				),
+			)
+			.limit(1);
+		if (alreadyRecorded) {
+			return {
+				rawEventId: alreadyRecorded.id,
+				scoredSplitId: null,
+				status: alreadyRecorded.status,
+			};
+		}
+	}
 
 	// Check for cluster duplicate
 	const [clusterMatch] = await db
@@ -1119,7 +1138,7 @@ export async function recordStationSplit(
 	const isDuplicate = clusterMatch !== undefined;
 	const initialStatus: RawTimingStatus = isDuplicate
 		? "duplicate_subordinate"
-		: "matched";
+		: "unprocessed";
 
 	// Insert into raw_timing_events
 	const [rawEvent] = await db
@@ -1135,6 +1154,9 @@ export async function recordStationSplit(
 			recordedByPersonId: viewer.person?.id ?? input.recordedByPersonId ?? null,
 			syncBatchId: input.syncBatchId ?? null,
 			withPacer: input.withPacer,
+			rawPayload: input.clientPunchId
+				? { clientPunchId: input.clientPunchId }
+				: null,
 			status: initialStatus,
 			auditNote: isDuplicate ? "Clustered with earlier raw pulse" : null,
 		})
@@ -1144,6 +1166,18 @@ export async function recordStationSplit(
 		return { rawEventId: rawEvent.id, scoredSplitId: null, status: initialStatus };
 	}
 
+	const leaveUnprocessed = async (auditNote: string) => {
+		await db
+			.update(rawTimingEvents)
+			.set({ auditNote })
+			.where(eq(rawTimingEvents.id, rawEvent.id));
+		return {
+			rawEventId: rawEvent.id,
+			scoredSplitId: null,
+			status: "unprocessed" as RawTimingStatus,
+		};
+	};
+
 	// Match competitorNumber to an entrant in this event group
 	const subEvents = await db
 		.select({ id: events.id, courseId: events.courseId, actualStart: events.actualStart, scheduledStart: events.scheduledStart })
@@ -1151,7 +1185,7 @@ export async function recordStationSplit(
 		.where(eq(events.eventGroupId, input.eventGroupId));
 
 	if (subEvents.length === 0) {
-		return { rawEventId: rawEvent.id, scoredSplitId: null, status: "matched" };
+		return leaveUnprocessed("Event group has no events");
 	}
 
 	const [entrant] = await db
@@ -1165,13 +1199,12 @@ export async function recordStationSplit(
 		);
 
 	if (!entrant) {
-		// No matching entrant found - leave as raw punch
-		return { rawEventId: rawEvent.id, scoredSplitId: null, status: "unprocessed" };
+		return leaveUnprocessed(`No entrant with number ${input.competitorNumber}`);
 	}
 
 	const subEvent = subEvents.find((e) => e.id === entrant.eventId);
 	if (!subEvent) {
-		return { rawEventId: rawEvent.id, scoredSplitId: null, status: "matched" };
+		return leaveUnprocessed("Entrant's event not found");
 	}
 
 	// Find timing point
@@ -1186,7 +1219,7 @@ export async function recordStationSplit(
 		);
 
 	if (!tp) {
-		return { rawEventId: rawEvent.id, scoredSplitId: null, status: "matched" };
+		return leaveUnprocessed(`Unknown timing point ${input.timingPointCode}`);
 	}
 
 	// Find matching courseSplit for this subEvent course
@@ -1203,7 +1236,9 @@ export async function recordStationSplit(
 		.limit(1);
 
 	if (!split) {
-		return { rawEventId: rawEvent.id, scoredSplitId: null, status: "matched" };
+		return leaveUnprocessed(
+			`${tp.code} is not on the course for ${input.competitorNumber}`,
+		);
 	}
 
 	// Calculate elapsedSeconds
@@ -1330,6 +1365,11 @@ export async function recordStationSplit(
 			.returning();
 		scoredId = inserted.id;
 	}
+
+	await db
+		.update(rawTimingEvents)
+		.set({ status: "matched" })
+		.where(eq(rawTimingEvents.id, rawEvent.id));
 
 	// If entrant was registered or checked_in, advance to in_progress
 	if (entrant.status === "registered" || entrant.status === "checked_in") {
