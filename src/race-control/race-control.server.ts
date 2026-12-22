@@ -3,6 +3,10 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { z } from "zod";
 import { orgRolesCan, parseOrgRoles } from "../auth/access";
+import {
+	canCheckInEntrants,
+	canSetEntrantStatus,
+} from "../auth/event-group-permissions";
 import { findOrCreatePerson } from "../auth/people.server";
 import {
 	ForbiddenError,
@@ -68,38 +72,30 @@ const emergencyContacts = alias(people, "emergency_contacts");
 // PERMISSION HELPERS
 // ============================================================================
 
-export async function canVerifyExternalProfiles(
-	viewer: Viewer,
-): Promise<boolean> {
+const PROFILE_VERIFIER_ORG_ROLES = ["owner", "admin", "director", "steward"];
+
+async function canVerifyExternalProfileOf(viewer: Viewer, personId: string) {
 	if (viewer.user.role === "admin") return true;
 
 	const memberships = await db
-		.select({ role: organizationMembers.role })
-		.from(organizationMembers)
-		.where(eq(organizationMembers.userId, viewer.user.id));
-
-	const isPrivilegedOrgUser = memberships.some((m) => {
-		const parsed = parseOrgRoles(m.role);
-		return parsed.some((r) =>
-			["owner", "admin", "director", "steward"].includes(r),
-		);
-	});
-	if (isPrivilegedOrgUser) return true;
-
-	if (viewer.person) {
-		const staff = await db
-			.select({ roles: eventGroupStaff.roles })
-			.from(eventGroupStaff)
-			.where(eq(eventGroupStaff.personId, viewer.person.id));
-		const isPrivilegedStaff = staff.some((s) =>
-			s.roles.some((r) =>
-				["official", "checkpoint_captain", "race_director"].includes(r),
+		.selectDistinct({ role: organizationMembers.role })
+		.from(entrants)
+		.innerJoin(events, eq(entrants.eventId, events.id))
+		.innerJoin(eventGroups, eq(events.eventGroupId, eventGroups.id))
+		.innerJoin(
+			organizationMembers,
+			eq(organizationMembers.organizationId, eventGroups.organizationId),
+		)
+		.where(
+			and(
+				eq(entrants.personId, personId),
+				eq(organizationMembers.userId, viewer.user.id),
 			),
 		);
-		if (isPrivilegedStaff) return true;
-	}
 
-	return false;
+	return memberships.some((m) =>
+		parseOrgRoles(m.role).some((r) => PROFILE_VERIFIER_ORG_ROLES.includes(r)),
+	);
 }
 
 export async function getStaffPortalBridgeData(
@@ -560,6 +556,35 @@ export async function updatePartialRulesConfig(
 	return { success: true, rulesConfig: updatedConfig };
 }
 
+async function requireStaffInEventGroup(staffId: string, eventGroupId: string) {
+	const [staff] = await db
+		.select({ id: eventGroupStaff.id })
+		.from(eventGroupStaff)
+		.where(
+			and(
+				eq(eventGroupStaff.id, staffId),
+				eq(eventGroupStaff.eventGroupId, eventGroupId),
+			),
+		);
+	if (!staff) throw new ForbiddenError("Staff member not found");
+}
+
+async function requireTimingPointInOrganization(
+	timingPointId: string,
+	organizationId: string,
+) {
+	const [tp] = await db
+		.select({ id: timingPoints.id })
+		.from(timingPoints)
+		.where(
+			and(
+				eq(timingPoints.id, timingPointId),
+				eq(timingPoints.organizationId, organizationId),
+			),
+		);
+	if (!tp) throw new ForbiddenError("Timing point not found");
+}
+
 export async function assignStaffTimingPoint(
 	viewer: Viewer,
 	input: z.infer<typeof assignStaffTimingPointInput>,
@@ -570,6 +595,11 @@ export async function assignStaffTimingPoint(
 			"Insufficient permissions to assign staff to stations",
 		);
 	}
+	await requireStaffInEventGroup(input.staffId, input.eventGroupId);
+	await requireTimingPointInOrganization(
+		input.timingPointId,
+		access.organizationId,
+	);
 
 	await db
 		.insert(eventGroupStaffTimingPoints)
@@ -592,6 +622,7 @@ export async function removeStaffTimingPoint(
 			"Insufficient permissions to remove staff station assignment",
 		);
 	}
+	await requireStaffInEventGroup(input.staffId, input.eventGroupId);
 
 	await db
 		.delete(eventGroupStaffTimingPoints)
@@ -617,7 +648,12 @@ export async function updateStaffRoles(
 	await db
 		.update(eventGroupStaff)
 		.set({ roles: input.roles })
-		.where(eq(eventGroupStaff.id, input.staffId));
+		.where(
+			and(
+				eq(eventGroupStaff.id, input.staffId),
+				eq(eventGroupStaff.eventGroupId, input.eventGroupId),
+			),
+		);
 
 	return { success: true };
 }
@@ -644,45 +680,36 @@ export async function rosterStaffMember(
 	}
 
 	if (!personId) throw new ForbiddenError("Person identity is required");
-
-	const [existingStaff] = await db
-		.select({ id: eventGroupStaff.id })
-		.from(eventGroupStaff)
-		.where(
-			and(
-				eq(eventGroupStaff.eventGroupId, input.eventGroupId),
-				eq(eventGroupStaff.personId, personId),
-			),
+	if (input.timingPointId) {
+		await requireTimingPointInOrganization(
+			input.timingPointId,
+			access.organizationId,
 		);
+	}
 
-	let staffId: string;
-	if (existingStaff) {
-		staffId = existingStaff.id;
-		await db
-			.update(eventGroupStaff)
-			.set({ roles: input.roles })
-			.where(eq(eventGroupStaff.id, staffId));
-	} else {
-		const [created] = await db
+	const rosteredPersonId = personId;
+	const staffId = await db.transaction(async (tx) => {
+		const [staff] = await tx
 			.insert(eventGroupStaff)
 			.values({
 				eventGroupId: input.eventGroupId,
-				personId,
+				personId: rosteredPersonId,
 				roles: input.roles,
 			})
-			.returning({ id: eventGroupStaff.id });
-		staffId = created.id;
-	}
-
-	if (input.timingPointId) {
-		await db
-			.insert(eventGroupStaffTimingPoints)
-			.values({
-				staffId,
-				timingPointId: input.timingPointId,
+			.onConflictDoUpdate({
+				target: [eventGroupStaff.eventGroupId, eventGroupStaff.personId],
+				set: { roles: input.roles },
 			})
-			.onConflictDoNothing();
-	}
+			.returning({ id: eventGroupStaff.id });
+
+		if (input.timingPointId) {
+			await tx
+				.insert(eventGroupStaffTimingPoints)
+				.values({ staffId: staff.id, timingPointId: input.timingPointId })
+				.onConflictDoNothing();
+		}
+		return staff.id;
+	});
 
 	return { success: true, staffId };
 }
@@ -696,7 +723,14 @@ export async function removeStaffMember(
 		throw new ForbiddenError("Insufficient permissions to remove staff");
 	}
 
-	await db.delete(eventGroupStaff).where(eq(eventGroupStaff.id, input.staffId));
+	await db
+		.delete(eventGroupStaff)
+		.where(
+			and(
+				eq(eventGroupStaff.id, input.staffId),
+				eq(eventGroupStaff.eventGroupId, input.eventGroupId),
+			),
+		);
 
 	return { success: true };
 }
@@ -1510,7 +1544,14 @@ export async function checkInEntrant(
 	if (!event) throw new ForbiddenError("Event not found");
 
 	const access = await getEventGroupAccess(viewer, event.eventGroupId);
-	if (!access) throw new ForbiddenError("Access denied");
+	if (!access || !canCheckInEntrants(access)) {
+		throw new ForbiddenError("Insufficient permissions to check in entrants");
+	}
+	if (!canSetEntrantStatus(access, input.status)) {
+		throw new ForbiddenError(
+			"Only timing officials can set a finished or disqualified status",
+		);
+	}
 
 	const updateValues: Partial<typeof entrants.$inferInsert> = {
 		status: input.status,
@@ -1542,6 +1583,7 @@ export async function updateEntrantWorkspace(
 			id: entrants.id,
 			eventId: entrants.eventId,
 			personId: entrants.personId,
+			emergencyContactPersonId: entrants.emergencyContactPersonId,
 		})
 		.from(entrants)
 		.where(eq(entrants.id, input.entrantId));
@@ -1558,7 +1600,12 @@ export async function updateEntrantWorkspace(
 		throw new ForbiddenError("Insufficient permissions to update entrant");
 	}
 
-	let emergencyContactPersonId = input.emergencyContactPersonId;
+	// Only the entrant's existing contact may be kept by ID: accepting any person ID
+	// would let an editor attach a stranger and read their phone via the dossier.
+	let emergencyContactPersonId =
+		input.emergencyContactPersonId === entrant.emergencyContactPersonId
+			? input.emergencyContactPersonId
+			: null;
 	if (
 		!emergencyContactPersonId &&
 		(input.emergencyContactFirstName || input.emergencyContactPhone)
@@ -1623,17 +1670,19 @@ export async function verifyExternalProfile(
 	viewer: Viewer,
 	input: z.infer<typeof verifyExternalProfileInput>,
 ) {
-	if (!(await canVerifyExternalProfiles(viewer))) {
+	const [profile] = await db
+		.select({
+			id: personExternalProfiles.id,
+			personId: personExternalProfiles.personId,
+		})
+		.from(personExternalProfiles)
+		.where(eq(personExternalProfiles.id, input.externalProfileId));
+	if (!profile) throw new ForbiddenError("External profile not found");
+	if (!(await canVerifyExternalProfileOf(viewer, profile.personId))) {
 		throw new ForbiddenError(
 			"Insufficient permissions to verify external profiles",
 		);
 	}
-
-	const [profile] = await db
-		.select({ id: personExternalProfiles.id })
-		.from(personExternalProfiles)
-		.where(eq(personExternalProfiles.id, input.externalProfileId));
-	if (!profile) throw new ForbiddenError("External profile not found");
 
 	await db
 		.update(personExternalProfiles)

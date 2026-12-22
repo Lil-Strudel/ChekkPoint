@@ -2,9 +2,9 @@ import "@tanstack/solid-start/server-only";
 import { notFound } from "@tanstack/solid-router";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { z } from "zod";
+import type { EventGroupAccess } from "../auth/event-group-permissions";
 import { ensurePersonForUser } from "../auth/people.server";
 import {
-	type EventGroupAccess,
 	ForbiddenError,
 	getEventGroupAccess,
 } from "../auth/permissions.server";

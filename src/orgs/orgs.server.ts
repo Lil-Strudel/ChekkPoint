@@ -2,10 +2,9 @@ import "@tanstack/solid-start/server-only";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { orgRolesCan } from "../auth/access";
+import { canManageStaff, canRecordAt } from "../auth/event-group-permissions";
 import { findOrCreatePerson } from "../auth/people.server";
 import {
-	canManageStaff,
-	canRecordAt,
 	ForbiddenError,
 	getEventGroupAccess,
 	getOrgRoles,

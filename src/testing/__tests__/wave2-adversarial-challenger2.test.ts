@@ -713,8 +713,10 @@ describe("Wave 2 Remediation Challenger 2 Suite", () => {
 		it("verifies RBAC checks in verifyExternalProfile and recalculateEntrantProjection", () => {
 			const content = fs.readFileSync(serverFile, "utf-8");
 			assert.ok(
-				content.includes("canVerifyExternalProfiles(viewer)"),
-				"verifyExternalProfile must call canVerifyExternalProfiles",
+				content.includes(
+					"canVerifyExternalProfileOf(viewer, profile.personId)",
+				),
+				"verifyExternalProfile must scope verification to the profile owner",
 			);
 			assert.ok(
 				content.includes("canManageRaceControl(access)"),

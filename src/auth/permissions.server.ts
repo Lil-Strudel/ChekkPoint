@@ -8,12 +8,8 @@ import {
 	organizationMembers,
 	type StaffRole,
 } from "../db/schema";
-import {
-	type OrgRole,
-	orgRolesCan,
-	parseOrgRoles,
-	type statements,
-} from "./access";
+import { orgRolesCan, parseOrgRoles, type statements } from "./access";
+import type { EventGroupAccess } from "./event-group-permissions";
 import type { Viewer } from "./session.server";
 
 export class ForbiddenError extends Error {
@@ -45,13 +41,6 @@ export async function requireOrgPermission<R extends keyof typeof statements>(
 	if (!orgRolesCan(orgRoles, resource, action)) throw new ForbiddenError();
 	return orgRoles;
 }
-
-export type EventGroupAccess = {
-	organizationId: string;
-	orgRoles: OrgRole[];
-	staffRoles: StaffRole[];
-	timingPointIds: string[];
-};
 
 export async function getEventGroupAccess(
 	viewer: Viewer,
@@ -94,17 +83,4 @@ export async function getEventGroupAccess(
 		staffRoles,
 		timingPointIds,
 	};
-}
-
-export function canManageStaff(access: EventGroupAccess) {
-	return orgRolesCan(access.orgRoles, "staff", "assign");
-}
-
-export function canRecordAt(access: EventGroupAccess, timingPointId: string) {
-	if (orgRolesCan(access.orgRoles, "timing", "record")) return true;
-	if (access.staffRoles.includes("official")) return true;
-	const stationed =
-		access.staffRoles.includes("volunteer") ||
-		access.staffRoles.includes("checkpoint_captain");
-	return stationed && access.timingPointIds.includes(timingPointId);
 }

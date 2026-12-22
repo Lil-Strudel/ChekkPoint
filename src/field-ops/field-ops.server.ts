@@ -1,6 +1,8 @@
 import "@tanstack/solid-start/server-only";
+import { notFound } from "@tanstack/solid-router";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { canRecordAt, canReportDropAt } from "../auth/event-group-permissions";
 import {
 	ForbiddenError,
 	getEventGroupAccess,
@@ -51,6 +53,7 @@ const emergencyContacts = alias(people, "emergency_contacts");
 // ============================================================================
 
 export async function resolveEventGroupBySlugs(
+	viewer: Viewer,
 	orgSlug: string,
 	eventGroupSlug: string,
 ) {
@@ -67,14 +70,14 @@ export async function resolveEventGroupBySlugs(
 				eq(eventGroups.slug, eventGroupSlug),
 			),
 		);
+	if (!row) throw notFound();
 
-	if (!row) {
-		throw new Error(
-			`Event group ${eventGroupSlug} in organization ${orgSlug} not found`,
-		);
+	const access = await getEventGroupAccess(viewer, row.eventGroup.id);
+	if (!access) {
+		throw new ForbiddenError("You do not have access to this event group");
 	}
 
-	return row;
+	return { ...row, access };
 }
 
 // ============================================================================
@@ -87,10 +90,15 @@ export async function resolveEventGroupBySlugs(
  * showing counts for Expected Next, In Station Now, Departed, Stopped / DNF.
  */
 export async function getAllStationsCustodyData(
+	viewer: Viewer,
 	slug: string,
 	eventGroupSlug: string,
 ): Promise<StationCustodyOverview[]> {
-	const { eventGroup } = await resolveEventGroupBySlugs(slug, eventGroupSlug);
+	const { eventGroup } = await resolveEventGroupBySlugs(
+		viewer,
+		slug,
+		eventGroupSlug,
+	);
 
 	// Get all sub-events in this event group
 	const subEvents = await db
@@ -260,11 +268,20 @@ export async function getAllStationsCustodyData(
  * and entrant profiles for live entrant lookup and drop reporting.
  */
 export async function getFieldLoggerData(
+	viewer: Viewer,
 	slug: string,
 	eventGroupSlug: string,
 ): Promise<FieldLoggerData> {
-	const { eventGroup } = await resolveEventGroupBySlugs(slug, eventGroupSlug);
-	const stations = await getAllStationsCustodyData(slug, eventGroupSlug);
+	const { eventGroup } = await resolveEventGroupBySlugs(
+		viewer,
+		slug,
+		eventGroupSlug,
+	);
+	const stations = await getAllStationsCustodyData(
+		viewer,
+		slug,
+		eventGroupSlug,
+	);
 
 	// Fetch all sub-events in this event group
 	const subEvents = await db
@@ -322,20 +339,27 @@ export async function getFieldLoggerData(
  * plus all candidate bibs for Damerau-Levenshtein typo defense.
  */
 export async function getStationCrossCheckData(
+	viewer: Viewer,
 	slug: string,
 	eventGroupSlug: string,
 	timingPointId: string,
 ): Promise<StationCrossCheckData> {
-	const { eventGroup } = await resolveEventGroupBySlugs(slug, eventGroupSlug);
+	const { eventGroup } = await resolveEventGroupBySlugs(
+		viewer,
+		slug,
+		eventGroupSlug,
+	);
 
 	const [st] = await db
 		.select()
 		.from(timingPoints)
-		.where(eq(timingPoints.id, timingPointId));
-
-	if (!st) {
-		throw new Error(`Timing point ${timingPointId} not found`);
-	}
+		.where(
+			and(
+				eq(timingPoints.id, timingPointId),
+				eq(timingPoints.organizationId, eventGroup.organizationId),
+			),
+		);
+	if (!st) throw notFound();
 
 	// Sub-events
 	const subEvents = await db
@@ -596,11 +620,16 @@ export async function getStationCrossCheckData(
  * Course Segment Progress Funnel, Stage 1 Overdue, and Stage 2 Lingering & Retired.
  */
 export async function getNetControlSarData(
+	viewer: Viewer,
 	slug: string,
 	eventGroupSlug: string,
 	selectedEventId?: string,
 ): Promise<NetControlSarData> {
-	const { eventGroup } = await resolveEventGroupBySlugs(slug, eventGroupSlug);
+	const { eventGroup } = await resolveEventGroupBySlugs(
+		viewer,
+		slug,
+		eventGroupSlug,
+	);
 
 	// Find sub-events
 	const subEventsQuery = db
@@ -902,6 +931,7 @@ export async function getEntrantEmergencyDossier(
 			historicalSummary: personHistoricalSummaries,
 		})
 		.from(entrants)
+		.innerJoin(events, eq(entrants.eventId, events.id))
 		.innerJoin(people, eq(entrants.personId, people.id))
 		.leftJoin(
 			emergencyContacts,
@@ -915,11 +945,10 @@ export async function getEntrantEmergencyDossier(
 			personHistoricalSummaries,
 			eq(entrants.personId, personHistoricalSummaries.personId),
 		)
-		.where(eq(entrants.id, entrantId));
-
-	if (!row) {
-		throw new Error(`Entrant ${entrantId} not found`);
-	}
+		.where(
+			and(eq(entrants.id, entrantId), eq(events.eventGroupId, eventGroupId)),
+		);
+	if (!row) throw notFound();
 
 	// Last known split
 	const [lastSplit] = await db
@@ -1034,6 +1063,7 @@ export async function getEntrantEmergencyDossier(
  * Append-only raw_timing_events feed with live filter badges and pagination.
  */
 export async function getRawTimingStreamData(
+	viewer: Viewer,
 	slug: string,
 	eventGroupSlug: string,
 	params?: {
@@ -1042,7 +1072,11 @@ export async function getRawTimingStreamData(
 		offset?: number;
 	},
 ) {
-	const { eventGroup } = await resolveEventGroupBySlugs(slug, eventGroupSlug);
+	const { eventGroup } = await resolveEventGroupBySlugs(
+		viewer,
+		slug,
+		eventGroupSlug,
+	);
 
 	const limit = params?.limit ?? 50;
 	const offset = params?.offset ?? 0;
@@ -1129,6 +1163,22 @@ export async function recordStationSplit(
 
 	if (!group) throw new Error("Event group not found");
 
+	const timingPointCode = input.timingPointCode.toUpperCase();
+	const [tp] = await db
+		.select()
+		.from(timingPoints)
+		.where(
+			and(
+				eq(timingPoints.organizationId, group.organizationId),
+				eq(timingPoints.code, timingPointCode),
+			),
+		);
+	if (!canRecordAt(access, tp?.id ?? "")) {
+		throw new ForbiddenError(
+			`You are not assigned to record at ${input.timingPointCode}`,
+		);
+	}
+
 	const recordedTime = input.recordedTimeUtc;
 
 	if (input.clientPunchId) {
@@ -1185,7 +1235,7 @@ export async function recordStationSplit(
 			recordedTimeUtc: recordedTime,
 			source: input.source as TimingSource,
 			sourceDeviceId: input.sourceDeviceId ?? null,
-			recordedByPersonId: viewer.person?.id ?? input.recordedByPersonId ?? null,
+			recordedByPersonId: viewer.person?.id ?? null,
 			syncBatchId: input.syncBatchId ?? null,
 			withPacer: input.withPacer,
 			rawPayload: input.clientPunchId
@@ -1252,17 +1302,6 @@ export async function recordStationSplit(
 	if (!subEvent) {
 		return leaveUnprocessed("Entrant's event not found");
 	}
-
-	// Find timing point
-	const [tp] = await db
-		.select()
-		.from(timingPoints)
-		.where(
-			and(
-				eq(timingPoints.organizationId, group.organizationId),
-				eq(timingPoints.code, input.timingPointCode.toUpperCase()),
-			),
-		);
 
 	if (!tp) {
 		return leaveUnprocessed(`Unknown timing point ${input.timingPointCode}`);
@@ -1440,56 +1479,81 @@ export async function recordQuickStationAction(
 	viewer: Viewer,
 	input: QuickActionSplitInput,
 ) {
+	const [group] = await db
+		.select({ organizationId: eventGroups.organizationId })
+		.from(eventGroups)
+		.where(eq(eventGroups.id, input.eventGroupId));
+	if (!group) throw notFound();
+
 	const [tp] = await db
 		.select()
 		.from(timingPoints)
-		.where(eq(timingPoints.id, input.timingPointId));
-
+		.where(
+			and(
+				eq(timingPoints.id, input.timingPointId),
+				eq(timingPoints.organizationId, group.organizationId),
+			),
+		);
 	if (!tp) throw new Error("Timing point not found");
 
-	const [ent] = await db
-		.select()
-		.from(entrants)
-		.where(eq(entrants.id, input.entrantId));
-
+	const ent = await findEntrantInEventGroup(
+		input.eventGroupId,
+		input.entrantId,
+	);
 	if (!ent) throw new Error("Entrant not found");
 
-	if (input.action === "record_in") {
+	if (input.action === "record_in" || input.action === "record_out") {
 		return recordStationSplit(viewer, {
 			eventGroupId: input.eventGroupId,
 			competitorNumber: ent.competitorNumber,
 			timingPointCode: tp.code,
-			subSplitKind: "in",
+			subSplitKind: input.action === "record_in" ? "in" : "out",
 			recordedTimeUtc: input.recordedTimeUtc,
 			source: "manual_web_entry",
 			withPacer: false,
 		});
 	}
 
-	if (input.action === "record_out") {
-		return recordStationSplit(viewer, {
-			eventGroupId: input.eventGroupId,
-			competitorNumber: ent.competitorNumber,
-			timingPointCode: tp.code,
-			subSplitKind: "out",
-			recordedTimeUtc: input.recordedTimeUtc,
-			source: "manual_web_entry",
-			withPacer: false,
-		});
-	}
+	return reportRunnerDrop(viewer, {
+		eventGroupId: input.eventGroupId,
+		entrantId: ent.id,
+		timingPointId: tp.id,
+		dropKind: "dnf",
+		dropReason: "voluntary",
+		recordedTimeUtc: input.recordedTimeUtc,
+	});
+}
 
-	if (input.action === "stopped_here") {
-		return reportRunnerDrop(viewer, {
-			eventGroupId: input.eventGroupId,
-			entrantId: input.entrantId,
-			timingPointId: input.timingPointId,
-			dropKind: "dnf",
-			dropReason: "voluntary",
-			recordedTimeUtc: input.recordedTimeUtc,
-		});
-	}
+async function findEntrantInEventGroup(
+	eventGroupId: string,
+	entrantId: string,
+) {
+	const [row] = await db
+		.select({ entrant: entrants })
+		.from(entrants)
+		.innerJoin(events, eq(entrants.eventId, events.id))
+		.where(
+			and(eq(entrants.id, entrantId), eq(events.eventGroupId, eventGroupId)),
+		);
+	return row?.entrant;
+}
 
-	throw new Error(`Unknown quick action: ${input.action}`);
+async function findEntrantByNumber(
+	eventGroupId: string,
+	competitorNumber: string,
+) {
+	const [row] = await db
+		.select({ entrant: entrants })
+		.from(entrants)
+		.innerJoin(events, eq(entrants.eventId, events.id))
+		.where(
+			and(
+				eq(events.eventGroupId, eventGroupId),
+				eq(entrants.competitorNumber, competitorNumber),
+			),
+		)
+		.limit(1);
+	return row?.entrant;
 }
 
 /**
@@ -1504,108 +1568,72 @@ export async function reportRunnerDrop(
 	if (!access) {
 		throw new ForbiddenError("You do not have access to this event group");
 	}
-
-	let targetEntrantId = input.entrantId;
-	if (!targetEntrantId && input.competitorNumber) {
-		const subEvents = await db
-			.select({ id: events.id })
-			.from(events)
-			.where(eq(events.eventGroupId, input.eventGroupId));
-		const subEventIds = subEvents.map((e) => e.id);
-		if (subEventIds.length > 0) {
-			const [match] = await db
-				.select({ id: entrants.id })
-				.from(entrants)
-				.where(
-					and(
-						inArray(entrants.eventId, subEventIds),
-						eq(entrants.competitorNumber, input.competitorNumber),
-					),
-				)
-				.limit(1);
-			if (match) {
-				targetEntrantId = match.id;
-			}
-		}
+	if (!canReportDropAt(access, input.timingPointId)) {
+		throw new ForbiddenError("You are not assigned to report drops here");
 	}
 
-	if (!targetEntrantId) throw new Error("Entrant not found");
-
-	const [ent] = await db
-		.select()
-		.from(entrants)
-		.where(eq(entrants.id, targetEntrantId));
-
+	const ent = input.entrantId
+		? await findEntrantInEventGroup(input.eventGroupId, input.entrantId)
+		: input.competitorNumber
+			? await findEntrantByNumber(input.eventGroupId, input.competitorNumber)
+			: undefined;
 	if (!ent) throw new Error("Entrant not found");
 
 	let courseSplitId: string | null = null;
 	if (input.timingPointId) {
-		const [subEvent] = await db
-			.select()
-			.from(events)
-			.where(eq(events.id, ent.eventId));
-
-		if (subEvent) {
-			const [cs] = await db
-				.select()
-				.from(courseSplits)
-				.where(
-					and(
-						eq(courseSplits.courseId, subEvent.courseId),
-						eq(courseSplits.timingPointId, input.timingPointId),
-					),
-				)
-				.limit(1);
-			if (cs) {
-				courseSplitId = cs.id;
-			}
-		}
+		const [cs] = await db
+			.select({ id: courseSplits.id })
+			.from(courseSplits)
+			.innerJoin(events, eq(events.courseId, courseSplits.courseId))
+			.innerJoin(timingPoints, eq(courseSplits.timingPointId, timingPoints.id))
+			.where(
+				and(
+					eq(events.id, ent.eventId),
+					eq(courseSplits.timingPointId, input.timingPointId),
+					eq(timingPoints.organizationId, access.organizationId),
+				),
+			)
+			.limit(1);
+		courseSplitId = cs?.id ?? null;
 	}
 
 	if (input.dropKind === "dnf") {
-		// Stopped safely at station custody
-		await db
-			.update(entrants)
-			.set({
-				status: "dnf",
-				droppedSplitId: courseSplitId ?? ent.droppedSplitId,
-				dropReason: input.dropReason,
-			})
-			.where(eq(entrants.id, targetEntrantId));
+		await db.transaction(async (tx) => {
+			await tx
+				.update(entrants)
+				.set({
+					status: "dnf",
+					droppedSplitId: courseSplitId ?? ent.droppedSplitId,
+					dropReason: input.dropReason,
+				})
+				.where(eq(entrants.id, ent.id));
 
-		// If courseSplitId is known, mark scored_split_times stoppedHere = true
-		if (courseSplitId) {
-			await db
-				.update(scoredSplitTimes)
-				.set({ stoppedHere: true, updatedAt: new Date() })
-				.where(
-					and(
-						eq(scoredSplitTimes.entrantId, targetEntrantId),
-						eq(scoredSplitTimes.courseSplitId, courseSplitId),
-					),
-				);
-		}
-
+			if (courseSplitId) {
+				await tx
+					.update(scoredSplitTimes)
+					.set({ stoppedHere: true, updatedAt: new Date() })
+					.where(
+						and(
+							eq(scoredSplitTimes.entrantId, ent.id),
+							eq(scoredSplitTimes.courseSplitId, courseSplitId),
+						),
+					);
+			}
+		});
 		return { success: true, status: "dnf", dropKind: "dnf" };
 	}
 
-	if (input.dropKind === "retired") {
-		// Retired on course between checkpoints
-		await db
-			.update(entrants)
-			.set({
-				status: "retired",
-				dropLocationDescription:
-					input.dropLocationDescription ||
-					"Withdrew on course between checkpoints",
-				dropReason: input.dropReason,
-			})
-			.where(eq(entrants.id, targetEntrantId));
-
-		return { success: true, status: "retired", dropKind: "retired" };
-	}
-
-	throw new Error(`Invalid drop kind: ${input.dropKind}`);
+	await db
+		.update(entrants)
+		.set({
+			status: "retired",
+			dropLocationDescription:
+				input.dropLocationDescription ||
+				"Withdrew on course between checkpoints",
+			dropReason: input.dropReason,
+		})
+		.where(eq(entrants.id, ent.id));
+	return { success: true, status: "retired", dropKind: "retired" };
 }
 
 /**

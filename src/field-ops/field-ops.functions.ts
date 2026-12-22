@@ -1,4 +1,3 @@
-import { notFound } from "@tanstack/solid-router";
 import { createServerFn } from "@tanstack/solid-start";
 import { authMiddleware } from "../auth/middleware";
 import {
@@ -27,56 +26,43 @@ import {
 	stationParams,
 } from "./field-ops.shared";
 
-// ============================================================================
-// QUERIES
-// ============================================================================
-
 export const getAllStationsCustody = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
 	.validator(eventGroupSlugParams)
-	.handler(async ({ data }) => {
-		const result = await getAllStationsCustodyData(
-			data.slug,
-			data.eventGroupSlug,
-		);
-		if (!result) throw notFound();
-		return result;
-	});
+	.handler(({ context, data }) =>
+		getAllStationsCustodyData(context.viewer, data.slug, data.eventGroupSlug),
+	);
 
 export const getFieldLogger = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
 	.validator(eventGroupSlugParams)
-	.handler(async ({ data }) => {
-		const result = await getFieldLoggerData(data.slug, data.eventGroupSlug);
-		if (!result) throw notFound();
-		return result;
-	});
+	.handler(({ context, data }) =>
+		getFieldLoggerData(context.viewer, data.slug, data.eventGroupSlug),
+	);
 
 export const getStationCrossCheck = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
 	.validator(stationParams)
-	.handler(async ({ data }) => {
-		const result = await getStationCrossCheckData(
+	.handler(({ context, data }) =>
+		getStationCrossCheckData(
+			context.viewer,
 			data.slug,
 			data.eventGroupSlug,
 			data.timingPointId,
-		);
-		if (!result) throw notFound();
-		return result;
-	});
+		),
+	);
 
 export const getNetControlSar = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
 	.validator(sarParams)
-	.handler(async ({ data }) => {
-		const result = await getNetControlSarData(
+	.handler(({ context, data }) =>
+		getNetControlSarData(
+			context.viewer,
 			data.slug,
 			data.eventGroupSlug,
 			data.eventId,
-		);
-		if (!result) throw notFound();
-		return result;
-	});
+		),
+	);
 
 export const getEmergencyDossier = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
@@ -92,23 +78,13 @@ export const getEmergencyDossier = createServerFn({ method: "GET" })
 export const getRawTimingStream = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
 	.validator(rawStreamParams)
-	.handler(async ({ data }) => {
-		const result = await getRawTimingStreamData(
-			data.slug,
-			data.eventGroupSlug,
-			{
-				status: data.status,
-				limit: data.limit,
-				offset: data.offset,
-			},
-		);
-		if (!result) throw notFound();
-		return result;
-	});
-
-// ============================================================================
-// MUTATIONS
-// ============================================================================
+	.handler(({ context, data }) =>
+		getRawTimingStreamData(context.viewer, data.slug, data.eventGroupSlug, {
+			status: data.status,
+			limit: data.limit,
+			offset: data.offset,
+		}),
+	);
 
 export const recordSplit = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])

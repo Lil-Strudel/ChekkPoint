@@ -59,7 +59,6 @@ export const recordStationSplitInput = z.object({
 		.transform((val) => (typeof val === "string" ? new Date(val) : val)),
 	source: timingSourceSchema.default("manual_web_entry"),
 	sourceDeviceId: z.string().optional(),
-	recordedByPersonId: z.string().uuid().optional(),
 	syncBatchId: z.string().uuid().optional(),
 	clientPunchId: z.string().min(1).max(100).optional(),
 	withPacer: z.boolean().default(false),
