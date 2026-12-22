@@ -15,6 +15,7 @@ import {
 	recordQuickAction,
 } from "~/field-ops/field-ops.functions";
 import type { StationEntrantCard } from "~/field-ops/field-ops.shared";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/stations/$timingPointId",
@@ -48,6 +49,7 @@ function formatTimeOnly(time: Date | string | null | undefined): string {
 }
 
 function StationCrossCheckBoardPage() {
+	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
 	const router = useRouter();

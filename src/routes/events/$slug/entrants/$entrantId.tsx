@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { getPublicEntrantTelemetryFn } from "~/audit/audit.functions";
 import EntrantTelemetryView from "~/components/EntrantTelemetryView";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute("/events/$slug/entrants/$entrantId")({
 	loader: ({ params }) =>
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/events/$slug/entrants/$entrantId")({
 });
 
 function CanonicalEntrantTelemetryPage() {
+	useAutoRefresh(30_000);
 	const params = Route.useParams();
 
 	return (

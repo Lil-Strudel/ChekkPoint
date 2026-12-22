@@ -4,6 +4,7 @@ import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { getAllStationsCustody } from "~/field-ops/field-ops.functions";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/stations/",
@@ -16,6 +17,7 @@ export const Route = createFileRoute(
 });
 
 function AllStationsCustodyPage() {
+	useAutoRefresh(15_000);
 	const stations = Route.useLoaderData();
 	const params = Route.useParams();
 

@@ -5,6 +5,7 @@ import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { formatDay } from "~/orgs/format";
 import { getWeekendHubOverview } from "~/race-control/race-control.functions";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/",
@@ -24,6 +25,7 @@ function formatElapsedSeconds(seconds: number): string {
 }
 
 function WeekendOverviewReadinessTab() {
+	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
 

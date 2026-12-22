@@ -18,6 +18,7 @@ import type {
 	SarStage1Alert,
 	SarStage2Alert,
 } from "~/field-ops/field-ops.shared";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId/sar",
@@ -42,6 +43,7 @@ function formatDurationHms(seconds: number): string {
 }
 
 function SubEventLiveProgressSarPage() {
+	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
 

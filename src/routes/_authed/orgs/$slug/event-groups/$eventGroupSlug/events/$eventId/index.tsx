@@ -16,6 +16,7 @@ import {
 	tsdGenerateIntervalsFn,
 	tsdToggleSecretCheckpointsFn,
 } from "~/race-control/race-control.functions";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId/",
@@ -39,6 +40,7 @@ function formatElapsed(seconds: number): string {
 }
 
 function SubEventOverviewGunStartTab() {
+	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
 	const router = useRouter();
 

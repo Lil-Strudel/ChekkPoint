@@ -8,6 +8,7 @@ import { Card } from "~/components/ui/card";
 import { formatStartsIn } from "~/lib/events";
 import { getPublicHomeData } from "~/public/public.functions";
 import { DISCIPLINE_META } from "~/public/public.shared";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute("/")({
 	loader: () => getPublicHomeData(),
@@ -51,6 +52,7 @@ const personaCallouts = [
 ] as const;
 
 function HomePortal() {
+	useAutoRefresh(30_000);
 	const data = Route.useLoaderData();
 	const now = () => new Date(data().nowIso);
 

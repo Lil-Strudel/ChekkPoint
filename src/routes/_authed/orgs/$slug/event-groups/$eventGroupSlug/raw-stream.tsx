@@ -19,6 +19,7 @@ import {
 } from "~/field-ops/field-ops.functions";
 import type { SubSplitKind, TimingSource } from "~/field-ops/field-ops.shared";
 import { z } from "zod";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 const rawStreamSearchSchema = z.object({
 	status: z.string().optional(),
@@ -50,6 +51,7 @@ const STATUS_BADGE_VARIANTS: Record<string, "forest" | "clay" | "sage" | "destru
 };
 
 function RawTimingStreamPage() {
+	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
 	const search = Route.useSearch();

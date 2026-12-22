@@ -16,6 +16,7 @@ import {
 import { getPublicEventGroupBySlug } from "~/public/public.functions";
 import { DISCIPLINE_META } from "~/public/public.shared";
 import { getStaffPortalBridge } from "~/race-control/race-control.functions";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute("/events/$slug")({
 	loader: async ({ params }) => {
@@ -41,6 +42,7 @@ const subNavItems = [
 ] as const;
 
 function EventGroupLayout() {
+	useAutoRefresh(30_000);
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
 
