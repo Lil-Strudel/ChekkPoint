@@ -26,6 +26,11 @@ import {
 } from "../db/schema";
 import { canViewMedicalData } from "../race-control/race-control.shared";
 import {
+	type FieldActor,
+	getActorAccess,
+	sessionActor,
+} from "./field-device.server";
+import {
 	type CourseSegmentFunnel,
 	calculateDwellSeconds,
 	calculateSegmentPaceSecondsPerKm,
@@ -1153,11 +1158,10 @@ export async function getRawTimingStreamData(
  * Handles 30-second cluster deduplication, dwell time, segment pace, and TSD regularity penalties.
  */
 export async function recordStationSplit(
-	viewer: Viewer,
+	actor: FieldActor,
 	input: RecordStationSplitInput,
 ) {
-	// Access check
-	const access = await getEventGroupAccess(viewer, input.eventGroupId);
+	const access = await getActorAccess(actor, input.eventGroupId);
 	if (!access) {
 		throw new ForbiddenError("You do not have access to this event group");
 	}
@@ -1244,8 +1248,11 @@ export async function recordStationSplit(
 				subSplitKind: input.subSplitKind,
 				recordedTimeUtc: recordedTime,
 				source: input.source as TimingSource,
-				sourceDeviceId: input.sourceDeviceId ?? null,
-				recordedByPersonId: viewer.person?.id ?? null,
+				sourceDeviceId:
+					input.sourceDeviceId ??
+					(actor.kind === "grant" ? actor.grant.id : null),
+				recordedByPersonId: actor.personId,
+				sourceOperator: input.sourceOperator ?? null,
 				syncBatchId: input.syncBatchId ?? null,
 				withPacer: input.withPacer,
 				clientPunchId: input.clientPunchId ?? null,
@@ -1507,7 +1514,7 @@ export async function recordQuickStationAction(
 	if (!ent) throw new Error("Entrant not found");
 
 	if (input.action === "record_in" || input.action === "record_out") {
-		return recordStationSplit(viewer, {
+		return recordStationSplit(sessionActor(viewer), {
 			eventGroupId: input.eventGroupId,
 			competitorNumber: ent.competitorNumber,
 			timingPointCode: tp.code,
@@ -1518,7 +1525,7 @@ export async function recordQuickStationAction(
 		});
 	}
 
-	return reportRunnerDrop(viewer, {
+	return reportRunnerDrop(sessionActor(viewer), {
 		eventGroupId: input.eventGroupId,
 		entrantId: ent.id,
 		timingPointId: tp.id,
@@ -1565,10 +1572,10 @@ async function findEntrantByNumber(
  * Distinguishes 'dnf' (stopped safely at station custody) vs 'retired' (on course between checkpoints).
  */
 export async function reportRunnerDrop(
-	viewer: Viewer,
+	actor: FieldActor,
 	input: ReportRunnerDropInput,
 ) {
-	const access = await getEventGroupAccess(viewer, input.eventGroupId);
+	const access = await getActorAccess(actor, input.eventGroupId);
 	if (!access) {
 		throw new ForbiddenError("You do not have access to this event group");
 	}
@@ -1680,7 +1687,7 @@ export async function ingestMt63RadioBlock(
 				),
 			);
 
-			await recordStationSplit(viewer, {
+			await recordStationSplit(sessionActor(viewer), {
 				eventGroupId: input.eventGroupId,
 				competitorNumber: punch.competitorNumber,
 				timingPointCode: stationCode,
@@ -1715,7 +1722,7 @@ export async function simulateHardwarePulse(
 	viewer: Viewer,
 	input: SimulateTestPulseInput,
 ) {
-	return recordStationSplit(viewer, {
+	return recordStationSplit(sessionActor(viewer), {
 		eventGroupId: input.eventGroupId,
 		competitorNumber: input.competitorNumber,
 		timingPointCode: input.timingPointCode,

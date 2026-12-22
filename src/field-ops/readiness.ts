@@ -106,3 +106,50 @@ export function storageCheck(
 			: "The browser may clear saved data when the device runs low on space.",
 	};
 }
+
+export function deviceAccessCheck(
+	status: "none" | "ok" | "expiring" | "expired" | "revoked",
+	expiresAt: string | null,
+	formatDate: (iso: string) => string,
+): ReadinessCheck {
+	const label = "Station access on this device";
+	switch (status) {
+		case "ok":
+			return {
+				id: "device",
+				label,
+				state: "ok",
+				detail: `Records without signing in until ${formatDate(expiresAt ?? "")}.`,
+			};
+		case "expiring":
+			return {
+				id: "device",
+				label,
+				state: "warn",
+				detail: `Ends ${formatDate(expiresAt ?? "")}. Ask the organizer to extend it if the race runs past then.`,
+			};
+		case "expired":
+			return {
+				id: "device",
+				label,
+				state: "fail",
+				detail:
+					"Access has ended. Times recorded now stay on this device until someone signs in.",
+			};
+		case "revoked":
+			return {
+				id: "device",
+				label,
+				state: "fail",
+				detail:
+					"The organizer removed this device. Times recorded now stay on this device until someone signs in.",
+			};
+		case "none":
+			return {
+				id: "device",
+				label,
+				state: "fail",
+				detail: "Set this device up for your station while you have signal.",
+			};
+	}
+}

@@ -1,7 +1,15 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/solid-router";
-import { onMount } from "solid-js";
+import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { FieldDeviceDetails } from "~/components/FieldDeviceDetails";
+import { FieldOperatorDialog } from "~/components/FieldOperatorDialog";
 import { ReadinessPill, useFieldReadiness } from "~/components/FieldReadiness";
 import { FieldUpdateBanner } from "~/components/FieldUpdateBanner";
+import { Button } from "~/components/ui/button";
+import {
+	device,
+	loadDevice,
+	refreshDeviceGrant,
+} from "~/field-ops/device-state";
 import { startPwa } from "~/pwa/pwa";
 
 export const Route = createFileRoute("/field")({
@@ -12,12 +20,24 @@ export const Route = createFileRoute("/field")({
 });
 
 function FieldLayout() {
-	onMount(startPwa);
+	const [operatorOpen, setOperatorOpen] = createSignal(false);
+	const pendingWrites = () => 0;
+
+	onMount(() => {
+		startPwa();
+		void loadDevice().then(refreshDeviceGrant);
+		const onOnline = () => void refreshDeviceGrant();
+		window.addEventListener("online", onOnline);
+		onCleanup(() => window.removeEventListener("online", onOnline));
+	});
+
 	const readiness = useFieldReadiness();
+
+	const needsOperator = () => Boolean(device() && !device()?.operator);
 
 	return (
 		<div class="flex h-dvh flex-col overflow-hidden">
-			<FieldUpdateBanner pendingWrites={0} />
+			<FieldUpdateBanner pendingWrites={pendingWrites()} />
 			<header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4">
 				<Link to="/field" class="flex items-center gap-2 text-foreground">
 					<svg class="h-5 w-6" viewBox="0 0 38 30" aria-hidden="true">
@@ -26,14 +46,39 @@ function FieldLayout() {
 					</svg>
 					<span class="font-display text-xl">Field</span>
 				</Link>
-				<ReadinessPill
-					checks={readiness.checks()}
-					overall={readiness.overall()}
-				/>
+				<div class="flex items-center gap-2">
+					<Show when={device()?.operator}>
+						{(operator) => (
+							<Button
+								variant="ghost"
+								size="sm"
+								class="hidden sm:inline-flex"
+								onClick={() => setOperatorOpen(true)}
+							>
+								{operator().name}
+							</Button>
+						)}
+					</Show>
+					<ReadinessPill
+						checks={readiness.checks()}
+						overall={readiness.overall()}
+					>
+						<FieldDeviceDetails
+							pendingWrites={pendingWrites()}
+							onChangeOperator={() => setOperatorOpen(true)}
+						/>
+					</ReadinessPill>
+				</div>
 			</header>
 			<div class="flex-1 overflow-y-auto">
 				<Outlet />
 			</div>
+			<FieldOperatorDialog
+				open={operatorOpen() || needsOperator()}
+				onOpenChange={setOperatorOpen}
+				staff={[]}
+				required={needsOperator()}
+			/>
 		</div>
 	);
 }

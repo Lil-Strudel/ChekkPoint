@@ -227,6 +227,10 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<ReadinessPill>`, `<ReadinessList>`, `<AppVersion>` | `FieldReadiness.tsx` | `ui/button.tsx`, `ui/sheet.tsx` | Field app offline status: header pill (green/clay/destructive dot) opening a sheet of readiness checks, install help and build version. `useFieldReadiness()` builds the checks. |
 | `<FieldInstallHelp>` | `FieldInstallHelp.tsx` | `ui/button.tsx`, `ui/alert.tsx` | Add-to-home-screen help per platform (install prompt, iOS Share steps, Android menu steps) and a "Protect storage" request. Hidden once installed. |
 | `<FieldUpdateBanner>` | `FieldUpdateBanner.tsx` | `ui/button.tsx` | "New version ready" bar; the update button stays disabled while writes are waiting to sync. |
+| `<PersonalDeviceSetup>`, `<JoinStationSetup>`, `<StationLinkHelp>` | `FieldDeviceSetup.tsx` | `Card`, `ToggleGroup`, `FormField` | Field device setup: a signed-in staff member prepares their phone for an event, or a shared device joins through a station link. |
+| `<FieldDeviceDetails>`, `<FieldStationPicker>` | `FieldDeviceDetails.tsx` | `Badge`, `ToggleGroup`, `Button` | The device's event, operator, access expiry and "remove access"; station choice for multi-station devices. |
+| `<FieldOperatorDialog>` | `FieldOperatorDialog.tsx` | `ui/dialog.tsx` | "Who's recording?" shift change, offline, with an optional station PIN. |
+| `<FieldDevicesCard>` | `FieldDevicesCard.tsx` | `Card`, `Dialog`, `ToggleGroup` | Organizer view of station links (with QR code via `uqr`) and recording devices, each revocable. |
 
 ### Nav Link Design Rationale
 Header navigation in `Header.tsx` preserves `.nav-link` with its sliding 1.5px forest underline transition (`::after`, `scaleX` 0→1) rather than stock button pills. This directly matches the starlink.com editorial design ethos established in ChekkPoint's foundations.

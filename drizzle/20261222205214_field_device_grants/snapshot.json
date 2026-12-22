@@ -1,0 +1,957 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "73a9eb23-43a6-404f-9a00-6a3b4f90fd78",
+  "prevIds": [
+    "1d8b9f7e-857d-4ca2-bb06-060982b87d2f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "field_device_kind"
+      ],
+      "writes": [
+        "s|enum|public.field_device_kind",
+        "n|enum|public.field_device_kind",
+        "e|enum|public.field_device_kind",
+        "n|type|public.field_device_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_device_grants"
+      ],
+      "writes": [
+        "s|tbl|public.field_device_grants",
+        "n|tbl|public.field_device_grants",
+        "e|tbl|public.field_device_grants",
+        "n|rel|public.field_device_grants",
+        "n|type|public.field_device_grants",
+        "n|rel|public.field_device_grants_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.field_device_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_join_links"
+      ],
+      "writes": [
+        "s|tbl|public.field_join_links",
+        "n|tbl|public.field_join_links",
+        "e|tbl|public.field_join_links",
+        "n|rel|public.field_join_links",
+        "n|type|public.field_join_links",
+        "n|rel|public.field_join_links_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "raw_timing_events",
+        "source_operator"
+      ],
+      "writes": [
+        "s|col|public.raw_timing_events.source_operator",
+        "n|col|public.raw_timing_events.source_operator",
+        "e|col|public.raw_timing_events.source_operator"
+      ],
+      "reads": [
+        "n|tbl|public.raw_timing_events",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "field_device_grants",
+        "field_device_grants_token_hash_idx"
+      ],
+      "writes": [
+        "s|idx|public.field_device_grants_token_hash_idx",
+        "n|idx|public.field_device_grants_token_hash_idx",
+        "e|idx|public.field_device_grants_token_hash_idx",
+        "n|rel|public.field_device_grants_token_hash_idx"
+      ],
+      "reads": [
+        "n|tbl|public.field_device_grants",
+        "n|sch|public",
+        "n|col|public.field_device_grants.token_hash"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "field_device_grants",
+        "field_device_grants_event_group_idx"
+      ],
+      "writes": [
+        "s|idx|public.field_device_grants_event_group_idx",
+        "n|idx|public.field_device_grants_event_group_idx",
+        "e|idx|public.field_device_grants_event_group_idx",
+        "n|rel|public.field_device_grants_event_group_idx"
+      ],
+      "reads": [
+        "n|tbl|public.field_device_grants",
+        "n|sch|public",
+        "n|col|public.field_device_grants.event_group_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "field_join_links",
+        "field_join_links_code_hash_idx"
+      ],
+      "writes": [
+        "s|idx|public.field_join_links_code_hash_idx",
+        "n|idx|public.field_join_links_code_hash_idx",
+        "e|idx|public.field_join_links_code_hash_idx",
+        "n|rel|public.field_join_links_code_hash_idx"
+      ],
+      "reads": [
+        "n|tbl|public.field_join_links",
+        "n|sch|public",
+        "n|col|public.field_join_links.code_hash"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "field_join_links",
+        "field_join_links_event_group_idx"
+      ],
+      "writes": [
+        "s|idx|public.field_join_links_event_group_idx",
+        "n|idx|public.field_join_links_event_group_idx",
+        "e|idx|public.field_join_links_event_group_idx",
+        "n|rel|public.field_join_links_event_group_idx"
+      ],
+      "reads": [
+        "n|tbl|public.field_join_links",
+        "n|sch|public",
+        "n|col|public.field_join_links.event_group_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_device_grants"
+      ],
+      "writes": [
+        "s|fk|public.field_device_grants.field_device_grants_event_group_id_event_groups_id_fkey",
+        "n|fk|public.field_device_grants.field_device_grants_event_group_id_event_groups_id_fkey",
+        "e|fk|public.field_device_grants.field_device_grants_event_group_id_event_groups_id_fkey",
+        "n|con|public.field_device_grants.field_device_grants_event_group_id_event_groups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.field_device_grants",
+        "n|sch|public",
+        "n|tbl|public.event_groups",
+        "n|sch|public",
+        "n|col|public.field_device_grants.event_group_id",
+        "n|col|public.event_groups.id",
+        "e|uniqueness|public.event_groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_device_grants"
+      ],
+      "writes": [
+        "s|fk|public.field_device_grants.field_device_grants_person_id_people_id_fkey",
+        "n|fk|public.field_device_grants.field_device_grants_person_id_people_id_fkey",
+        "e|fk|public.field_device_grants.field_device_grants_person_id_people_id_fkey",
+        "n|con|public.field_device_grants.field_device_grants_person_id_people_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.field_device_grants",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.field_device_grants.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_device_grants"
+      ],
+      "writes": [
+        "s|fk|public.field_device_grants.field_device_grants_join_link_id_field_join_links_id_fkey",
+        "n|fk|public.field_device_grants.field_device_grants_join_link_id_field_join_links_id_fkey",
+        "e|fk|public.field_device_grants.field_device_grants_join_link_id_field_join_links_id_fkey",
+        "n|con|public.field_device_grants.field_device_grants_join_link_id_field_join_links_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.field_device_grants",
+        "n|sch|public",
+        "n|tbl|public.field_join_links",
+        "n|sch|public",
+        "n|col|public.field_device_grants.join_link_id",
+        "n|col|public.field_join_links.id",
+        "e|uniqueness|public.field_join_links.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_device_grants"
+      ],
+      "writes": [
+        "s|fk|public.field_device_grants.field_device_grants_created_by_person_id_people_id_fkey",
+        "n|fk|public.field_device_grants.field_device_grants_created_by_person_id_people_id_fkey",
+        "e|fk|public.field_device_grants.field_device_grants_created_by_person_id_people_id_fkey",
+        "n|con|public.field_device_grants.field_device_grants_created_by_person_id_people_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.field_device_grants",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.field_device_grants.created_by_person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_join_links"
+      ],
+      "writes": [
+        "s|fk|public.field_join_links.field_join_links_event_group_id_event_groups_id_fkey",
+        "n|fk|public.field_join_links.field_join_links_event_group_id_event_groups_id_fkey",
+        "e|fk|public.field_join_links.field_join_links_event_group_id_event_groups_id_fkey",
+        "n|con|public.field_join_links.field_join_links_event_group_id_event_groups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.field_join_links",
+        "n|sch|public",
+        "n|tbl|public.event_groups",
+        "n|sch|public",
+        "n|col|public.field_join_links.event_group_id",
+        "n|col|public.event_groups.id",
+        "e|uniqueness|public.event_groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "field_join_links"
+      ],
+      "writes": [
+        "s|fk|public.field_join_links.field_join_links_created_by_person_id_people_id_fkey",
+        "n|fk|public.field_join_links.field_join_links_created_by_person_id_people_id_fkey",
+        "e|fk|public.field_join_links.field_join_links_created_by_person_id_people_id_fkey",
+        "n|con|public.field_join_links.field_join_links_created_by_person_id_people_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.field_join_links",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.field_join_links.created_by_person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "field_device_grants",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "field_join_links",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "field_device_kind",
+        "values": [
+          "personal",
+          "station"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "event_group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "kind",
+        "type": "field_device_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "timing_point_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "join_link_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "created_by_person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "revoked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "last_seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "event_group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "timing_point_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "code_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "pin_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "created_by_person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "revoked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "raw_timing_events",
+        "name": "source_operator",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "field_device_grants_token_hash_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "token_hash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "field_device_grants_event_group_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "event_group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "field_join_links_code_hash_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code_hash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "field_join_links_event_group_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "event_group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "field_device_grants_event_group_id_event_groups_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "event_group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "event_groups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "field_device_grants_person_id_people_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "field_device_grants_join_link_id_field_join_links_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "join_link_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "field_join_links",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "field_device_grants_created_by_person_id_people_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by_person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "field_join_links_event_group_id_event_groups_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "event_group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "event_groups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "field_join_links_created_by_person_id_people_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by_person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_device_grants",
+        "name": "field_device_grants_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "field_join_links",
+        "name": "field_join_links_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

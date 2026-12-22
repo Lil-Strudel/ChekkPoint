@@ -461,6 +461,86 @@ export const eventGroupStaffTimingPoints = pgTable(
 	],
 );
 
+export const fieldDeviceKindEnum = pgEnum("field_device_kind", [
+	"personal", // A staff member's own phone, prepared while signed in
+	"station", // A shared station device, joined through a station link
+]);
+
+/**
+ * Station links an organizer shares so a shared device can join a station
+ * without a personal account. Each device that joins gets its own grant.
+ */
+export const fieldJoinLinks = pgTable(
+	"field_join_links",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		eventGroupId: uuid("event_group_id")
+			.references(() => eventGroups.id, { onDelete: "cascade" })
+			.notNull(),
+		label: text("label").notNull(),
+		timingPointIds: uuid("timing_point_ids").array().notNull(),
+		codeHash: text("code_hash").notNull(),
+		pinHash: text("pin_hash"),
+		createdByPersonId: uuid("created_by_person_id").references(
+			() => people.id,
+			{ onDelete: "set null" },
+		),
+		expiresAt: timestamp("expires_at", {
+			withTimezone: true,
+			mode: "date",
+		}).notNull(),
+		revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+		createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+			.defaultNow()
+			.notNull(),
+	},
+	(t) => [
+		uniqueIndex("field_join_links_code_hash_idx").on(t.codeHash),
+		index("field_join_links_event_group_idx").on(t.eventGroupId),
+	],
+);
+
+/**
+ * A device allowed to record at some timing points of one event group without
+ * a live session, so recording keeps working offline after the session expires.
+ */
+export const fieldDeviceGrants = pgTable(
+	"field_device_grants",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		eventGroupId: uuid("event_group_id")
+			.references(() => eventGroups.id, { onDelete: "cascade" })
+			.notNull(),
+		kind: fieldDeviceKindEnum("kind").notNull(),
+		label: text("label").notNull(),
+		timingPointIds: uuid("timing_point_ids").array().notNull(),
+		tokenHash: text("token_hash").notNull(),
+		personId: uuid("person_id").references(() => people.id, {
+			onDelete: "set null",
+		}),
+		joinLinkId: uuid("join_link_id").references(() => fieldJoinLinks.id, {
+			onDelete: "set null",
+		}),
+		createdByPersonId: uuid("created_by_person_id").references(
+			() => people.id,
+			{ onDelete: "set null" },
+		),
+		expiresAt: timestamp("expires_at", {
+			withTimezone: true,
+			mode: "date",
+		}).notNull(),
+		revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+		lastSeenAt: timestamp("last_seen_at", { withTimezone: true, mode: "date" }),
+		createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+			.defaultNow()
+			.notNull(),
+	},
+	(t) => [
+		uniqueIndex("field_device_grants_token_hash_idx").on(t.tokenHash),
+		index("field_device_grants_event_group_idx").on(t.eventGroupId),
+	],
+);
+
 /**
  * Entrants: The scored competitive unit.
  * 'competitorNumber' is abstracted: rendered dynamically as "Bib #" (running),
@@ -559,6 +639,7 @@ export const rawTimingEvents = pgTable(
 			() => people.id,
 			{ onDelete: "set null" },
 		), // Null for unattended sources; radio operator handles go in rawPayload
+		sourceOperator: text("source_operator"), // Name typed or picked on a shared station device
 		syncBatchId: uuid("sync_batch_id"), // Identifies batch import operations from offline caches
 
 		withPacer: boolean("with_pacer").default(false).notNull(),
@@ -928,6 +1009,8 @@ export type OrganizationMember = InferSelectModel<typeof organizationMembers>;
 
 export type StaffRole = (typeof staffRoleEnum.enumValues)[number];
 export type EventGroupStaff = InferSelectModel<typeof eventGroupStaff>;
+export type FieldDeviceGrant = InferSelectModel<typeof fieldDeviceGrants>;
+export type FieldJoinLink = InferSelectModel<typeof fieldJoinLinks>;
 export type NewEventGroupStaff = InferInsertModel<typeof eventGroupStaff>;
 
 export type Entrant = InferSelectModel<typeof entrants>;

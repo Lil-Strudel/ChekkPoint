@@ -7,9 +7,11 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "~/components/ui/sheet";
+import { device, deviceLoaded, grantStatus } from "~/field-ops/device-state";
 import {
 	appFilesCheck,
 	type CheckState,
+	deviceAccessCheck,
 	homeScreenCheck,
 	overallReadiness,
 	type ReadinessCheck,
@@ -25,6 +27,7 @@ import {
 	offlineShell,
 	storageEstimate,
 } from "~/pwa/pwa";
+import { formatGrantDate } from "./FieldDeviceDetails";
 import { FieldInstallHelp } from "./FieldInstallHelp";
 
 export function useFieldReadiness(
@@ -35,6 +38,15 @@ export function useFieldReadiness(
 		appFilesCheck(offlineShell()),
 		homeScreenCheck(isStandalone(), platform),
 		storageCheck(isStoragePersisted(), isStandalone()),
+		...(deviceLoaded()
+			? [
+					deviceAccessCheck(
+						grantStatus(device()),
+						device()?.grant.expiresAt ?? null,
+						formatGrantDate,
+					),
+				]
+			: []),
 		...extraChecks(),
 	]);
 	const overall = createMemo(() => overallReadiness(checks()));

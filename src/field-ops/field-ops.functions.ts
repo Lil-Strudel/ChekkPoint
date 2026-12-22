@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/solid-start";
 import { authMiddleware } from "../auth/middleware";
+import { sessionActor } from "./field-device.server";
 import {
 	getAllStationsCustodyData,
 	getEntrantEmergencyDossier,
@@ -89,7 +90,9 @@ export const getRawTimingStream = createServerFn({ method: "GET" })
 export const recordSplit = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(recordStationSplitInput)
-	.handler(({ context, data }) => recordStationSplit(context.viewer, data));
+	.handler(({ context, data }) =>
+		recordStationSplit(sessionActor(context.viewer), data),
+	);
 
 export const recordQuickAction = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
@@ -101,7 +104,9 @@ export const recordQuickAction = createServerFn({ method: "POST" })
 export const recordDrop = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(reportRunnerDropInput)
-	.handler(({ context, data }) => reportRunnerDrop(context.viewer, data));
+	.handler(({ context, data }) =>
+		reportRunnerDrop(sessionActor(context.viewer), data),
+	);
 
 export const ingestMt63Block = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])

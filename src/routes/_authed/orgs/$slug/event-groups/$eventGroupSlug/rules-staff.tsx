@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
+import { FieldDevicesCard } from "~/components/FieldDevicesCard";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -121,22 +122,6 @@ function DisciplineRulesStaffMatrixTab() {
 		null,
 	);
 	const [selectedPointId, setSelectedPointId] = createSignal<string>("");
-
-	// Copy link notification
-	const [copiedCode, setCopiedCode] = createSignal<string | null>(null);
-
-	const copyLoggerLink = (pointCode: string) => {
-		const { href } = router.buildLocation({
-			to: "/orgs/$slug/event-groups/$eventGroupSlug/logger",
-			params: { slug: params().slug, eventGroupSlug: params().eventGroupSlug },
-			search: { station: pointCode },
-		});
-		void navigator.clipboard.writeText(
-			new URL(href, window.location.origin).href,
-		);
-		setCopiedCode(pointCode);
-		setTimeout(() => setCopiedCode(null), 2500);
-	};
 
 	const handleSaveRules = async (e: Event) => {
 		e.preventDefault();
@@ -569,8 +554,8 @@ function DisciplineRulesStaffMatrixTab() {
 									Staff & Station Assignment Matrix
 								</CardTitle>
 								<CardDescription>
-									Roster race staff, assign station timing points, and generate
-									1-tap volunteer logger links.
+									Roster race staff and assign them to stations. Assigned staff
+									set up their own phones at /field.
 								</CardDescription>
 							</div>
 
@@ -673,8 +658,6 @@ function DisciplineRulesStaffMatrixTab() {
 															<div class="flex flex-col gap-2">
 																<For each={s.timingPoints}>
 																	{(point) => {
-																		const isCopied = () =>
-																			copiedCode() === point.code;
 																		return (
 																			<div class="flex items-center justify-between gap-2 rounded-lg bg-card border border-border/80 px-3 py-1.5 text-xs">
 																				<div class="flex items-center gap-2">
@@ -687,21 +670,6 @@ function DisciplineRulesStaffMatrixTab() {
 																				</div>
 
 																				<div class="flex items-center gap-2">
-																					<button
-																						type="button"
-																						onClick={() =>
-																							copyLoggerLink(point.code)
-																						}
-																						class="text-xs text-forest hover:underline inline-flex items-center gap-1 cursor-pointer tabular-nums"
-																						title="Copy 1-tap Station Volunteer Logger Link"
-																					>
-																						<span>
-																							{isCopied()
-																								? "✓ Copied!"
-																								: "📋 Copy Link"}
-																						</span>
-																					</button>
-
 																					<Show when={access().canManageStaff}>
 																						<button
 																							type="button"
@@ -733,6 +701,10 @@ function DisciplineRulesStaffMatrixTab() {
 							</Show>
 						</CardContent>
 					</Card>
+					<FieldDevicesCard
+						eventGroupId={group().id}
+						canManage={access().canManageStaff}
+					/>
 				</div>
 			</div>
 
