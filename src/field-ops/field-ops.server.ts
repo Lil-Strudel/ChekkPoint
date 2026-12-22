@@ -651,25 +651,6 @@ export async function getNetControlSarData(
 		.where(inArray(courseSplits.courseId, courseIds))
 		.orderBy(asc(courseSplits.sequenceOrder));
 
-	// Group unique checkpoint sequence
-	const orderedCheckpoints: Array<{
-		id: string;
-		name: string;
-		sequenceOrder: number;
-	}> = [];
-	const seenSplits = new Set<string>();
-
-	for (const s of allCourseSplits) {
-		if (!seenSplits.has(s.split.name)) {
-			seenSplits.add(s.split.name);
-			orderedCheckpoints.push({
-				id: s.split.id,
-				name: s.split.name,
-				sequenceOrder: s.split.sequenceOrder,
-			});
-		}
-	}
-
 	// Fetch entrants
 	const allEntrants = await db
 		.select({
@@ -827,48 +808,54 @@ export async function getNetControlSarData(
 	// Sort Stage 1 alerts by overdueSeconds desc (most overdue first)
 	stage1Overdue.sort((a, b) => b.overdueSeconds - a.overdueSeconds);
 
-	// Compute Course Segment Funnel
 	const funnel: CourseSegmentFunnel[] = [];
-	for (let i = 0; i < orderedCheckpoints.length - 1; i++) {
-		const fromCp = orderedCheckpoints[i];
-		const toCp = orderedCheckpoints[i + 1];
+	for (const subEvent of subEvents) {
+		const checkpoints = allCourseSplits
+			.filter((s) => s.split.courseId === subEvent.courseId)
+			.map((s) => s.split);
+		const onCourse = allEntrants.filter(
+			(row) =>
+				row.entrant.eventId === subEvent.id &&
+				row.entrant.status === "in_progress",
+		);
 
-		let entrantsBetweenCount = 0;
-		let entrantsInDestinationStationCount = 0;
+		for (let i = 0; i < checkpoints.length - 1; i++) {
+			const from = checkpoints[i];
+			const to = checkpoints[i + 1];
+			let entrantsBetweenCount = 0;
+			let entrantsInDestinationStationCount = 0;
 
-		for (const row of allEntrants) {
-			const ent = row.entrant;
-			if (ent.status !== "in_progress") continue;
+			for (const row of onCourse) {
+				const entSplits = splitsByEntrant.get(row.entrant.id) ?? [];
+				const leftFrom = entSplits.some(
+					(s) =>
+						s.courseSplit.id === from.id && s.splitTime.subSplitKind !== "in",
+				);
+				const reachedToIn = entSplits.some(
+					(s) =>
+						s.courseSplit.id === to.id && s.splitTime.subSplitKind === "in",
+				);
+				const leftTo = entSplits.some(
+					(s) =>
+						s.courseSplit.id === to.id && s.splitTime.subSplitKind !== "in",
+				);
 
-			const entSplits = splitsByEntrant.get(ent.id) ?? [];
-			const reachedFrom = entSplits.some(
-				(s) =>
-					s.courseSplit.name === fromCp.name &&
-					s.splitTime.subSplitKind !== "in",
-			);
-			const reachedToIn = entSplits.some(
-				(s) =>
-					s.courseSplit.name === toCp.name && s.splitTime.subSplitKind === "in",
-			);
-			const reachedToOut = entSplits.some(
-				(s) =>
-					s.courseSplit.name === toCp.name && s.splitTime.subSplitKind !== "in",
-			);
-
-			if (reachedToIn && !reachedToOut) {
-				entrantsInDestinationStationCount++;
-			} else if (reachedFrom && !reachedToIn && !reachedToOut) {
-				entrantsBetweenCount++;
+				if (reachedToIn && !leftTo) {
+					entrantsInDestinationStationCount++;
+				} else if (leftFrom && !reachedToIn && !leftTo) {
+					entrantsBetweenCount++;
+				}
 			}
-		}
 
-		funnel.push({
-			segmentIndex: i + 1,
-			fromCheckpointName: fromCp.name,
-			toCheckpointName: toCp.name,
-			entrantsBetweenCount,
-			entrantsInDestinationStationCount,
-		});
+			funnel.push({
+				segmentIndex: i + 1,
+				subEventName: subEvent.name,
+				fromCheckpointName: from.name,
+				toCheckpointName: to.name,
+				entrantsBetweenCount,
+				entrantsInDestinationStationCount,
+			});
+		}
 	}
 
 	return {

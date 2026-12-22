@@ -178,6 +178,11 @@ function CombinedNetControlSarPage() {
 							<For each={funnel()}>
 								{(seg) => (
 									<div class="space-y-1.5">
+										<Show when={seg.segmentIndex === 1}>
+											<h3 class="pt-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+												{seg.subEventName}
+											</h3>
+										</Show>
 										<div class="flex items-center justify-between text-xs font-semibold">
 											<div class="flex items-center gap-2">
 												<span class="size-2 rounded-full bg-forest" />
@@ -255,9 +260,10 @@ function CombinedNetControlSarPage() {
 						>
 							<For each={stage1()}>
 								{(alert) => (
-									<div
+									<button
+										type="button"
 										onClick={() => handleOpenDossier(alert.entrantId)}
-										class="rounded-xl border border-clay/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
+										class="block w-full text-left rounded-xl border border-clay/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
 									>
 										<div class="flex items-center justify-between">
 											<div class="flex items-center gap-2">
@@ -302,7 +308,7 @@ function CombinedNetControlSarPage() {
 												View Triage Dossier →
 											</span>
 										</div>
-									</div>
+									</button>
 								)}
 							</For>
 						</Show>
@@ -339,9 +345,10 @@ function CombinedNetControlSarPage() {
 						>
 							<For each={stage2()}>
 								{(alert) => (
-									<div
+									<button
+										type="button"
 										onClick={() => handleOpenDossier(alert.entrantId)}
-										class="rounded-xl border border-destructive/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
+										class="block w-full text-left rounded-xl border border-destructive/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
 									>
 										<div class="flex items-center justify-between">
 											<div class="flex items-center gap-2">
@@ -387,7 +394,7 @@ function CombinedNetControlSarPage() {
 												View Triage Dossier →
 											</span>
 										</div>
-									</div>
+									</button>
 								)}
 							</For>
 						</Show>

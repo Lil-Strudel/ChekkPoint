@@ -252,6 +252,7 @@ export interface StationCrossCheckData {
 
 export interface CourseSegmentFunnel {
 	segmentIndex: number;
+	subEventName: string;
 	fromCheckpointName: string;
 	toCheckpointName: string;
 	entrantsBetweenCount: number;
