@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import {
 	Sheet,
@@ -16,8 +15,6 @@ import {
 } from "~/field-ops/field-ops.functions";
 import type {
 	EntrantEmergencyDossier,
-	SarStage1Alert,
-	SarStage2Alert,
 } from "~/field-ops/field-ops.shared";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
@@ -376,7 +373,9 @@ function CombinedNetControlSarPage() {
 						when={dossier()}
 						fallback={
 							<div class="py-12 text-center text-xs text-muted-foreground">
-								Loading triage dossier...
+								{isLoadingDossier()
+									? "Loading triage dossier..."
+									: "Couldn't load this dossier. Close it and try again."}
 							</div>
 						}
 					>

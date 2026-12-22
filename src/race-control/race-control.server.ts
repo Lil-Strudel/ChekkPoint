@@ -1,14 +1,12 @@
 import "@tanstack/solid-start/server-only";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { z } from "zod";
-import { orgRolesCan, parseOrgRoles, type OrgRole } from "../auth/access";
+import { orgRolesCan, parseOrgRoles, } from "../auth/access";
 import { findOrCreatePerson } from "../auth/people.server";
 import {
 	ForbiddenError,
 	getEventGroupAccess,
-	requireOrgPermission,
-	type EventGroupAccess,
 } from "../auth/permissions.server";
 import type { Viewer } from "../auth/session.server";
 import { db } from "../db";
@@ -27,7 +25,6 @@ import {
 	people,
 	personExternalProfiles,
 	personHistoricalSummaries,
-	personRaceHistory,
 	scoredSplitTimes,
 	timingPoints,
 	type RulesConfig,
@@ -1083,6 +1080,11 @@ export async function checkXco80PercentPull(
 		.from(events)
 		.where(eq(events.id, input.eventId));
 	if (!event) throw new ForbiddenError("Event not found");
+
+	const access = await getEventGroupAccess(viewer, event.eventGroupId);
+	if (!access || !canManageRaceControl(access)) {
+		throw new ForbiddenError("Insufficient permissions to check lapped riders");
+	}
 
 	const cutoffThresholdSeconds = Math.round(input.leaderLapTimeSeconds * 0.8);
 
