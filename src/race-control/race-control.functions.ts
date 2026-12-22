@@ -9,6 +9,7 @@ import {
 	checkXco80PercentPull,
 	closeBackyardYard,
 	createSubEvent,
+	deleteSubEvent,
 	generateTsdIntervalStarts,
 	getDisciplineRulesAndStaffData,
 	getStaffPortalBridgeData,
@@ -30,6 +31,7 @@ import {
 	updateEventGroupRules,
 	updatePartialRulesConfig,
 	updateStaffRoles,
+	updateSubEvent,
 	verifyExternalProfile,
 } from "./race-control.server";
 import {
@@ -37,6 +39,7 @@ import {
 	backyardCloseYardInput,
 	checkInEntrantInput,
 	createSubEventInput,
+	deleteSubEventInput,
 	downhillGateReleaseInput,
 	downhillRedFlagHoldInput,
 	eventGroupSlugParams,
@@ -54,6 +57,7 @@ import {
 	updateEntrantWorkspaceInput,
 	updateEventGroupRulesInput,
 	updateStaffRolesInput,
+	updateSubEventInput,
 	verifyExternalProfileInput,
 	xcoCheckLappedPullInput,
 } from "./race-control.shared";
@@ -129,6 +133,16 @@ export const addSubEventFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(createSubEventInput)
 	.handler(({ context, data }) => createSubEvent(context.viewer, data));
+
+export const editSubEventFn = createServerFn({ method: "POST" })
+	.middleware([authMiddleware])
+	.validator(updateSubEventInput)
+	.handler(({ context, data }) => updateSubEvent(context.viewer, data));
+
+export const removeSubEventFn = createServerFn({ method: "POST" })
+	.middleware([authMiddleware])
+	.validator(deleteSubEventInput)
+	.handler(({ context, data }) => deleteSubEvent(context.viewer, data));
 
 // ============================================================================
 // SUB-EVENT WORKSPACE FUNCTIONS

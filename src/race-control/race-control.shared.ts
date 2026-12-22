@@ -174,17 +174,31 @@ export const resetEventGunInput = z.object({
 	eventId: z.string().uuid(),
 });
 
+const localStartTime = z
+	.string()
+	.regex(
+		/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/,
+		"Start time must be a local date and time (YYYY-MM-DDTHH:mm)",
+	);
+
 export const createSubEventInput = z.object({
 	eventGroupId: z.string().uuid(),
 	name: z.string().trim().min(1).max(80),
 	courseId: z.string().uuid(),
 	lapsRequired: z.number().int().positive().default(1),
-	scheduledStart: z
-		.string()
-		.regex(
-			/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/,
-			"Start time must be a local date and time (YYYY-MM-DDTHH:mm)",
-		),
+	scheduledStart: localStartTime,
+});
+
+export const updateSubEventInput = z.object({
+	eventId: z.string().uuid(),
+	name: z.string().trim().min(1).max(80),
+	courseId: z.string().uuid(),
+	lapsRequired: z.number().int().positive(),
+	scheduledStart: localStartTime,
+});
+
+export const deleteSubEventInput = z.object({
+	eventId: z.string().uuid(),
 });
 
 // ============================================================================

@@ -29,13 +29,14 @@ import {
 	scoredSplitTimes,
 	timingPoints,
 } from "../db/schema";
-import { zonedLocalToUtc } from "../lib/zoned-time";
+import { utcToZonedLocal, zonedLocalToUtc } from "../lib/zoned-time";
 import type {
 	assignStaffTimingPointInput,
 	backyardCloseYardInput,
 	CombinedCustodyCounts,
 	checkInEntrantInput,
 	createSubEventInput,
+	deleteSubEventInput,
 	downhillGateReleaseInput,
 	downhillRedFlagHoldInput,
 	fixedTimeRecordPartialLapInput,
@@ -51,6 +52,7 @@ import type {
 	updateEntrantWorkspaceInput,
 	updateEventGroupRulesInput,
 	updateStaffRolesInput,
+	updateSubEventInput,
 	verifyExternalProfileInput,
 	xcoCheckLappedPullInput,
 } from "./race-control.shared";
@@ -704,15 +706,19 @@ export async function createSubEvent(
 	input: z.infer<typeof createSubEventInput>,
 ) {
 	const access = await getEventGroupAccess(viewer, input.eventGroupId);
-	if (!access || !orgRolesCan(access.orgRoles, "eventGroup", "update")) {
+	if (!canEditSubEvents(viewer, access)) {
 		throw new ForbiddenError("Insufficient permissions to create sub-events");
 	}
 
 	const [group] = await db
-		.select({ timeZone: eventGroups.timeZone })
+		.select({
+			timeZone: eventGroups.timeZone,
+			organizationId: eventGroups.organizationId,
+		})
 		.from(eventGroups)
 		.where(eq(eventGroups.id, input.eventGroupId));
 	if (!group) throw new ForbiddenError("Event group not found");
+	await requireOrganizationCourse(group.organizationId, input.courseId);
 
 	const scheduledStartUtc = zonedLocalToUtc(
 		input.scheduledStart,
@@ -731,6 +737,86 @@ export async function createSubEvent(
 		.returning({ id: events.id });
 
 	return { success: true, eventId: created.id };
+}
+
+export async function updateSubEvent(
+	viewer: Viewer,
+	input: z.infer<typeof updateSubEventInput>,
+) {
+	const group = await requireSubEventEditor(viewer, input.eventId);
+	await requireOrganizationCourse(group.organizationId, input.courseId);
+	await db
+		.update(events)
+		.set({
+			name: input.name,
+			courseId: input.courseId,
+			lapsRequired: input.lapsRequired,
+			scheduledStart: zonedLocalToUtc(input.scheduledStart, group.timeZone),
+		})
+		.where(eq(events.id, input.eventId));
+	return { success: true };
+}
+
+export async function deleteSubEvent(
+	viewer: Viewer,
+	input: z.infer<typeof deleteSubEventInput>,
+) {
+	await requireSubEventEditor(viewer, input.eventId);
+	const [{ entrantCount }] = await db
+		.select({ entrantCount: sql<number>`count(*)::int` })
+		.from(entrants)
+		.where(eq(entrants.eventId, input.eventId));
+	// Entrants, and their splits, cascade with the event, so refuse rather than erase race data.
+	if (entrantCount > 0) {
+		throw new Error(
+			`Remove or move this sub-event's ${entrantCount} entrant${entrantCount === 1 ? "" : "s"} before deleting it.`,
+		);
+	}
+	await db.delete(events).where(eq(events.id, input.eventId));
+	return { success: true };
+}
+
+function canEditSubEvents(
+	viewer: Viewer,
+	access: Awaited<ReturnType<typeof getEventGroupAccess>>,
+) {
+	return (
+		access !== null &&
+		(viewer.user.role === "admin" ||
+			orgRolesCan(access.orgRoles, "eventGroup", "update"))
+	);
+}
+
+async function requireSubEventEditor(viewer: Viewer, eventId: string) {
+	const [row] = await db
+		.select({
+			eventGroupId: events.eventGroupId,
+			timeZone: eventGroups.timeZone,
+			organizationId: eventGroups.organizationId,
+		})
+		.from(events)
+		.innerJoin(eventGroups, eq(eventGroups.id, events.eventGroupId))
+		.where(eq(events.id, eventId));
+	if (!row) throw new ForbiddenError("Sub-event not found");
+	const access = await getEventGroupAccess(viewer, row.eventGroupId);
+	if (!canEditSubEvents(viewer, access)) {
+		throw new ForbiddenError("Insufficient permissions to change sub-events");
+	}
+	return row;
+}
+
+async function requireOrganizationCourse(
+	organizationId: string,
+	courseId: string,
+) {
+	const [course] = await db
+		.select({ id: courses.id })
+		.from(courses)
+		.where(
+			and(eq(courses.id, courseId), eq(courses.organizationId, organizationId)),
+		);
+	if (!course)
+		throw new ForbiddenError("Course belongs to another organization");
 }
 
 // ============================================================================
@@ -817,6 +903,10 @@ export async function getSubEventOverviewData(
 		event: {
 			...event,
 			scheduledStartIso: event.scheduledStart.toISOString(),
+			scheduledStartLocal: utcToZonedLocal(
+				event.scheduledStart,
+				group.timeZone,
+			),
 			actualStartIso: event.actualStart?.toISOString() ?? null,
 		},
 		custody,
@@ -825,6 +915,7 @@ export async function getSubEventOverviewData(
 			orgRoles: access.orgRoles,
 			staffRoles: access.staffRoles,
 			canManageRaceControl: canManageRaceControl(access),
+			canEditSubEvent: canEditSubEvents(viewer, access),
 		},
 	};
 }
