@@ -16,7 +16,7 @@ import {
 } from "../db/schema";
 import { auth } from "./auth.server";
 import { ForbiddenError } from "./permissions.server";
-import { type Viewer, loadAuthOptions } from "./session.server";
+import { loadAuthOptions, type Viewer } from "./session.server";
 
 export async function loadAccountOverview(viewer: Viewer) {
 	const headers = getRequestHeaders();
@@ -106,7 +106,10 @@ export async function loadAccountOverview(viewer: Viewer) {
 			.from(entrants)
 			.innerJoin(events, eq(events.id, entrants.eventId))
 			.innerJoin(eventGroups, eq(eventGroups.id, events.eventGroupId))
-			.innerJoin(organizations, eq(organizations.id, eventGroups.organizationId))
+			.innerJoin(
+				organizations,
+				eq(organizations.id, eventGroups.organizationId),
+			)
 			.where(eq(entrants.personId, viewer.person.id))
 			.orderBy(desc(events.scheduledStart));
 
@@ -142,7 +145,10 @@ export async function loadAccountOverview(viewer: Viewer) {
 			})
 			.from(eventGroupStaff)
 			.innerJoin(eventGroups, eq(eventGroups.id, eventGroupStaff.eventGroupId))
-			.innerJoin(organizations, eq(organizations.id, eventGroups.organizationId))
+			.innerJoin(
+				organizations,
+				eq(organizations.id, eventGroups.organizationId),
+			)
 			.where(eq(eventGroupStaff.personId, viewer.person.id))
 			.orderBy(desc(eventGroups.startDate));
 

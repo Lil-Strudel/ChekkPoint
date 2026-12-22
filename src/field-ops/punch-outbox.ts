@@ -20,9 +20,13 @@ export function loadPunches(eventGroupId: string): LocalPunch[] {
 	try {
 		const raw = localStorage.getItem(storageKey(eventGroupId));
 		if (!raw) return [];
-		const stored: Array<Omit<LocalPunch, "recordedTimeUtc"> & { recordedTimeUtc: string }> =
-			JSON.parse(raw);
-		return stored.map((p) => ({ ...p, recordedTimeUtc: new Date(p.recordedTimeUtc) }));
+		const stored: Array<
+			Omit<LocalPunch, "recordedTimeUtc"> & { recordedTimeUtc: string }
+		> = JSON.parse(raw);
+		return stored.map((p) => ({
+			...p,
+			recordedTimeUtc: new Date(p.recordedTimeUtc),
+		}));
 	} catch {
 		return [];
 	}

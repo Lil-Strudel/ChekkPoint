@@ -1,8 +1,14 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
-import { createSignal, onCleanup, For, Show } from "solid-js";
+import { createSignal, For, onCleanup, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import {
 	Popover,
 	PopoverContent,
@@ -45,7 +51,12 @@ function formatDwellHms(seconds: number | null | undefined): string {
 function formatTimeOnly(time: Date | string | null | undefined): string {
 	if (!time) return "—";
 	const d = new Date(time);
-	return d.toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+	return d.toLocaleTimeString([], {
+		hour12: false,
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+	});
 }
 
 function StationCrossCheckBoardPage() {
@@ -98,7 +109,10 @@ function StationCrossCheckBoardPage() {
 				<div class="flex items-center gap-2">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/stations"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="hover:text-foreground font-semibold hover:underline inline-flex items-center gap-1"
 					>
 						← All Aid Stations
@@ -113,7 +127,9 @@ function StationCrossCheckBoardPage() {
 				<div class="flex items-center gap-3">
 					<button
 						type="button"
-						onClick={() => setViewMode(viewMode() === "grid" ? "table" : "grid")}
+						onClick={() =>
+							setViewMode(viewMode() === "grid" ? "table" : "grid")
+						}
 						class={buttonVariants({ variant: "outline", size: "sm" })}
 					>
 						{viewMode() === "grid" ? "📊 Sortable Table" : "🔲 Bib Grid"}
@@ -129,7 +145,10 @@ function StationCrossCheckBoardPage() {
 
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						search={{ station: station().code }}
 						class={buttonVariants({ variant: "default", size: "sm" })}
 					>
@@ -145,9 +164,15 @@ function StationCrossCheckBoardPage() {
 						{station().name} Cross-Check Board
 					</h1>
 					<p class="text-xs text-muted-foreground mt-0.5">
-						Station Code: <span class="font-mono font-bold text-foreground">{station().code}</span>
-						{station().elevationMeters && ` · Elevation: ${station().elevationMeters}m`}
-						<Show when={station().latitude !== null && station().longitude !== null}>
+						Station Code:{" "}
+						<span class="font-mono font-bold text-foreground">
+							{station().code}
+						</span>
+						{station().elevationMeters &&
+							` · Elevation: ${station().elevationMeters}m`}
+						<Show
+							when={station().latitude !== null && station().longitude !== null}
+						>
 							{` · GPS: ${station().latitude?.toFixed(4)}, ${station().longitude?.toFixed(4)}`}
 						</Show>
 					</p>
@@ -317,7 +342,10 @@ function StationCrossCheckBoardPage() {
 								<CardTitle class="text-sm font-bold font-serif text-destructive">
 									4. Stopped / DNF
 								</CardTitle>
-								<Badge variant="destructive" class="font-mono text-xs tabular-nums">
+								<Badge
+									variant="destructive"
+									class="font-mono text-xs tabular-nums"
+								>
 									{zones().stoppedDnf.length}
 								</Badge>
 							</div>
@@ -360,7 +388,8 @@ function StationCrossCheckBoardPage() {
 							Full Accountability Roster — {station().name}
 						</CardTitle>
 						<CardDescription class="text-xs">
-							Complete cross-check log including projections, actual IN/OUT, dwell time, and SAR safety flags.
+							Complete cross-check log including projections, actual IN/OUT,
+							dwell time, and SAR safety flags.
 						</CardDescription>
 					</CardHeader>
 					<CardContent class="p-0">
@@ -407,7 +436,9 @@ function StationCrossCheckBoardPage() {
 													{r.subEventName} · {r.division}
 												</td>
 												<td class="py-2.5 px-4 text-center font-mono tabular-nums text-muted-foreground">
-													{r.projectedArrivalUtc ? formatTimeOnly(r.projectedArrivalUtc) : "—"}
+													{r.projectedArrivalUtc
+														? formatTimeOnly(r.projectedArrivalUtc)
+														: "—"}
 												</td>
 												<td class="py-2.5 px-4 text-center font-mono tabular-nums">
 													{r.inTime ? (
@@ -428,7 +459,9 @@ function StationCrossCheckBoardPage() {
 																Math.max(
 																	0,
 																	Math.round(
-																		(now().getTime() - new Date(r.inTime).getTime()) / 1000,
+																		(now().getTime() -
+																			new Date(r.inTime).getTime()) /
+																			1000,
 																	),
 																),
 															)}
@@ -455,7 +488,9 @@ function StationCrossCheckBoardPage() {
 															In Station
 														</Badge>
 													</Show>
-													<Show when={!r.stoppedHere && !r.inTime && !r.outTime}>
+													<Show
+														when={!r.stoppedHere && !r.inTime && !r.outTime}
+													>
 														<Badge variant="clay" class="text-[10px]">
 															Expected
 														</Badge>
@@ -493,14 +528,18 @@ function StationCrossCheckBoardPage() {
 							Official Aid Station Backup & Custody Sheet
 						</h1>
 						<span class="font-mono text-xs">
-							{new Date().toLocaleDateString()} {new Date().toLocaleTimeString([], { hour12: false })}
+							{new Date().toLocaleDateString()}{" "}
+							{new Date().toLocaleTimeString([], { hour12: false })}
 						</span>
 					</div>
 					<p class="text-xs mt-1">
 						Event Group: <strong>{eventGroup().name}</strong> · Station:{" "}
 						<strong>{station().name}</strong> ({station().code})
-						{station().elevationMeters && ` · Elevation: ${station().elevationMeters}m`}
-						<Show when={station().latitude !== null && station().longitude !== null}>
+						{station().elevationMeters &&
+							` · Elevation: ${station().elevationMeters}m`}
+						<Show
+							when={station().latitude !== null && station().longitude !== null}
+						>
 							{` · GPS: ${station().latitude?.toFixed(4)}, ${station().longitude?.toFixed(4)}`}
 						</Show>
 					</p>
@@ -522,15 +561,29 @@ function StationCrossCheckBoardPage() {
 				<table class="w-full text-left text-xs border-collapse border border-black">
 					<thead>
 						<tr class="border-b-2 border-black bg-gray-100 font-bold">
-							<th class="py-1.5 px-2 border border-black font-mono w-14">Bib</th>
+							<th class="py-1.5 px-2 border border-black font-mono w-14">
+								Bib
+							</th>
 							<th class="py-1.5 px-2 border border-black">Competitor Name</th>
 							<th class="py-1.5 px-2 border border-black">Sub-Event / Div</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">Projected</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">Actual IN</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">Actual OUT</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-16">Dwell</th>
-							<th class="py-1.5 px-2 border border-black text-center w-20">Status</th>
-							<th class="py-1.5 px-2 border border-black w-32">Notes / Signature</th>
+							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">
+								Projected
+							</th>
+							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">
+								Actual IN
+							</th>
+							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">
+								Actual OUT
+							</th>
+							<th class="py-1.5 px-2 border border-black text-center font-mono w-16">
+								Dwell
+							</th>
+							<th class="py-1.5 px-2 border border-black text-center w-20">
+								Status
+							</th>
+							<th class="py-1.5 px-2 border border-black w-32">
+								Notes / Signature
+							</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -555,7 +608,9 @@ function StationCrossCheckBoardPage() {
 										{r.subEventName} · {r.division}
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center font-mono">
-										{r.projectedArrivalUtc ? formatTimeOnly(r.projectedArrivalUtc) : "—"}
+										{r.projectedArrivalUtc
+											? formatTimeOnly(r.projectedArrivalUtc)
+											: "—"}
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center font-mono">
 										{r.inTime ? formatTimeOnly(r.inTime) : "[   :   ]"}
@@ -564,7 +619,9 @@ function StationCrossCheckBoardPage() {
 										{r.outTime ? formatTimeOnly(r.outTime) : "[   :   ]"}
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center font-mono">
-										{r.dwellSeconds != null ? formatDwellHms(r.dwellSeconds) : "—"}
+										{r.dwellSeconds != null
+											? formatDwellHms(r.dwellSeconds)
+											: "—"}
 									</td>
 									<td class="py-1.5 px-2 border border-black text-center uppercase font-mono text-[10px]">
 										{r.status}
@@ -581,7 +638,9 @@ function StationCrossCheckBoardPage() {
 
 				<div class="mt-6 pt-4 border-t border-black text-xs flex justify-between">
 					<div>
-						<span>Checkpoint Captain Signature: ___________________________</span>
+						<span>
+							Checkpoint Captain Signature: ___________________________
+						</span>
 					</div>
 					<div>
 						<span>Page Generated by ChekkPoint Live Ops</span>
@@ -610,7 +669,9 @@ function BibGridCard(props: {
 		if (props.zone === "in_station" && r().inTime && props.now) {
 			return Math.max(
 				0,
-				Math.round((props.now.getTime() - new Date(r().inTime!).getTime()) / 1000),
+				Math.round(
+					(props.now.getTime() - new Date(r().inTime!).getTime()) / 1000,
+				),
 			);
 		}
 		return r().dwellSeconds ?? null;
@@ -633,7 +694,10 @@ function BibGridCard(props: {
 							#{r().bibNumber}
 						</span>
 						<Show when={r().withPacer}>
-							<span class="text-[10px] rounded-sm bg-forest/20 text-forest px-1 font-semibold" title={r().pacerName ? `Pacer: ${r().pacerName}` : "With Pacer"}>
+							<span
+								class="text-[10px] rounded-sm bg-forest/20 text-forest px-1 font-semibold"
+								title={r().pacerName ? `Pacer: ${r().pacerName}` : "With Pacer"}
+							>
 								+P
 							</span>
 						</Show>
@@ -723,7 +787,11 @@ function BibGridCard(props: {
 						class="w-full text-xs h-7 mt-1"
 						disabled={props.isSubmitting}
 						onClick={() => {
-							if (confirm(`Confirm runner #${r().bibNumber} (${r().firstName} ${r().lastName}) is STOPPING / DNF at this station?`)) {
+							if (
+								confirm(
+									`Confirm runner #${r().bibNumber} (${r().firstName} ${r().lastName}) is STOPPING / DNF at this station?`,
+								)
+							) {
 								props.onQuickAction(r().entrantId, "stopped_here");
 							}
 						}}

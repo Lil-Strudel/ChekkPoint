@@ -1,7 +1,13 @@
-import { createFileRoute, } from "@tanstack/solid-router";
+import { createFileRoute } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import {
 	Sheet,
 	SheetContent,
@@ -13,9 +19,7 @@ import {
 	getEmergencyDossier,
 	getNetControlSar,
 } from "~/field-ops/field-ops.functions";
-import type {
-	EntrantEmergencyDossier,
-} from "~/field-ops/field-ops.shared";
+import type { EntrantEmergencyDossier } from "~/field-ops/field-ops.shared";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
@@ -50,8 +54,12 @@ function SubEventLiveProgressSarPage() {
 	const stage2 = () => data().stage2Lingering;
 
 	// Sheet state for selected entrant dossier
-	const [selectedEntrantId, setSelectedEntrantId] = createSignal<string | null>(null);
-	const [dossier, setDossier] = createSignal<EntrantEmergencyDossier | null>(null);
+	const [selectedEntrantId, setSelectedEntrantId] = createSignal<string | null>(
+		null,
+	);
+	const [dossier, setDossier] = createSignal<EntrantEmergencyDossier | null>(
+		null,
+	);
 
 	const handleOpenDossier = async (entrantId: string) => {
 		setSelectedEntrantId(entrantId);
@@ -77,7 +85,8 @@ function SubEventLiveProgressSarPage() {
 						Live Progress & SAR Triage
 					</h2>
 					<p class="text-xs text-muted-foreground mt-0.5">
-						Sub-event distance progress funnel, overdue checkpoint transitions, and on-course incident triage.
+						Sub-event distance progress funnel, overdue checkpoint transitions,
+						and on-course incident triage.
 					</p>
 				</div>
 
@@ -95,7 +104,8 @@ function SubEventLiveProgressSarPage() {
 						Course Segment Progress Funnel
 					</CardTitle>
 					<CardDescription class="text-xs">
-						Competitors currently traversing open trail between checkpoints vs. dwelling inside aid stations.
+						Competitors currently traversing open trail between checkpoints vs.
+						dwelling inside aid stations.
 					</CardDescription>
 				</CardHeader>
 				<CardContent class="p-4">
@@ -114,9 +124,13 @@ function SubEventLiveProgressSarPage() {
 										<div class="flex items-center justify-between text-xs font-semibold">
 											<div class="flex items-center gap-2">
 												<span class="size-2 rounded-full bg-forest" />
-												<span class="text-foreground">{seg.fromCheckpointName}</span>
+												<span class="text-foreground">
+													{seg.fromCheckpointName}
+												</span>
 												<span class="text-muted-foreground">→</span>
-												<span class="text-foreground">{seg.toCheckpointName}</span>
+												<span class="text-foreground">
+													{seg.toCheckpointName}
+												</span>
 											</div>
 											<div class="font-mono text-xs tabular-nums text-muted-foreground">
 												<span class="font-bold text-foreground">
@@ -202,13 +216,17 @@ function SubEventLiveProgressSarPage() {
 												<span class="text-[10px] uppercase font-sans text-muted-foreground block">
 													Departed
 												</span>
-												<span class="text-foreground">{alert.lastSplitName}</span>
+												<span class="text-foreground">
+													{alert.lastSplitName}
+												</span>
 											</div>
 											<div>
 												<span class="text-[10px] uppercase font-sans text-muted-foreground block">
 													Expected At
 												</span>
-												<span class="text-foreground">{alert.expectedSplitName}</span>
+												<span class="text-foreground">
+													{alert.expectedSplitName}
+												</span>
 											</div>
 										</div>
 
@@ -234,7 +252,10 @@ function SubEventLiveProgressSarPage() {
 							<CardTitle class="text-sm font-bold font-serif text-destructive">
 								🚨 Stage 2: Lingering or Retired on Course
 							</CardTitle>
-							<Badge variant="destructive" class="font-mono text-xs tabular-nums">
+							<Badge
+								variant="destructive"
+								class="font-mono text-xs tabular-nums"
+							>
 								{stage2().length}
 							</Badge>
 						</div>
@@ -264,7 +285,11 @@ function SubEventLiveProgressSarPage() {
 												</span>
 											</div>
 											<Badge
-												variant={alert.alertType === "retired_on_course" ? "destructive" : "clay"}
+												variant={
+													alert.alertType === "retired_on_course"
+														? "destructive"
+														: "clay"
+												}
 												class="text-[10px]"
 											>
 												{alert.alertType === "retired_on_course"
@@ -274,7 +299,9 @@ function SubEventLiveProgressSarPage() {
 										</div>
 
 										<div class="text-xs text-foreground">
-											<span class="font-semibold text-muted-foreground">Location: </span>
+											<span class="font-semibold text-muted-foreground">
+												Location:{" "}
+											</span>
 											{alert.locationName}
 										</div>
 
@@ -314,7 +341,8 @@ function SubEventLiveProgressSarPage() {
 					<SheetHeader>
 						<SheetTitle>Search & Rescue Triage Dossier</SheetTitle>
 						<SheetDescription>
-							Complete safety telemetry, emergency contact, and medical clearance data.
+							Complete safety telemetry, emergency contact, and medical
+							clearance data.
 						</SheetDescription>
 					</SheetHeader>
 
@@ -396,7 +424,9 @@ function SubEventLiveProgressSarPage() {
 										when={!d().isMedicalDataMasked}
 										fallback={
 											<div class="rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground italic border border-border/80">
-												Medical notes redacted. Staff role "Medical & SAR Lead" or Organization Admin privileges required to view confidential athlete medical disclosures.
+												Medical notes redacted. Staff role "Medical & SAR Lead"
+												or Organization Admin privileges required to view
+												confidential athlete medical disclosures.
 											</div>
 										}
 									>

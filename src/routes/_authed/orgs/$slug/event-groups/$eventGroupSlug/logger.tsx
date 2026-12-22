@@ -1,5 +1,14 @@
-import { createFileRoute, Link, } from "@tanstack/solid-router";
-import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
+import { createFileRoute, Link } from "@tanstack/solid-router";
+import {
+	createEffect,
+	createSignal,
+	For,
+	on,
+	onCleanup,
+	onMount,
+	Show,
+} from "solid-js";
+import { z } from "zod";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import {
@@ -24,17 +33,16 @@ import {
 	recordSplit,
 } from "~/field-ops/field-ops.functions";
 import {
+	getTypoRecommendation,
+	type SubSplitKind,
+	type TypoRecommendation,
+} from "~/field-ops/field-ops.shared";
+import {
 	type LocalPunch,
 	loadPunches,
 	savePunches,
 	trimPunches,
 } from "~/field-ops/punch-outbox";
-import {
-	getTypoRecommendation,
-	type SubSplitKind,
-	type TypoRecommendation,
-} from "~/field-ops/field-ops.shared";
-import { z } from "zod";
 
 const loggerSearchSchema = z.object({
 	station: z.string().optional(),
@@ -72,7 +80,8 @@ function FullScreenVolunteerLoggerPage() {
 	const initialStation = () => {
 		if (search().station) {
 			const match = stations().find(
-				(s) => s.timingPoint.code.toUpperCase() === search().station?.toUpperCase(),
+				(s) =>
+					s.timingPoint.code.toUpperCase() === search().station?.toUpperCase(),
 			);
 			if (match) return match.timingPoint;
 		}
@@ -141,16 +150,16 @@ function FullScreenVolunteerLoggerPage() {
 	});
 
 	createEffect(
-		on(
-			recentPunches,
-			(punches) => savePunches(eventGroupId(), punches),
-			{ defer: true },
-		),
+		on(recentPunches, (punches) => savePunches(eventGroupId(), punches), {
+			defer: true,
+		}),
 	);
 
 	// Decoupled FIFO Chute Queue
 	const [fifoTickets, setFifoTickets] = createSignal<FifoTicket[]>([]);
-	const [activeFifoTicketId, setActiveFifoTicketId] = createSignal<string | null>(null);
+	const [activeFifoTicketId, setActiveFifoTicketId] = createSignal<
+		string | null
+	>(null);
 
 	// Mobile Bottom Sheet (< lg)
 	const [mobileSheetOpen, setMobileSheetOpen] = createSignal(false);
@@ -324,7 +333,10 @@ function FullScreenVolunteerLoggerPage() {
 				<div class="flex items-center gap-3">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class={buttonVariants({
 							variant: "outline",
 							size: "sm",
@@ -446,17 +458,27 @@ function FullScreenVolunteerLoggerPage() {
 						{/* Typo-Defense HUD Banner & Chips */}
 						<Show when={bibInput().trim().length > 0}>
 							{/* Case 1: Damerau-Levenshtein Typo Recommendation (Distance = 1) */}
-							<Show when={typoRecommendation() && typoRecommendation()!.distance === 1}>
+							<Show
+								when={
+									typoRecommendation() && typoRecommendation()!.distance === 1
+								}
+							>
 								<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2.5 flex items-center justify-between gap-2 text-xs">
 									<div class="flex items-center gap-2 text-amber-800 dark:text-amber-300">
 										<span class="text-sm font-bold">⚠️ Typo Defense:</span>
 										<span>
-											Did you mean <strong class="font-mono underline">#{typoRecommendation()!.recommendedBib}</strong>?
+											Did you mean{" "}
+											<strong class="font-mono underline">
+												#{typoRecommendation()!.recommendedBib}
+											</strong>
+											?
 										</span>
 									</div>
 									<button
 										type="button"
-										onClick={() => setBibInput(typoRecommendation()!.recommendedBib)}
+										onClick={() =>
+											setBibInput(typoRecommendation()!.recommendedBib)
+										}
 										class="px-2.5 py-1 rounded-md bg-amber-600 text-white font-mono font-bold text-xs hover:bg-amber-700 cursor-pointer shadow-xs shrink-0"
 									>
 										Replace with #{typoRecommendation()!.recommendedBib}
@@ -513,7 +535,9 @@ function FullScreenVolunteerLoggerPage() {
 								{bibInput() ? (
 									<span>#{bibInput()}</span>
 								) : (
-									<span class="text-muted-foreground/30 font-normal"># — — —</span>
+									<span class="text-muted-foreground/30 font-normal">
+										# — — —
+									</span>
 								)}
 							</div>
 
@@ -654,14 +678,23 @@ function FullScreenVolunteerLoggerPage() {
 									class={buttonVariants({
 										variant: "outline",
 										size: "sm",
-										class: "w-full justify-between font-mono text-xs h-10 cursor-pointer shadow-xs",
+										class:
+											"w-full justify-between font-mono text-xs h-10 cursor-pointer shadow-xs",
 									})}
 								>
 									<span class="flex items-center gap-2">
 										<span>📋 Recent Punches & Chute</span>
-										<Show when={fifoTickets().filter((t) => !t.assignedBib).length > 0}>
-											<Badge variant="clay" class="text-[9px] py-0 px-1 font-mono">
-												{fifoTickets().filter((t) => !t.assignedBib).length} pending
+										<Show
+											when={
+												fifoTickets().filter((t) => !t.assignedBib).length > 0
+											}
+										>
+											<Badge
+												variant="clay"
+												class="text-[9px] py-0 px-1 font-mono"
+											>
+												{fifoTickets().filter((t) => !t.assignedBib).length}{" "}
+												pending
 											</Badge>
 										</Show>
 									</span>
@@ -669,7 +702,10 @@ function FullScreenVolunteerLoggerPage() {
 										{recentPunches().length} total
 									</Badge>
 								</SheetTrigger>
-								<SheetContent side="bottom" class="max-h-[80vh] flex flex-col p-4 rounded-t-2xl">
+								<SheetContent
+									side="bottom"
+									class="max-h-[80vh] flex flex-col p-4 rounded-t-2xl"
+								>
 									<SheetHeader class="text-left pb-2 border-b border-border">
 										<SheetTitle class="text-base font-bold font-serif text-foreground">
 											Recent Punches & FIFO Chute
@@ -699,7 +735,9 @@ function FullScreenVolunteerLoggerPage() {
 															Unassigned {ticket.subSplitKind.toUpperCase()}
 														</Badge>
 														<span class="text-xs font-mono font-bold text-primary">
-															{ticket.timestampUtc.toLocaleTimeString([], { hour12: false })}
+															{ticket.timestampUtc.toLocaleTimeString([], {
+																hour12: false,
+															})}
 														</span>
 													</div>
 													<div class="text-xs text-muted-foreground mt-1">
@@ -714,7 +752,12 @@ function FullScreenVolunteerLoggerPage() {
 											{(punch) => <PunchRow punch={punch} />}
 										</For>
 
-										<Show when={recentPunches().length === 0 && fifoTickets().length === 0}>
+										<Show
+											when={
+												recentPunches().length === 0 &&
+												fifoTickets().length === 0
+											}
+										>
 											<div class="py-12 text-center text-xs text-muted-foreground">
 												No punches recorded in this session.
 											</div>
@@ -760,7 +803,9 @@ function FullScreenVolunteerLoggerPage() {
 											Unassigned {ticket.subSplitKind.toUpperCase()}
 										</Badge>
 										<span class="text-xs font-mono font-bold text-primary">
-											{ticket.timestampUtc.toLocaleTimeString([], { hour12: false })}
+											{ticket.timestampUtc.toLocaleTimeString([], {
+												hour12: false,
+											})}
 										</span>
 									</div>
 									<div class="text-xs text-muted-foreground mt-1">
@@ -775,7 +820,9 @@ function FullScreenVolunteerLoggerPage() {
 							{(punch) => <PunchRow punch={punch} />}
 						</For>
 
-						<Show when={recentPunches().length === 0 && fifoTickets().length === 0}>
+						<Show
+							when={recentPunches().length === 0 && fifoTickets().length === 0}
+						>
 							<div class="py-12 text-center text-xs text-muted-foreground">
 								No punches recorded in this session.
 							</div>
@@ -790,13 +837,16 @@ function FullScreenVolunteerLoggerPage() {
 					<DialogHeader>
 						<DialogTitle>Report Runner Drop</DialogTitle>
 						<DialogDescription>
-							Accurately document runner withdrawal location for Search & Rescue accountability.
+							Accurately document runner withdrawal location for Search & Rescue
+							accountability.
 						</DialogDescription>
 					</DialogHeader>
 
 					<form onSubmit={handleSubmitDrop} class="space-y-4 py-2">
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">Bib Number</label>
+							<label class="text-xs font-semibold text-foreground">
+								Bib Number
+							</label>
 							<input
 								value={dropBib()}
 								onInput={(e) => setDropBib(e.currentTarget.value)}
@@ -808,7 +858,9 @@ function FullScreenVolunteerLoggerPage() {
 
 						{/* Drop Type Selection */}
 						<div class="space-y-1.5">
-							<label class="text-xs font-semibold text-foreground">Drop Kind</label>
+							<label class="text-xs font-semibold text-foreground">
+								Drop Kind
+							</label>
 							<div class="grid grid-cols-2 gap-2">
 								<button
 									type="button"
@@ -823,7 +875,8 @@ function FullScreenVolunteerLoggerPage() {
 										Dropped at Station (DNF)
 									</div>
 									<div class="text-[11px] text-muted-foreground mt-0.5">
-										Safely in custody here at {selectedStation()?.name || "this station"}.
+										Safely in custody here at{" "}
+										{selectedStation()?.name || "this station"}.
 									</div>
 								</button>
 
@@ -848,7 +901,9 @@ function FullScreenVolunteerLoggerPage() {
 
 						{/* Reason */}
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">Reason</label>
+							<label class="text-xs font-semibold text-foreground">
+								Reason
+							</label>
 							<select
 								value={dropReason()}
 								onChange={(e) => setDropReason(e.currentTarget.value)}
@@ -857,7 +912,9 @@ function FullScreenVolunteerLoggerPage() {
 								<option value="voluntary">Voluntary / Fatigue</option>
 								<option value="medical">Medical / Injury / Hypothermia</option>
 								<option value="mechanical">Mechanical / Gear Failure</option>
-								<option value="missed_cutoff">Missed Departure Cutoff (OTL)</option>
+								<option value="missed_cutoff">
+									Missed Departure Cutoff (OTL)
+								</option>
 								<option value="other">Other</option>
 							</select>
 						</div>
@@ -904,10 +961,12 @@ function FullScreenVolunteerLoggerPage() {
 					<DialogHeader>
 						<DialogTitle>MT63 Amateur Radio Block Export</DialogTitle>
 						<DialogDescription>
-							Standard acoustic text bursts formatted for digital packet relay over VHF/UHF radio:
+							Standard acoustic text bursts formatted for digital packet relay
+							over VHF/UHF radio:
 							<br />
 							<code class="text-[11px] font-mono text-foreground font-bold">
-								&lt;STATION&gt; &lt;BIB&gt; &lt;IN|OUT|POINT&gt; &lt;HH:MM:SS&gt; [P]
+								&lt;STATION&gt; &lt;BIB&gt; &lt;IN|OUT|POINT&gt;
+								&lt;HH:MM:SS&gt; [P]
 							</code>
 						</DialogDescription>
 					</DialogHeader>
@@ -932,7 +991,9 @@ function FullScreenVolunteerLoggerPage() {
 								onClick={handleCopyMt63}
 							>
 								<span>📋</span>
-								<span>{copiedNotice() ? "Copied to Clipboard!" : "Copy MT63 Block"}</span>
+								<span>
+									{copiedNotice() ? "Copied to Clipboard!" : "Copy MT63 Block"}
+								</span>
 							</Button>
 						</div>
 					</div>
@@ -971,7 +1032,9 @@ function PunchRow(props: { punch: LocalPunch }) {
 							Unsent
 						</Badge>
 					</Show>
-					{props.punch.recordedTimeUtc.toLocaleTimeString([], { hour12: false })}
+					{props.punch.recordedTimeUtc.toLocaleTimeString([], {
+						hour12: false,
+					})}
 				</div>
 			</div>
 			<Show when={!props.punch.synced && props.punch.error}>

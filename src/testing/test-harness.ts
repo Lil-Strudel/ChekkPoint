@@ -38,11 +38,7 @@ export type EntrantStatus =
 	| "otl";
 
 export type DataStatus =
-	| "provisional"
-	| "valid"
-	| "questionable"
-	| "bad"
-	| "confirmed";
+	"provisional" | "valid" | "questionable" | "bad" | "confirmed";
 
 export type RawTimingStatus =
 	| "unprocessed"
@@ -59,7 +55,8 @@ export type TimingSource =
 	| "mt63_ham_radio"
 	| "api_webhook";
 
-export type StaffRole = "volunteer" | "checkpoint_captain" | "official" | "medical";
+export type StaffRole =
+	"volunteer" | "checkpoint_captain" | "official" | "medical";
 
 export type OrgRole = "owner" | "admin" | "director" | "steward" | "member";
 
@@ -294,10 +291,12 @@ export class TestDatabase {
 			(e) =>
 				e.eventGroupId === input.eventGroupId &&
 				e.competitorNumber === input.competitorNumber &&
-				e.timingPointCode.toUpperCase() === input.timingPointCode.toUpperCase() &&
+				e.timingPointCode.toUpperCase() ===
+					input.timingPointCode.toUpperCase() &&
 				e.subSplitKind === input.subSplitKind &&
-				Math.abs(e.recordedTimeUtc.getTime() - input.recordedTimeUtc.getTime()) <=
-					clusterWindowMs,
+				Math.abs(
+					e.recordedTimeUtc.getTime() - input.recordedTimeUtc.getTime(),
+				) <= clusterWindowMs,
 		);
 
 		const isDuplicate = existingCluster !== undefined;
@@ -395,13 +394,19 @@ export class TestDatabase {
 				splitTime: s,
 				courseSplit: this.courseSplits.find((cs) => cs.id === s.courseSplitId)!,
 			}))
-			.filter((x) => x.courseSplit && x.courseSplit.sequenceOrder < split.sequenceOrder)
-			.sort((a, b) => b.courseSplit.sequenceOrder - a.courseSplit.sequenceOrder);
+			.filter(
+				(x) =>
+					x.courseSplit && x.courseSplit.sequenceOrder < split.sequenceOrder,
+			)
+			.sort(
+				(a, b) => b.courseSplit.sequenceOrder - a.courseSplit.sequenceOrder,
+			);
 
 		if (prevSplits.length > 0) {
 			const prev = prevSplits[0];
 			const deltaDist =
-				split.distanceFromStartMeters - prev.courseSplit.distanceFromStartMeters;
+				split.distanceFromStartMeters -
+				prev.courseSplit.distanceFromStartMeters;
 			const deltaSec = elapsedSeconds - prev.splitTime.elapsedSeconds;
 			segmentPaceSecondsPerKm = calculateSegmentPaceSecondsPerKm(
 				deltaDist,
@@ -498,7 +503,9 @@ export class TestDatabase {
 					r.competitorNumber === entrant.bibNumber &&
 					r.status !== "rejected_invalid",
 			)
-			.sort((a, b) => a.recordedTimeUtc.getTime() - b.recordedTimeUtc.getTime());
+			.sort(
+				(a, b) => a.recordedTimeUtc.getTime() - b.recordedTimeUtc.getTime(),
+			);
 
 		for (const raw of rawEvents) {
 			const tp = this.timingPoints.find(
@@ -565,7 +572,9 @@ export class TestDatabase {
 		entrantId: string,
 		rawElapsedSeconds: number,
 	): number {
-		const allowances = this.timeAllowances.filter((a) => a.entrantId === entrantId);
+		const allowances = this.timeAllowances.filter(
+			(a) => a.entrantId === entrantId,
+		);
 		const totalAllowance = allowances.reduce(
 			(acc, a) => acc + a.durationSeconds,
 			0,
@@ -577,7 +586,9 @@ export class TestDatabase {
 		entrantId: string,
 		baseCutoffSeconds: number,
 	): number {
-		const allowances = this.timeAllowances.filter((a) => a.entrantId === entrantId);
+		const allowances = this.timeAllowances.filter(
+			(a) => a.entrantId === entrantId,
+		);
 		const totalAllowance = allowances.reduce(
 			(acc, a) => acc + a.durationSeconds,
 			0,
@@ -628,7 +639,11 @@ export class TestDatabase {
 	queryStage1Overdue(
 		_eventGroupId: string,
 		asOfTime: Date,
-	): Array<{ entrant: Entrant; lastSplit: ScoredSplitTime; overdueSeconds: number }> {
+	): Array<{
+		entrant: Entrant;
+		lastSplit: ScoredSplitTime;
+		overdueSeconds: number;
+	}> {
 		const overdueList: Array<{
 			entrant: Entrant;
 			lastSplit: ScoredSplitTime;
@@ -643,8 +658,12 @@ export class TestDatabase {
 			const splits = this.scoredSplitTimes
 				.filter((s) => s.entrantId === entrant.id)
 				.sort((a, b) => {
-					const csa = this.courseSplits.find((cs) => cs.id === a.courseSplitId)!;
-					const csb = this.courseSplits.find((cs) => cs.id === b.courseSplitId)!;
+					const csa = this.courseSplits.find(
+						(cs) => cs.id === a.courseSplitId,
+					)!;
+					const csb = this.courseSplits.find(
+						(cs) => cs.id === b.courseSplitId,
+					)!;
 					return (csa?.sequenceOrder ?? 0) - (csb?.sequenceOrder ?? 0);
 				});
 

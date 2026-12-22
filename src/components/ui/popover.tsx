@@ -52,7 +52,10 @@ export const PopoverTitle = <T extends ValidComponent = "h3">(
 	return (
 		<PopoverPrimitive.Title
 			data-slot="popover-title"
-			class={cn("font-medium leading-none tracking-tight text-foreground", local.class)}
+			class={cn(
+				"font-medium leading-none tracking-tight text-foreground",
+				local.class,
+			)}
 			{...others}
 		/>
 	);

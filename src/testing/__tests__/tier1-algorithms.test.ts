@@ -355,10 +355,7 @@ describe("Tier 1: Pure Unit Math, Algorithms & Parsers", () => {
 				"101,Elena,Vance,F,1992-04-12,USA,21:49:00,1,F Open,FINISHER",
 			);
 
-			assert.equal(
-				lines[3],
-				"7,Sarah,Connor,F,1985-02-14,USA,,,F Masters,DNF",
-			);
+			assert.equal(lines[3], "7,Sarah,Connor,F,1985-02-14,USA,,,F Masters,DNF");
 		});
 
 		it("formats Standard ChekkPoint CSV with penalty points", () => {
@@ -416,9 +413,24 @@ describe("Tier 1: Pure Unit Math, Algorithms & Parsers", () => {
 			emergencyContactRelation: "Spouse",
 			emergencyContactIsOnSite: true,
 			splits: [
-				{ splitId: "sp-1", splitName: "Start", isSecretCheckpoint: false, elapsedSeconds: 0 },
-				{ splitId: "sp-2", splitName: "Hidden Speed Trap", isSecretCheckpoint: true, elapsedSeconds: 3600 },
-				{ splitId: "sp-3", splitName: "Finish", isSecretCheckpoint: false, elapsedSeconds: 7200 },
+				{
+					splitId: "sp-1",
+					splitName: "Start",
+					isSecretCheckpoint: false,
+					elapsedSeconds: 0,
+				},
+				{
+					splitId: "sp-2",
+					splitName: "Hidden Speed Trap",
+					isSecretCheckpoint: true,
+					elapsedSeconds: 3600,
+				},
+				{
+					splitId: "sp-3",
+					splitName: "Finish",
+					isSecretCheckpoint: false,
+					elapsedSeconds: 7200,
+				},
 			],
 		};
 

@@ -1,7 +1,12 @@
 import "@tanstack/solid-start/server-only";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db, type Tx } from "../db";
-import { type NewPerson, people, personExternalProfiles, users } from "../db/schema";
+import {
+	type NewPerson,
+	people,
+	personExternalProfiles,
+	users,
+} from "../db/schema";
 
 type VerifiedUser = { id: string; name: string; email: string };
 

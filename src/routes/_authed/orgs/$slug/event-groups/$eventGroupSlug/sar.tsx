@@ -1,7 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import {
 	Sheet,
 	SheetContent,
@@ -13,9 +19,7 @@ import {
 	getEmergencyDossier,
 	getNetControlSar,
 } from "~/field-ops/field-ops.functions";
-import type {
-	EntrantEmergencyDossier,
-} from "~/field-ops/field-ops.shared";
+import type { EntrantEmergencyDossier } from "~/field-ops/field-ops.shared";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
@@ -47,8 +51,12 @@ function CombinedNetControlSarPage() {
 	const stage2 = () => data().stage2Lingering;
 
 	// Sheet state for selected entrant dossier
-	const [selectedEntrantId, setSelectedEntrantId] = createSignal<string | null>(null);
-	const [dossier, setDossier] = createSignal<EntrantEmergencyDossier | null>(null);
+	const [selectedEntrantId, setSelectedEntrantId] = createSignal<string | null>(
+		null,
+	);
+	const [dossier, setDossier] = createSignal<EntrantEmergencyDossier | null>(
+		null,
+	);
 	const [isLoadingDossier, setIsLoadingDossier] = createSignal(false);
 
 	const handleOpenDossier = async (entrantId: string) => {
@@ -76,35 +84,50 @@ function CombinedNetControlSarPage() {
 				<div class="flex items-center gap-4 text-xs font-semibold">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Weekend Overview & Readiness
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/rules-staff"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Discipline Rules & Staff Matrix
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/stations"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Stations Cross-Check
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/sar"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-foreground border-b-2 border-forest pb-3 -mb-3.5 font-bold"
 					>
 						Net Control & SAR
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Raw Timing Stream
@@ -119,7 +142,8 @@ function CombinedNetControlSarPage() {
 						Combined Net Control & Two-Stage SAR Triage
 					</h1>
 					<p class="text-sm text-muted-foreground mt-0.5">
-						Search & Rescue operations, Course Segment Progress Funnel, and Stage 1 & 2 safety alert queues.
+						Search & Rescue operations, Course Segment Progress Funnel, and
+						Stage 1 & 2 safety alert queues.
 					</p>
 				</div>
 
@@ -137,7 +161,8 @@ function CombinedNetControlSarPage() {
 						Course Segment Progress Funnel
 					</CardTitle>
 					<CardDescription class="text-xs">
-						Competitors currently traversing open trail between checkpoints vs. dwelling inside aid stations.
+						Competitors currently traversing open trail between checkpoints vs.
+						dwelling inside aid stations.
 					</CardDescription>
 				</CardHeader>
 				<CardContent class="p-4">
@@ -156,9 +181,13 @@ function CombinedNetControlSarPage() {
 										<div class="flex items-center justify-between text-xs font-semibold">
 											<div class="flex items-center gap-2">
 												<span class="size-2 rounded-full bg-forest" />
-												<span class="text-foreground">{seg.fromCheckpointName}</span>
+												<span class="text-foreground">
+													{seg.fromCheckpointName}
+												</span>
 												<span class="text-muted-foreground">→</span>
-												<span class="text-foreground">{seg.toCheckpointName}</span>
+												<span class="text-foreground">
+													{seg.toCheckpointName}
+												</span>
 											</div>
 											<div class="font-mono text-xs tabular-nums text-muted-foreground">
 												<span class="font-bold text-foreground">
@@ -211,7 +240,8 @@ function CombinedNetControlSarPage() {
 							</Badge>
 						</div>
 						<CardDescription class="text-xs">
-							Active runners who have exceeded projected arrival upper confidence band or cutoff risk threshold.
+							Active runners who have exceeded projected arrival upper
+							confidence band or cutoff risk threshold.
 						</CardDescription>
 					</CardHeader>
 					<CardContent class="p-4 space-y-3">
@@ -250,13 +280,17 @@ function CombinedNetControlSarPage() {
 												<span class="text-[10px] uppercase font-sans text-muted-foreground block">
 													Departed
 												</span>
-												<span class="text-foreground">{alert.lastSplitName}</span>
+												<span class="text-foreground">
+													{alert.lastSplitName}
+												</span>
 											</div>
 											<div>
 												<span class="text-[10px] uppercase font-sans text-muted-foreground block">
 													Expected At
 												</span>
-												<span class="text-foreground">{alert.expectedSplitName}</span>
+												<span class="text-foreground">
+													{alert.expectedSplitName}
+												</span>
 											</div>
 										</div>
 
@@ -282,12 +316,16 @@ function CombinedNetControlSarPage() {
 							<CardTitle class="text-sm font-bold font-serif text-destructive flex items-center gap-2">
 								<span>🚨 Stage 2: Lingering or Retired on Course</span>
 							</CardTitle>
-							<Badge variant="destructive" class="font-mono text-xs tabular-nums">
+							<Badge
+								variant="destructive"
+								class="font-mono text-xs tabular-nums"
+							>
 								{stage2().length}
 							</Badge>
 						</div>
 						<CardDescription class="text-xs text-destructive/80">
-							Station dwell times exceeding 45 minutes or runners withdrawn on course between checkpoints.
+							Station dwell times exceeding 45 minutes or runners withdrawn on
+							course between checkpoints.
 						</CardDescription>
 					</CardHeader>
 					<CardContent class="p-4 space-y-3">
@@ -315,7 +353,11 @@ function CombinedNetControlSarPage() {
 												</span>
 											</div>
 											<Badge
-												variant={alert.alertType === "retired_on_course" ? "destructive" : "clay"}
+												variant={
+													alert.alertType === "retired_on_course"
+														? "destructive"
+														: "clay"
+												}
 												class="text-[10px]"
 											>
 												{alert.alertType === "retired_on_course"
@@ -325,7 +367,9 @@ function CombinedNetControlSarPage() {
 										</div>
 
 										<div class="text-xs text-foreground">
-											<span class="font-semibold text-muted-foreground">Location: </span>
+											<span class="font-semibold text-muted-foreground">
+												Location:{" "}
+											</span>
 											{alert.locationName}
 										</div>
 
@@ -365,7 +409,8 @@ function CombinedNetControlSarPage() {
 					<SheetHeader>
 						<SheetTitle>Search & Rescue Triage Dossier</SheetTitle>
 						<SheetDescription>
-							Complete safety telemetry, emergency contact, and medical clearance data.
+							Complete safety telemetry, emergency contact, and medical
+							clearance data.
 						</SheetDescription>
 					</SheetHeader>
 
@@ -455,7 +500,9 @@ function CombinedNetControlSarPage() {
 										when={!d().isMedicalDataMasked}
 										fallback={
 											<div class="rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground italic border border-border/80">
-												Medical notes redacted. Staff role "Medical & SAR Lead" or Organization Admin privileges required to view confidential athlete medical disclosures.
+												Medical notes redacted. Staff role "Medical & SAR Lead"
+												or Organization Admin privileges required to view
+												confidential athlete medical disclosures.
 											</div>
 										}
 									>
@@ -473,7 +520,9 @@ function CombinedNetControlSarPage() {
 													<span class="font-semibold text-muted-foreground block">
 														Historical Safety Notes:
 													</span>
-													<span>{d().historicalSummary!.safetyTriageNotes}</span>
+													<span>
+														{d().historicalSummary!.safetyTriageNotes}
+													</span>
 												</div>
 											</Show>
 										</div>
@@ -487,7 +536,8 @@ function CombinedNetControlSarPage() {
 											Vehicle & Crew
 										</div>
 										<div class="font-mono text-foreground font-bold">
-											{d().participantData.vehicle!.year} {d().participantData.vehicle!.make}{" "}
+											{d().participantData.vehicle!.year}{" "}
+											{d().participantData.vehicle!.make}{" "}
 											{d().participantData.vehicle!.model}
 										</div>
 										<div class="text-muted-foreground">
@@ -503,11 +553,16 @@ function CombinedNetControlSarPage() {
 											Last Known Recorded Split
 										</div>
 										<div class="font-bold text-foreground">
-											{d().lastKnownSplit!.splitName} ({d().lastKnownSplit!.stationCode})
+											{d().lastKnownSplit!.splitName} (
+											{d().lastKnownSplit!.stationCode})
 										</div>
 										<div class="text-muted-foreground tabular-nums">
-											Time: {new Date(d().lastKnownSplit!.timeUtc).toLocaleTimeString()} ·
-											Elapsed: {formatDurationHms(d().lastKnownSplit!.elapsedSeconds)}
+											Time:{" "}
+											{new Date(
+												d().lastKnownSplit!.timeUtc,
+											).toLocaleTimeString()}{" "}
+											· Elapsed:{" "}
+											{formatDurationHms(d().lastKnownSplit!.elapsedSeconds)}
 										</div>
 									</div>
 								</Show>

@@ -19,7 +19,10 @@ import {
 import { Input } from "~/components/ui/input";
 import { disciplineLabels } from "~/lib/events";
 import { formatDay } from "~/orgs/format";
-import { addSubEventFn, getWeekendHubOverview } from "~/race-control/race-control.functions";
+import {
+	addSubEventFn,
+	getWeekendHubOverview,
+} from "~/race-control/race-control.functions";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug",
@@ -88,9 +91,13 @@ function EventGroupWorkspaceLayout() {
 	const isWeekendHub = () => {
 		const path = location().pathname;
 		return (
-			path === `/orgs/${params().slug}/event-groups/${params().eventGroupSlug}` ||
-			path === `/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/` ||
-			path.includes(`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/rules-staff`)
+			path ===
+				`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}` ||
+			path ===
+				`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/` ||
+			path.includes(
+				`/orgs/${params().slug}/event-groups/${params().eventGroupSlug}/rules-staff`,
+			)
 		);
 	};
 
@@ -136,7 +143,10 @@ function EventGroupWorkspaceLayout() {
 					{/* [ All Events (Weekend Hub) ] */}
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
 							isWeekendHub()
 								? "bg-foreground text-background shadow-xs font-bold"
@@ -204,7 +214,10 @@ function EventGroupWorkspaceLayout() {
 
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class={buttonVariants({
 							variant: "default",
 							size: "sm",
@@ -247,7 +260,9 @@ function EventGroupWorkspaceLayout() {
 						</div>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">Course</label>
+							<label class="text-xs font-semibold text-foreground">
+								Course
+							</label>
 							<select
 								value={selectedCourseId()}
 								onChange={(e) => setSelectedCourseId(e.currentTarget.value)}
@@ -285,7 +300,9 @@ function EventGroupWorkspaceLayout() {
 									type="number"
 									min="1"
 									value={lapsRequired()}
-									onInput={(e) => setLapsRequired(parseInt(e.currentTarget.value, 10) || 1)}
+									onInput={(e) =>
+										setLapsRequired(parseInt(e.currentTarget.value, 10) || 1)
+									}
 									required
 								/>
 							</div>
@@ -322,7 +339,8 @@ function EventGroupWorkspaceNotFound() {
 			<p class="page-label">Race Control Workspace</p>
 			<h1 class="page-title">Event Group Not Found</h1>
 			<p class="page-sub">
-				The event group you requested doesn't exist or you don't have access credentials.
+				The event group you requested doesn't exist or you don't have access
+				credentials.
 			</p>
 		</main>
 	);

@@ -13,8 +13,8 @@ import {
 	formatStandardCsv,
 	formatUltraSignupCsv,
 	insertScoredSplitInput,
-	rebuildSplitsInput,
 	type OfficialExportRunner,
+	rebuildSplitsInput,
 } from "../audit.shared.ts";
 
 describe("Wave 4: Audit, Time Allowances, Post-Race Closeout & Telemetry Suite", () => {
@@ -183,7 +183,11 @@ describe("Wave 4: Audit, Time Allowances, Post-Race Closeout & Telemetry Suite",
 			assert.equal(lines.length, 4);
 
 			// First place
-			assert.ok(lines[1].startsWith("1,Alice,Walker,32,F,Boulder,CO,101,10:20:45,Finished"));
+			assert.ok(
+				lines[1].startsWith(
+					"1,Alice,Walker,32,F,Boulder,CO,101,10:20:45,Finished",
+				),
+			);
 
 			// Second place: Bob with escaped quotes in last name
 			assert.ok(lines[2].includes('"O""Connor, Jr."'));
@@ -203,8 +207,14 @@ describe("Wave 4: Audit, Time Allowances, Post-Race Closeout & Telemetry Suite",
 			);
 			assert.equal(lines.length, 4);
 
-			assert.ok(lines[1].startsWith("101,Alice,Walker,F,1994-06-15,USA,10:20:45,1,Overall,FINISHER"));
-			assert.ok(lines[3].includes("88,Charlie,Brown,M,1998-11-04,USA,,,Overall,DNF"));
+			assert.ok(
+				lines[1].startsWith(
+					"101,Alice,Walker,F,1994-06-15,USA,10:20:45,1,Overall,FINISHER",
+				),
+			);
+			assert.ok(
+				lines[3].includes("88,Charlie,Brown,M,1998-11-04,USA,,,Overall,DNF"),
+			);
 		});
 
 		it("formats Standard ChekkPoint CSV with penalty points", () => {
@@ -217,7 +227,11 @@ describe("Wave 4: Audit, Time Allowances, Post-Race Closeout & Telemetry Suite",
 			);
 			assert.equal(lines.length, 4);
 
-			assert.ok(lines[1].startsWith("1,101,Alice Walker,F,32,Overall,finished,10:20:45,0"));
+			assert.ok(
+				lines[1].startsWith(
+					"1,101,Alice Walker,F,32,Overall,finished,10:20:45,0",
+				),
+			);
 			assert.ok(lines[2].includes("10")); // Bob's penalty points
 		});
 
@@ -283,10 +297,7 @@ describe("Wave 4: Audit, Time Allowances, Post-Race Closeout & Telemetry Suite",
 				canAuditResults({ orgRoles: [], staffRoles: ["volunteer"] }),
 				false,
 			);
-			assert.equal(
-				canAuditResults({ orgRoles: [], staffRoles: [] }),
-				false,
-			);
+			assert.equal(canAuditResults({ orgRoles: [], staffRoles: [] }), false);
 		});
 
 		it("verifies canManageRaceControl equivalence", () => {
@@ -310,7 +321,10 @@ describe("Wave 4: Audit, Time Allowances, Post-Race Closeout & Telemetry Suite",
 				{ durationSeconds: 2700 }, // 45m medical hold
 				{ durationSeconds: 1800 }, // 30m weather hold
 			];
-			const totalAllowance = allowances.reduce((sum, a) => sum + a.durationSeconds, 0);
+			const totalAllowance = allowances.reduce(
+				(sum, a) => sum + a.durationSeconds,
+				0,
+			);
 			assert.equal(totalAllowance, 4500); // 1h 15m
 
 			const rawElapsed = 40000;

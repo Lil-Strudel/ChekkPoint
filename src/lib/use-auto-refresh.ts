@@ -12,8 +12,13 @@ export function useAutoRefresh(intervalMs: number) {
 	onMount(() => {
 		const timer = setInterval(() => {
 			if (document.visibilityState !== "visible") return;
-			if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
-			if (document.activeElement?.matches("input, textarea, select, [contenteditable]")) {
+			if (document.querySelector('[role="dialog"], [role="alertdialog"]'))
+				return;
+			if (
+				document.activeElement?.matches(
+					"input, textarea, select, [contenteditable]",
+				)
+			) {
 				return;
 			}
 			void router.invalidate();

@@ -373,12 +373,16 @@ export function calculatePacingProjection(
 		return { projectedFinishSeconds: 0, projectedHours: "0.00" };
 	}
 	const avgPaceSecPerMeter = elapsedSeconds / completedMeters;
-	const projectedFinishSeconds = Math.round(avgPaceSecPerMeter * totalCourseMeters);
+	const projectedFinishSeconds = Math.round(
+		avgPaceSecPerMeter * totalCourseMeters,
+	);
 	const projectedHours = (projectedFinishSeconds / 3600).toFixed(2);
 	return { projectedFinishSeconds, projectedHours };
 }
 
-export function computeCombinedCustody(statuses: string[]): CombinedCustodyCounts {
+export function computeCombinedCustody(
+	statuses: string[],
+): CombinedCustodyCounts {
 	return {
 		registered: statuses.filter((s) => s === "registered").length,
 		checkedIn: statuses.filter((s) => s === "checked_in").length,
@@ -422,4 +426,3 @@ export function canManageRaceControl(access: EventGroupAccessCheck): boolean {
 		access.staffRoles.includes("checkpoint_captain")
 	);
 }
-

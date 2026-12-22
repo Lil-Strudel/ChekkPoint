@@ -35,9 +35,7 @@
 
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import {
-	createTimeAllowanceInput,
-} from "../../audit/audit.shared.ts";
+import { createTimeAllowanceInput } from "../../audit/audit.shared.ts";
 import {
 	DecoupledFifoChuteQueue,
 	KeypadInputBuffer,
@@ -166,12 +164,7 @@ describe("Tier 5 Adversarial Coverage Hardening — Audit CQRS & Field Operation
 				distanceFromStartMeters: 100000,
 				subSplitBitmap: 1, // in
 			};
-			db.courseSplits.push(
-				splitStart,
-				splitAid1,
-				splitAid2,
-				splitFinish,
-			);
+			db.courseSplits.push(splitStart, splitAid1, splitAid2, splitFinish);
 
 			// Competitor 101
 			runner1 = {
@@ -605,9 +598,7 @@ describe("Tier 5 Adversarial Coverage Hardening — Audit CQRS & Field Operation
 			const split2Time = new Date("2026-11-05T12:15:00Z"); // Concurrent with hold
 			const split3Time = new Date("2026-11-05T15:00:00Z"); // Subsequent to hold
 
-			const evaluateCausalityCredit = (
-				splitRecordedTime: Date,
-			): number => {
+			const evaluateCausalityCredit = (splitRecordedTime: Date): number => {
 				return splitRecordedTime.getTime() >= holdStart.getTime()
 					? holdDuration
 					: 0;
@@ -780,17 +771,29 @@ describe("Tier 5 Adversarial Coverage Hardening — Audit CQRS & Field Operation
 
 		it("recalculates person historical summaries accurately after certification updates", () => {
 			const personHistory = [
-				{ status: "finished", distanceMeters: 50000, elevationGainMeters: 2000 },
-				{ status: "finished", distanceMeters: 100000, elevationGainMeters: 4500 },
+				{
+					status: "finished",
+					distanceMeters: 50000,
+					elevationGainMeters: 2000,
+				},
+				{
+					status: "finished",
+					distanceMeters: 100000,
+					elevationGainMeters: 4500,
+				},
 				{ status: "dnf", distanceMeters: 60000, elevationGainMeters: 2500 },
 			];
 
 			const totalRaces = personHistory.length;
-			const totalFinishes = personHistory.filter((h) => h.status === "finished").length;
+			const totalFinishes = personHistory.filter(
+				(h) => h.status === "finished",
+			).length;
 			const totalDnfs = personHistory.filter((h) => h.status === "dnf").length;
 			const dnfRate = totalDnfs / totalRaces;
 			const maxDist = Math.max(...personHistory.map((h) => h.distanceMeters));
-			const maxElev = Math.max(...personHistory.map((h) => h.elevationGainMeters));
+			const maxElev = Math.max(
+				...personHistory.map((h) => h.elevationGainMeters),
+			);
 
 			assert.equal(totalRaces, 3);
 			assert.equal(totalFinishes, 2);
@@ -841,9 +844,21 @@ describe("Tier 5 Adversarial Coverage Hardening — Audit CQRS & Field Operation
 			const t2 = new Date("2026-11-05T14:00:02Z");
 			const t3 = new Date("2026-11-05T14:00:05Z");
 
-			chute.recordTimestamp({ timestamp: t1, subSplitKind: "in", withPacer: false });
-			chute.recordTimestamp({ timestamp: t2, subSplitKind: "in", withPacer: true });
-			chute.recordTimestamp({ timestamp: t3, subSplitKind: "point", withPacer: false });
+			chute.recordTimestamp({
+				timestamp: t1,
+				subSplitKind: "in",
+				withPacer: false,
+			});
+			chute.recordTimestamp({
+				timestamp: t2,
+				subSplitKind: "in",
+				withPacer: true,
+			});
+			chute.recordTimestamp({
+				timestamp: t3,
+				subSplitKind: "point",
+				withPacer: false,
+			});
 
 			assert.equal(chute.getPendingCount(), 3);
 
@@ -1272,7 +1287,9 @@ AID1 101 IN abc:def:gh
 					kind: kind.toLowerCase(),
 					time,
 				});
-				lines.push(`${station} #${bib} ${kind} ${time} ${i % 4 === 0 ? "PACER" : ""}`);
+				lines.push(
+					`${station} #${bib} ${kind} ${time} ${i % 4 === 0 ? "PACER" : ""}`,
+				);
 			}
 
 			lines.push("CRC=0xCAFE");

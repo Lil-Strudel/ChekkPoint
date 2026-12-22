@@ -8,6 +8,8 @@ import {
 	calculateBackyardWhistleAlert,
 	calculatePacingProjection,
 	calculateTsdScore,
+	canManageRaceControl,
+	canViewMedicalData,
 	checkInEntrantInput,
 	computeCombinedCustody,
 	downhillGateReleaseInput,
@@ -17,9 +19,9 @@ import {
 	isSubjectTo80PercentPull,
 	naturalCompareCompetitorNumbers,
 	partialRulesConfigInput,
+	RulesConfigSchema,
 	resetEventGunInput,
 	rosterStaffMemberInput,
-	RulesConfigSchema,
 	startEventGunInput,
 	tsdGenerateIntervalStartsInput,
 	tsdRevealSecretCheckpointsInput,
@@ -27,8 +29,6 @@ import {
 	updateStaffRolesInput,
 	verifyExternalProfileInput,
 	xcoCheckLappedPullInput,
-	canManageRaceControl,
-	canViewMedicalData,
 } from "../race-control.shared.ts";
 
 const testUuid1 = "a0000000-0000-4000-8000-000000000001";
@@ -202,9 +202,18 @@ describe("Wave 2: Multi-Discipline Race Control & Sub-Event Workspaces", () => {
 	// ===========================================================================
 	describe("2. Multi-Discipline Domain Calculations", () => {
 		it("calculates Backyard Ultra whistle warnings using calculateBackyardWhistleAlert", () => {
-			assert.equal(calculateBackyardWhistleAlert(3600 - 180), "3 WHISTLES - 3 MINUTES TO BELL");
-			assert.equal(calculateBackyardWhistleAlert(3600 - 120), "2 WHISTLES - 2 MINUTES TO BELL");
-			assert.equal(calculateBackyardWhistleAlert(3600 - 60), "1 WHISTLE - 1 MINUTE TO BELL");
+			assert.equal(
+				calculateBackyardWhistleAlert(3600 - 180),
+				"3 WHISTLES - 3 MINUTES TO BELL",
+			);
+			assert.equal(
+				calculateBackyardWhistleAlert(3600 - 120),
+				"2 WHISTLES - 2 MINUTES TO BELL",
+			);
+			assert.equal(
+				calculateBackyardWhistleAlert(3600 - 60),
+				"1 WHISTLE - 1 MINUTE TO BELL",
+			);
 			assert.equal(calculateBackyardWhistleAlert(3600), "TIME EXPIRED");
 			assert.equal(calculateBackyardWhistleAlert(3605), "TIME EXPIRED");
 			assert.equal(calculateBackyardWhistleAlert(1800), null);
@@ -217,7 +226,10 @@ describe("Wave 2: Multi-Discipline Race Control & Sub-Event Workspaces", () => {
 				completedEntrantIds: [testUuid2, testUuid3],
 			});
 			assert.equal(yardCloseInput.completedYardNumber, 3);
-			assert.deepEqual(yardCloseInput.completedEntrantIds, [testUuid2, testUuid3]);
+			assert.deepEqual(yardCloseInput.completedEntrantIds, [
+				testUuid2,
+				testUuid3,
+			]);
 		});
 
 		it("calculates TSD Regularity Rally early/late penalty points with calculateTsdScore", () => {
@@ -278,7 +290,8 @@ describe("Wave 2: Multi-Discipline Race Control & Sub-Event Workspaces", () => {
 			const completedLoops = 14;
 			const partialDistanceMeters = 2350;
 
-			const totalDistanceMeters = completedLoops * loopDistanceMeters + partialDistanceMeters;
+			const totalDistanceMeters =
+				completedLoops * loopDistanceMeters + partialDistanceMeters;
 			const totalKm = (totalDistanceMeters / 1000).toFixed(3);
 
 			assert.equal(totalDistanceMeters, 72350);
@@ -340,7 +353,11 @@ describe("Wave 2: Multi-Discipline Race Control & Sub-Event Workspaces", () => {
 			const completedMeters = 32187; // 20 miles in meters
 			const elapsedSeconds = 10800; // 3 hours
 
-			const projection = calculatePacingProjection(elapsedSeconds, completedMeters, totalCourseMeters);
+			const projection = calculatePacingProjection(
+				elapsedSeconds,
+				completedMeters,
+				totalCourseMeters,
+			);
 			assert.equal(projection.projectedHours, "7.50");
 			assert.equal(projection.projectedFinishSeconds, 27000);
 		});

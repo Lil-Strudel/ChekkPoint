@@ -118,7 +118,9 @@ export const recordSplit = createServerFn({ method: "POST" })
 export const recordQuickAction = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(quickActionSplitInput)
-	.handler(({ context, data }) => recordQuickStationAction(context.viewer, data));
+	.handler(({ context, data }) =>
+		recordQuickStationAction(context.viewer, data),
+	);
 
 export const recordDrop = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])

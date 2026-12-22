@@ -1,5 +1,5 @@
-import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as CollapsiblePrimitive from "@kobalte/core/collapsible";
+import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import type { JSX, ValidComponent } from "solid-js";
 import { splitProps } from "solid-js";
 import { cn } from "~/lib/utils";

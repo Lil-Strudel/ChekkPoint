@@ -130,7 +130,8 @@ describe("Adversarial Test 1: Role-Adaptive Organization Workspace & Sidebar Acc
 			(eg) =>
 				eg.organizationId === targetOrgId &&
 				staffAssignments.some(
-					(sa) => sa.eventGroupId === eg.id && sa.personId === "person-volunteer-1",
+					(sa) =>
+						sa.eventGroupId === eg.id && sa.personId === "person-volunteer-1",
 				),
 		);
 
@@ -277,7 +278,8 @@ describe("Adversarial Test 2: Account Hub External Profile Duplicate Collisions"
 				await service.addMyExternalProfile(athleteBId, {
 					platform: "ultrasignup",
 					externalIdentifier: "john-doe-42",
-					profileUrl: "https://ultrasignup.com/results_participant.aspx?fname=John",
+					profileUrl:
+						"https://ultrasignup.com/results_participant.aspx?fname=John",
 				});
 			},
 			{
@@ -359,7 +361,8 @@ describe("Adversarial Test 3: Exhaustive Design Token Audit (Zero backdrop-blur 
 	it("strictly enforces 0 occurrences of 'backdrop-blur' across all tsx, ts, and css files in src/", () => {
 		const srcDir = path.resolve("src");
 		const files = walkDir(srcDir, [".tsx", ".ts", ".css"]);
-		const violations: Array<{ file: string; line: number; content: string }> = [];
+		const violations: Array<{ file: string; line: number; content: string }> =
+			[];
 
 		for (const f of files) {
 			if (f.includes("__tests__")) continue;
@@ -385,7 +388,8 @@ describe("Adversarial Test 3: Exhaustive Design Token Audit (Zero backdrop-blur 
 	it("strictly enforces 0 occurrences of 'transition-all' across all tsx, ts, and css files in src/", () => {
 		const srcDir = path.resolve("src");
 		const files = walkDir(srcDir, [".tsx", ".ts", ".css"]);
-		const violations: Array<{ file: string; line: number; content: string }> = [];
+		const violations: Array<{ file: string; line: number; content: string }> =
+			[];
 
 		for (const f of files) {
 			if (f.includes("__tests__")) continue;

@@ -1,4 +1,4 @@
-import { createFileRoute, getRouteApi, } from "@tanstack/solid-router";
+import { createFileRoute, getRouteApi } from "@tanstack/solid-router";
 import { createSignal, For, onCleanup, onMount } from "solid-js";
 import {
 	getFollowedBibs,
@@ -45,9 +45,15 @@ function EventGroupEntrantsPage() {
 				setFollowedBibs(detail.bibs || []);
 			}
 		};
-		window.addEventListener("chekkpoint:watchlist-updated", handleWatchlistChange);
+		window.addEventListener(
+			"chekkpoint:watchlist-updated",
+			handleWatchlistChange,
+		);
 		onCleanup(() => {
-			window.removeEventListener("chekkpoint:watchlist-updated", handleWatchlistChange);
+			window.removeEventListener(
+				"chekkpoint:watchlist-updated",
+				handleWatchlistChange,
+			);
 		});
 	});
 
@@ -176,9 +182,7 @@ function EventGroupEntrantsPage() {
 													: "text-muted-foreground/60 hover:text-foreground"
 											}`}
 											title={
-												isFollowed(ent.competitorNumber)
-													? "Unfollow"
-													: "Follow"
+												isFollowed(ent.competitorNumber) ? "Unfollow" : "Follow"
 											}
 										>
 											{isFollowed(ent.competitorNumber) ? "★" : "☆"}

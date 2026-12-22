@@ -156,9 +156,9 @@ export function CourseSplitBuilder(props: CourseSplitBuilderProps) {
 					</h3>
 					<p class="mt-1 max-w-md text-sm text-muted-foreground">
 						Instantly scaffold Sequence #1 (Start, 0.0 mi, OUT) and Sequence #2
-						(Finish, {formatMiles(props.courseDistanceMeters)}, IN). If START and
-						FINISH stations don't exist yet, they'll be automatically created
-						for you.
+						(Finish, {formatMiles(props.courseDistanceMeters)}, IN). If START
+						and FINISH stations don't exist yet, they'll be automatically
+						created for you.
 					</p>
 					<div class="mt-5 flex flex-wrap gap-3">
 						<Show when={props.canUpdate}>

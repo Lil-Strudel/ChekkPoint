@@ -13,10 +13,10 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "~/components/ui/sheet";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 import { getPublicEventGroupBySlug } from "~/public/public.functions";
 import { DISCIPLINE_META } from "~/public/public.shared";
 import { getStaffPortalBridge } from "~/race-control/race-control.functions";
-import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute("/events/$slug")({
 	loader: async ({ params }) => {
@@ -77,7 +77,10 @@ function EventGroupLayout() {
 			}
 		};
 
-		window.addEventListener("chekkpoint:watchlist-updated", handleWatchlistChange);
+		window.addEventListener(
+			"chekkpoint:watchlist-updated",
+			handleWatchlistChange,
+		);
 		window.addEventListener("chekkpoint:open-telemetry", handleOpenTelemetry);
 
 		onCleanup(() => {
@@ -144,7 +147,8 @@ function EventGroupLayout() {
 								Staff Credentials Detected
 							</div>
 							<div class="text-muted-foreground">
-								You have authorized access to manage race control or record times for {group().name}.
+								You have authorized access to manage race control or record
+								times for {group().name}.
 							</div>
 						</div>
 					</div>
@@ -178,7 +182,9 @@ function EventGroupLayout() {
 									class: "text-xs font-semibold gap-1",
 								})}
 							>
-								<span>Launch My Aid Station Logger ({staffBridge()!.stationCode}) →</span>
+								<span>
+									Launch My Aid Station Logger ({staffBridge()!.stationCode}) →
+								</span>
 							</Link>
 						</Show>
 					</div>
@@ -303,7 +309,8 @@ function EventGroupLayout() {
 					<SheetHeader class="mb-4">
 						<SheetTitle>Entrant Live Telemetry</SheetTitle>
 						<SheetDescription>
-							Unified split times, pacing telemetry, and projected arrival windows.
+							Unified split times, pacing telemetry, and projected arrival
+							windows.
 						</SheetDescription>
 					</SheetHeader>
 					<Show when={activeTelemetryEntrantId()}>

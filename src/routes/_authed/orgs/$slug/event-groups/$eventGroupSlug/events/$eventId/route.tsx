@@ -53,7 +53,10 @@ function SubEventShellLayout() {
 						<div class="flex items-center gap-2 text-xs text-muted-foreground mb-1">
 							<Link
 								to="/orgs/$slug/event-groups/$eventGroupSlug"
-								params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+								params={{
+									slug: params().slug,
+									eventGroupSlug: params().eventGroupSlug,
+								}}
 								class="hover:text-foreground hover:underline font-medium"
 							>
 								← {eventGroup().name}
@@ -77,7 +80,8 @@ function SubEventShellLayout() {
 
 					<div class="flex items-center gap-4 text-xs font-mono tabular-nums text-muted-foreground">
 						<div>
-							Field: <span class="font-bold text-foreground">{custody().total}</span>
+							Field:{" "}
+							<span class="font-bold text-foreground">{custody().total}</span>
 						</div>
 						<div>
 							Checked In:{" "}
@@ -189,7 +193,9 @@ function SubEventNotFound() {
 		<main class="page-wrap pb-24 pt-16">
 			<p class="page-label">Sub-Event Workspace</p>
 			<h1 class="page-title">Sub-Event Not Found</h1>
-			<p class="page-sub">This sub-event distance does not exist or you lack credentials.</p>
+			<p class="page-sub">
+				This sub-event distance does not exist or you lack credentials.
+			</p>
 		</main>
 	);
 }

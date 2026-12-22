@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import { createSignal, onCleanup, For, } from "solid-js";
+import { createSignal, For, onCleanup } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { getWeekendHubOverview } from "~/race-control/race-control.functions";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
+import { getWeekendHubOverview } from "~/race-control/race-control.functions";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/",
@@ -44,35 +44,50 @@ function WeekendOverviewReadinessTab() {
 				<div class="flex items-center gap-4 text-xs font-semibold">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-foreground border-b-2 border-forest pb-3 -mb-3.5 font-bold"
 					>
 						Weekend Overview & Readiness
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/rules-staff"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Discipline Rules & Staff Matrix
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/stations"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Stations Cross-Check
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/sar"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Net Control & SAR
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Raw Timing Stream
@@ -88,7 +103,8 @@ function WeekendOverviewReadinessTab() {
 							Combined Field Custody
 						</h2>
 						<p class="text-xs text-muted-foreground">
-							Live aggregate custody across all {subEvents().length} sub-event distances.
+							Live aggregate custody across all {subEvents().length} sub-event
+							distances.
 						</p>
 					</div>
 
@@ -198,7 +214,10 @@ function WeekendOverviewReadinessTab() {
 							const elapsed = () => {
 								if (!sub.actualStart) return 0;
 								const startMs = new Date(sub.actualStart).getTime();
-								return Math.max(0, Math.floor((now().getTime() - startMs) / 1000));
+								return Math.max(
+									0,
+									Math.floor((now().getTime() - startMs) / 1000),
+								);
 							};
 
 							return (
@@ -216,7 +235,8 @@ function WeekendOverviewReadinessTab() {
 											</Badge>
 										</div>
 										<p class="text-xs text-muted-foreground">
-											Course: {sub.courseName} ({(sub.courseDistanceMeters / 1000).toFixed(1)} km)
+											Course: {sub.courseName} (
+											{(sub.courseDistanceMeters / 1000).toFixed(1)} km)
 										</p>
 									</CardHeader>
 
@@ -225,15 +245,20 @@ function WeekendOverviewReadinessTab() {
 										<div class="rounded-lg bg-surface border border-border/80 p-3 flex items-center justify-between">
 											<div>
 												<div class="text-[10px] uppercase font-semibold text-muted-foreground">
-													{hasStarted() ? "Elapsed Gun Clock" : "Scheduled Start"}
+													{hasStarted()
+														? "Elapsed Gun Clock"
+														: "Scheduled Start"}
 												</div>
 												<div class="text-xl font-bold font-mono tabular-nums text-foreground mt-0.5">
 													{hasStarted()
 														? formatElapsedSeconds(elapsed())
-														: new Date(sub.scheduledStart).toLocaleTimeString([], {
-																hour: "2-digit",
-																minute: "2-digit",
-															})}
+														: new Date(sub.scheduledStart).toLocaleTimeString(
+																[],
+																{
+																	hour: "2-digit",
+																	minute: "2-digit",
+																},
+															)}
 												</div>
 											</div>
 
@@ -242,7 +267,8 @@ function WeekendOverviewReadinessTab() {
 													Field
 												</div>
 												<div class="text-sm font-semibold font-mono tabular-nums text-foreground mt-0.5">
-													{sub.custody.checkedIn + sub.custody.inProgress} / {sub.custody.total}
+													{sub.custody.checkedIn + sub.custody.inProgress} /{" "}
+													{sub.custody.total}
 												</div>
 											</div>
 										</div>
@@ -293,7 +319,8 @@ function WeekendOverviewReadinessTab() {
 						Pre-Race Readiness Checklist
 					</h2>
 					<p class="text-xs text-muted-foreground">
-						Operational readiness indicators across hardware, checkpoints, roster, and medical contacts.
+						Operational readiness indicators across hardware, checkpoints,
+						roster, and medical contacts.
 					</p>
 				</div>
 
@@ -310,12 +337,16 @@ function WeekendOverviewReadinessTab() {
 								{readiness().totalStaff}
 							</div>
 							<p class="text-[11px] text-muted-foreground mt-0.5">
-								Staff rostered across {readiness().totalTimingPoints} physical timing points
+								Staff rostered across {readiness().totalTimingPoints} physical
+								timing points
 							</p>
 						</div>
 						<Link
 							to="/orgs/$slug/event-groups/$eventGroupSlug/rules-staff"
-							params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+							params={{
+								slug: params().slug,
+								eventGroupSlug: params().eventGroupSlug,
+							}}
 							class="text-xs text-forest hover:underline font-semibold mt-3"
 						>
 							Manage Staff Matrix →
@@ -354,7 +385,8 @@ function WeekendOverviewReadinessTab() {
 								{readiness().checkInRatePct}%
 							</div>
 							<p class="text-[11px] text-muted-foreground mt-0.5">
-								{custody().checkedIn + custody().inProgress} / {custody().total} competitors checked in
+								{custody().checkedIn + custody().inProgress} / {custody().total}{" "}
+								competitors checked in
 							</p>
 						</div>
 						<div class="text-xs text-muted-foreground font-semibold mt-3">
@@ -374,7 +406,8 @@ function WeekendOverviewReadinessTab() {
 								{readiness().emergencyContactsOnSiteCount}
 							</div>
 							<p class="text-[11px] text-muted-foreground mt-0.5">
-								{readiness().emergencyContactsCount} emergency contacts on file ({readiness().emergencyContactsOnSiteCount} on-site)
+								{readiness().emergencyContactsCount} emergency contacts on file
+								({readiness().emergencyContactsOnSiteCount} on-site)
 							</p>
 						</div>
 						<div class="text-xs text-muted-foreground font-semibold mt-3">

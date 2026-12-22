@@ -168,7 +168,9 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			// Runners 101-106 and 108-110 pass through.
 			for (let i = 1; i <= 10; i++) {
 				const bib = String(100 + i);
-				const inTime = new Date(gunStart.getTime() + (6 * 3600 + i * 300) * 1000); // ~6-7 hours
+				const inTime = new Date(
+					gunStart.getTime() + (6 * 3600 + i * 300) * 1000,
+				); // ~6-7 hours
 				const outTime = new Date(inTime.getTime() + 15 * 60 * 1000); // 15m dwell
 
 				db.ingestRawTimingEvent({
@@ -224,7 +226,8 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			);
 			assert.ok(
 				stage2Alerts.some(
-					(a) => a.entrant.bibNumber === "104" && a.type === "retired_on_course",
+					(a) =>
+						a.entrant.bibNumber === "104" && a.type === "retired_on_course",
 				),
 			);
 
@@ -305,14 +308,62 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			}
 
 			const runners: BackyardRunner[] = [
-				{ bib: "1", name: "Harvey Lewis", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
-				{ bib: "2", name: "Courtney Dauwalter", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
-				{ bib: "3", name: "John Doe", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
-				{ bib: "4", name: "Jane Smith", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
-				{ bib: "5", name: "Bob Runner", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
-				{ bib: "6", name: "Alice Walker", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
-				{ bib: "7", name: "Charlie Pace", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
-				{ bib: "8", name: "Dave Slow", completedYards: 0, lastYardSeconds: 0, status: "in_progress" },
+				{
+					bib: "1",
+					name: "Harvey Lewis",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
+				{
+					bib: "2",
+					name: "Courtney Dauwalter",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
+				{
+					bib: "3",
+					name: "John Doe",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
+				{
+					bib: "4",
+					name: "Jane Smith",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
+				{
+					bib: "5",
+					name: "Bob Runner",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
+				{
+					bib: "6",
+					name: "Alice Walker",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
+				{
+					bib: "7",
+					name: "Charlie Pace",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
+				{
+					bib: "8",
+					name: "Dave Slow",
+					completedYards: 0,
+					lastYardSeconds: 0,
+					status: "in_progress",
+				},
 			];
 
 			// Function to simulate a yard
@@ -336,15 +387,27 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 
 			// Yard 1: All 8 runners finish in ~45-55 mins
 			runYard(1, {
-				"1": 2700, "2": 2800, "3": 3000, "4": 3100,
-				"5": 3200, "6": 3300, "7": 3400, "8": 3550,
+				"1": 2700,
+				"2": 2800,
+				"3": 3000,
+				"4": 3100,
+				"5": 3200,
+				"6": 3300,
+				"7": 3400,
+				"8": 3550,
 			});
 			assert.equal(runners.filter((r) => r.completedYards === 1).length, 8);
 
 			// Yard 2: Runner 8 finishes in 3620s (> 3600s) -> OTL sweep
 			runYard(2, {
-				"1": 2750, "2": 2850, "3": 3100, "4": 3200,
-				"5": 3300, "6": 3400, "7": 3500, "8": 3620, // Missed by 20s
+				"1": 2750,
+				"2": 2850,
+				"3": 3100,
+				"4": 3200,
+				"5": 3300,
+				"6": 3400,
+				"7": 3500,
+				"8": 3620, // Missed by 20s
 			});
 			assert.equal(runners.find((r) => r.bib === "8")?.status, "otl");
 			assert.equal(runners.filter((r) => r.status === "in_progress").length, 7);
@@ -352,21 +415,30 @@ describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", ()
 			// Yard 3: Runner 6 drops voluntarily in camp (DNF), Runner 7 misses cutoff (OTL)
 			runners.find((r) => r.bib === "6")!.status = "dnf"; // Dropped at chair
 			runYard(3, {
-				"1": 2800, "2": 2900, "3": 3200, "4": 3300,
-				"5": 3450, "7": 3615,
+				"1": 2800,
+				"2": 2900,
+				"3": 3200,
+				"4": 3300,
+				"5": 3450,
+				"7": 3615,
 			});
 			assert.equal(runners.find((r) => r.bib === "7")?.status, "otl");
 			assert.equal(runners.filter((r) => r.status === "in_progress").length, 5);
 
 			// Yard 4: Runners 3, 4 drop. Only Runners 1 and 2 finish.
 			runYard(4, {
-				"1": 2900, "2": 3000, "3": 3700, "4": 3650, "5": 3605,
+				"1": 2900,
+				"2": 3000,
+				"3": 3700,
+				"4": 3650,
+				"5": 3605,
 			});
 			assert.equal(runners.filter((r) => r.status === "in_progress").length, 2);
 
 			// Yard 5: Runner 1 finishes in 2880s (48m). Runner 2 cannot complete loop within 3600s.
 			runYard(5, {
-				"1": 2880, "2": 3720,
+				"1": 2880,
+				"2": 3720,
 			});
 
 			const activeAtEnd = runners.filter((r) => r.status === "in_progress");

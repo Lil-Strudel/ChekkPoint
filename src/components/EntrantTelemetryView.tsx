@@ -1,5 +1,12 @@
 import { Link } from "@tanstack/solid-router";
-import { createResource, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import {
+	createResource,
+	createSignal,
+	For,
+	onCleanup,
+	onMount,
+	Show,
+} from "solid-js";
 import { getPublicEntrantTelemetryFn } from "~/audit/audit.functions";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -105,9 +112,15 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 				checkStarred();
 			}
 		};
-		window.addEventListener("chekkpoint:watchlist-updated", handleWatchlistChange);
+		window.addEventListener(
+			"chekkpoint:watchlist-updated",
+			handleWatchlistChange,
+		);
 		onCleanup(() => {
-			window.removeEventListener("chekkpoint:watchlist-updated", handleWatchlistChange);
+			window.removeEventListener(
+				"chekkpoint:watchlist-updated",
+				handleWatchlistChange,
+			);
 		});
 	});
 
@@ -122,7 +135,8 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 	// SVG Elevation Profile calculations
 	const svgPoints = () => {
 		const data = telemetryData();
-		if (!data || data.elevationProfile.length === 0) return { pathD: "", markers: [] };
+		if (!data || data.elevationProfile.length === 0)
+			return { pathD: "", markers: [] };
 
 		const profile = data.elevationProfile;
 		const width = 600;
@@ -180,7 +194,8 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 									{telemetryData()!.entrant.displayName}
 								</h2>
 								<div class="text-xs text-muted-foreground">
-									{telemetryData()!.entrant.cityState} · {telemetryData()!.entrant.division}
+									{telemetryData()!.entrant.cityState} ·{" "}
+									{telemetryData()!.entrant.division}
 								</div>
 							</div>
 						</div>
@@ -252,7 +267,11 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 							</span>
 							<Show when={telemetryData()!.summary.totalAllowanceSeconds > 0}>
 								<span class="text-[10px] text-forest font-semibold">
-									(Net -{Math.floor(telemetryData()!.summary.totalAllowanceSeconds / 60)}m hold)
+									(Net -
+									{Math.floor(
+										telemetryData()!.summary.totalAllowanceSeconds / 60,
+									)}
+									m hold)
 								</span>
 							</Show>
 						</div>
@@ -271,7 +290,9 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 				{/* Topographic SVG Elevation Chart */}
 				<Card class="p-4 flex flex-col gap-2">
 					<div class="flex items-center justify-between text-xs">
-						<span class="font-bold text-foreground">Topographic Elevation Profile</span>
+						<span class="font-bold text-foreground">
+							Topographic Elevation Profile
+						</span>
 						<span class="text-[11px] font-mono tabular-nums text-muted-foreground">
 							{Math.round(telemetryData()!.course.distanceMeters / 1000)} km · +
 							{Math.round(telemetryData()!.course.elevationGainMeters)}m
@@ -286,8 +307,16 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 						>
 							<defs>
 								<linearGradient id="topo-grad" x1="0" y1="0" x2="0" y2="1">
-									<stop offset="0%" stop-color="var(--forest)" stop-opacity="0.25" />
-									<stop offset="100%" stop-color="var(--forest)" stop-opacity="0.02" />
+									<stop
+										offset="0%"
+										stop-color="var(--forest)"
+										stop-opacity="0.25"
+									/>
+									<stop
+										offset="100%"
+										stop-color="var(--forest)"
+										stop-opacity="0.02"
+									/>
 								</linearGradient>
 							</defs>
 
@@ -347,10 +376,14 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 								<span class="size-2 rounded-full bg-clay" /> Current
 							</span>
 							<span class="inline-flex items-center gap-1">
-								<span class="size-2 rounded-full bg-muted-foreground/60" /> Projected
+								<span class="size-2 rounded-full bg-muted-foreground/60" />{" "}
+								Projected
 							</span>
 						</span>
-						<span>Finish ({Math.round(telemetryData()!.course.distanceMeters / 1000)} km)</span>
+						<span>
+							Finish (
+							{Math.round(telemetryData()!.course.distanceMeters / 1000)} km)
+						</span>
 					</div>
 				</Card>
 
@@ -386,9 +419,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 									return (
 										<TableRow
 											class={
-												isCompleted
-													? "bg-card/40"
-													: "bg-muted/15 border-dashed"
+												isCompleted ? "bg-card/40" : "bg-muted/15 border-dashed"
 											}
 										>
 											<TableCell class="font-mono tabular-nums text-muted-foreground text-xs">
@@ -398,7 +429,10 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 												<div class="flex items-center gap-2">
 													<span>{row.splitName}</span>
 													<Show when={isCompleted && row.subSplitKind}>
-														<Badge variant="outline" class="text-[9px] py-0 px-1 font-mono">
+														<Badge
+															variant="outline"
+															class="text-[9px] py-0 px-1 font-mono"
+														>
 															{row.subSplitKind!.toUpperCase()}
 														</Badge>
 													</Show>
@@ -410,7 +444,8 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 												</div>
 												<Show when={row.timeAllowanceSeconds}>
 													<div class="text-[10px] text-forest font-semibold font-mono">
-														+{Math.floor(row.timeAllowanceSeconds! / 60)}m Time Allowance Credited
+														+{Math.floor(row.timeAllowanceSeconds! / 60)}m Time
+														Allowance Credited
 													</div>
 												</Show>
 											</TableCell>
@@ -437,7 +472,8 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 													fallback={
 														<Show when={row.cutoffDurationSeconds}>
 															<span class="text-muted-foreground text-[11px]">
-																Cutoff: {Math.floor(row.cutoffDurationSeconds! / 3600)}h
+																Cutoff:{" "}
+																{Math.floor(row.cutoffDurationSeconds! / 3600)}h
 															</span>
 														</Show>
 													}
@@ -446,9 +482,15 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 														<span class="font-bold text-foreground">
 															{row.projectedArrivalFormatted ?? "—"}
 														</span>
-														<Show when={row.earliestArrivalFormatted && row.latestArrivalFormatted}>
+														<Show
+															when={
+																row.earliestArrivalFormatted &&
+																row.latestArrivalFormatted
+															}
+														>
 															<span class="text-[10px] text-muted-foreground">
-																Band: {row.earliestArrivalFormatted} – {row.latestArrivalFormatted}
+																Band: {row.earliestArrivalFormatted} –{" "}
+																{row.latestArrivalFormatted}
 															</span>
 														</Show>
 														<Show when={row.cutoffMarginSeconds !== null}>

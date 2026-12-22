@@ -2,7 +2,7 @@ import "@tanstack/solid-start/server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { z } from "zod";
-import { orgRolesCan, parseOrgRoles, } from "../auth/access";
+import { orgRolesCan, parseOrgRoles } from "../auth/access";
 import { findOrCreatePerson } from "../auth/people.server";
 import {
 	ForbiddenError,
@@ -25,16 +25,16 @@ import {
 	people,
 	personExternalProfiles,
 	personHistoricalSummaries,
+	type RulesConfig,
 	scoredSplitTimes,
 	timingPoints,
-	type RulesConfig,
 } from "../db/schema";
 import { zonedLocalToUtc } from "../lib/zoned-time";
 import type {
 	assignStaffTimingPointInput,
 	backyardCloseYardInput,
-	checkInEntrantInput,
 	CombinedCustodyCounts,
+	checkInEntrantInput,
 	createSubEventInput,
 	downhillGateReleaseInput,
 	downhillRedFlagHoldInput,
@@ -66,7 +66,9 @@ const emergencyContacts = alias(people, "emergency_contacts");
 // PERMISSION HELPERS
 // ============================================================================
 
-export async function canVerifyExternalProfiles(viewer: Viewer): Promise<boolean> {
+export async function canVerifyExternalProfiles(
+	viewer: Viewer,
+): Promise<boolean> {
 	if (viewer.user.role === "admin") return true;
 
 	const memberships = await db
@@ -76,7 +78,9 @@ export async function canVerifyExternalProfiles(viewer: Viewer): Promise<boolean
 
 	const isPrivilegedOrgUser = memberships.some((m) => {
 		const parsed = parseOrgRoles(m.role);
-		return parsed.some((r) => ["owner", "admin", "director", "steward"].includes(r));
+		return parsed.some((r) =>
+			["owner", "admin", "director", "steward"].includes(r),
+		);
 	});
 	if (isPrivilegedOrgUser) return true;
 
@@ -145,7 +149,11 @@ async function resolveEventGroup(
 	viewer: Viewer,
 ) {
 	const [org] = await db
-		.select({ id: organizations.id, name: organizations.name, slug: organizations.slug })
+		.select({
+			id: organizations.id,
+			name: organizations.name,
+			slug: organizations.slug,
+		})
 		.from(organizations)
 		.where(eq(organizations.slug, orgSlug));
 	if (!org) throw new ForbiddenError("Organization not found");
@@ -162,7 +170,8 @@ async function resolveEventGroup(
 	if (!group) throw new ForbiddenError("Event group not found");
 
 	const access = await getEventGroupAccess(viewer, group.id);
-	if (!access) throw new ForbiddenError("You do not have access to this event group");
+	if (!access)
+		throw new ForbiddenError("You do not have access to this event group");
 
 	return { org, group, access };
 }
@@ -280,27 +289,35 @@ export async function getWeekendHubOverviewData(
 	}
 
 	// Staffing & timing points status
-	const [timingPointsCountResult, staffCountResult, courseSplitsCountResult, orgCourses] =
-		await Promise.all([
-			db
-				.select({ count: sql<number>`count(*)` })
-				.from(timingPoints)
-				.where(eq(timingPoints.organizationId, org.id)),
-			db
-				.select({ count: sql<number>`count(*)` })
-				.from(eventGroupStaff)
-				.where(eq(eventGroupStaff.eventGroupId, group.id)),
-			db
-				.select({ count: sql<number>`count(*)` })
-				.from(courseSplits)
-				.innerJoin(events, eq(events.courseId, courseSplits.courseId))
-				.where(eq(events.eventGroupId, group.id)),
-			db
-				.select({ id: courses.id, name: courses.name, distanceMeters: courses.distanceMeters })
-				.from(courses)
-				.where(eq(courses.organizationId, org.id))
-				.orderBy(asc(courses.name)),
-		]);
+	const [
+		timingPointsCountResult,
+		staffCountResult,
+		courseSplitsCountResult,
+		orgCourses,
+	] = await Promise.all([
+		db
+			.select({ count: sql<number>`count(*)` })
+			.from(timingPoints)
+			.where(eq(timingPoints.organizationId, org.id)),
+		db
+			.select({ count: sql<number>`count(*)` })
+			.from(eventGroupStaff)
+			.where(eq(eventGroupStaff.eventGroupId, group.id)),
+		db
+			.select({ count: sql<number>`count(*)` })
+			.from(courseSplits)
+			.innerJoin(events, eq(events.courseId, courseSplits.courseId))
+			.where(eq(events.eventGroupId, group.id)),
+		db
+			.select({
+				id: courses.id,
+				name: courses.name,
+				distanceMeters: courses.distanceMeters,
+			})
+			.from(courses)
+			.where(eq(courses.organizationId, org.id))
+			.orderBy(asc(courses.name)),
+	]);
 
 	const totalTimingPoints = Number(timingPointsCountResult[0]?.count ?? 0);
 	const totalStaff = Number(staffCountResult[0]?.count ?? 0);
@@ -476,7 +493,9 @@ export async function updateEventGroupRules(
 ) {
 	const access = await getEventGroupAccess(viewer, input.eventGroupId);
 	if (!access || !orgRolesCan(access.orgRoles, "eventGroup", "update")) {
-		throw new ForbiddenError("Insufficient permissions to update discipline rules");
+		throw new ForbiddenError(
+			"Insufficient permissions to update discipline rules",
+		);
 	}
 
 	await db
@@ -545,7 +564,9 @@ export async function assignStaffTimingPoint(
 ) {
 	const access = await getEventGroupAccess(viewer, input.eventGroupId);
 	if (!access || !orgRolesCan(access.orgRoles, "staff", "assign")) {
-		throw new ForbiddenError("Insufficient permissions to assign staff to stations");
+		throw new ForbiddenError(
+			"Insufficient permissions to assign staff to stations",
+		);
 	}
 
 	await db
@@ -565,7 +586,9 @@ export async function removeStaffTimingPoint(
 ) {
 	const access = await getEventGroupAccess(viewer, input.eventGroupId);
 	if (!access || !orgRolesCan(access.orgRoles, "staff", "assign")) {
-		throw new ForbiddenError("Insufficient permissions to remove staff station assignment");
+		throw new ForbiddenError(
+			"Insufficient permissions to remove staff station assignment",
+		);
 	}
 
 	await db
@@ -671,9 +694,7 @@ export async function removeStaffMember(
 		throw new ForbiddenError("Insufficient permissions to remove staff");
 	}
 
-	await db
-		.delete(eventGroupStaff)
-		.where(eq(eventGroupStaff.id, input.staffId));
+	await db.delete(eventGroupStaff).where(eq(eventGroupStaff.id, input.staffId));
 
 	return { success: true };
 }
@@ -693,7 +714,10 @@ export async function createSubEvent(
 		.where(eq(eventGroups.id, input.eventGroupId));
 	if (!group) throw new ForbiddenError("Event group not found");
 
-	const scheduledStartUtc = zonedLocalToUtc(input.scheduledStart, group.timeZone);
+	const scheduledStartUtc = zonedLocalToUtc(
+		input.scheduledStart,
+		group.timeZone,
+	);
 
 	const [created] = await db
 		.insert(events)
@@ -836,10 +860,7 @@ export async function recordGunStart(
 				actualStartTime: gunTime,
 			})
 			.where(
-				and(
-					eq(entrants.eventId, event.id),
-					eq(entrants.status, "checked_in"),
-				),
+				and(eq(entrants.eventId, event.id), eq(entrants.status, "checked_in")),
 			);
 	});
 
@@ -874,10 +895,7 @@ export async function resetGunStart(
 				actualStartTime: null,
 			})
 			.where(
-				and(
-					eq(entrants.eventId, event.id),
-					eq(entrants.status, "in_progress"),
-				),
+				and(eq(entrants.eventId, event.id), eq(entrants.status, "in_progress")),
 			);
 	});
 
@@ -926,10 +944,7 @@ export async function closeBackyardYard(
 		.select({ id: entrants.id })
 		.from(entrants)
 		.where(
-			and(
-				eq(entrants.eventId, event.id),
-				eq(entrants.status, "in_progress"),
-			),
+			and(eq(entrants.eventId, event.id), eq(entrants.status, "in_progress")),
 		);
 
 	const entrantsToSweep = inProgressEntrants
@@ -1007,14 +1022,20 @@ export async function toggleTsdSecretCheckpoints(
 	input: z.infer<typeof tsdRevealSecretCheckpointsInput>,
 ) {
 	const [event] = await db
-		.select({ id: events.id, eventGroupId: events.eventGroupId, courseId: events.courseId })
+		.select({
+			id: events.id,
+			eventGroupId: events.eventGroupId,
+			courseId: events.courseId,
+		})
 		.from(events)
 		.where(eq(events.id, input.eventId));
 	if (!event) throw new ForbiddenError("Event not found");
 
 	const access = await getEventGroupAccess(viewer, event.eventGroupId);
 	if (!access || !canManageRaceControl(access)) {
-		throw new ForbiddenError("Insufficient permissions to toggle secret checkpoints");
+		throw new ForbiddenError(
+			"Insufficient permissions to toggle secret checkpoints",
+		);
 	}
 
 	return { success: true, secretCheckpointsRevealed: input.reveal };
@@ -1044,10 +1065,7 @@ export async function recordDownhillGateRelease(
 			actualStartTime: startTime,
 		})
 		.where(
-			and(
-				eq(entrants.id, input.entrantId),
-				eq(entrants.eventId, event.id),
-			),
+			and(eq(entrants.id, input.entrantId), eq(entrants.eventId, event.id)),
 		);
 
 	return { success: true, actualStartTime: startTime.toISOString() };
@@ -1065,7 +1083,9 @@ export async function triggerDownhillRedFlag(
 
 	const access = await getEventGroupAccess(viewer, event.eventGroupId);
 	if (!access || !canManageRaceControl(access)) {
-		throw new ForbiddenError("Insufficient permissions to trigger red flag hold");
+		throw new ForbiddenError(
+			"Insufficient permissions to trigger red flag hold",
+		);
 	}
 
 	return { success: true, redFlagActive: true, note: input.holdNote };
@@ -1108,17 +1128,16 @@ export async function recordFixedTimePartialDistance(
 
 	const access = await getEventGroupAccess(viewer, event.eventGroupId);
 	if (!access || !canManageRaceControl(access)) {
-		throw new ForbiddenError("Insufficient permissions to record partial distance");
+		throw new ForbiddenError(
+			"Insufficient permissions to record partial distance",
+		);
 	}
 
 	const [entrant] = await db
 		.select({ id: entrants.id, comments: entrants.comments })
 		.from(entrants)
 		.where(
-			and(
-				eq(entrants.id, input.entrantId),
-				eq(entrants.eventId, event.id),
-			),
+			and(eq(entrants.id, input.entrantId), eq(entrants.eventId, event.id)),
 		);
 	if (!entrant) throw new ForbiddenError("Entrant not found");
 
@@ -1133,10 +1152,7 @@ export async function recordFixedTimePartialDistance(
 			comments,
 		})
 		.where(
-			and(
-				eq(entrants.id, input.entrantId),
-				eq(entrants.eventId, event.id),
-			),
+			and(eq(entrants.id, input.entrantId), eq(entrants.eventId, event.id)),
 		);
 
 	return { success: true, partialDistanceMeters: input.partialDistanceMeters };
@@ -1203,7 +1219,11 @@ export async function getSubEventCourseData(
 		.orderBy(asc(timingPoints.name));
 
 	const orgCourses = await db
-		.select({ id: courses.id, name: courses.name, distanceMeters: courses.distanceMeters })
+		.select({
+			id: courses.id,
+			name: courses.name,
+			distanceMeters: courses.distanceMeters,
+		})
 		.from(courses)
 		.where(eq(courses.organizationId, org.id))
 		.orderBy(asc(courses.name));
@@ -1306,10 +1326,13 @@ export async function getSubEventEntrantsData(
 				itraPerformanceIndex: personHistoricalSummaries.itraPerformanceIndex,
 			},
 			projection: {
-				projectedFinishSeconds: entrantHistoricalProjections.projectedFinishSeconds,
-				projectedPaceSecondsPerKm: entrantHistoricalProjections.projectedPaceSecondsPerKm,
+				projectedFinishSeconds:
+					entrantHistoricalProjections.projectedFinishSeconds,
+				projectedPaceSecondsPerKm:
+					entrantHistoricalProjections.projectedPaceSecondsPerKm,
 				expectedCutoffRisk: entrantHistoricalProjections.expectedCutoffRisk,
-				volunteersSarSafetyBadge: entrantHistoricalProjections.volunteersSarSafetyBadge,
+				volunteersSarSafetyBadge:
+					entrantHistoricalProjections.volunteersSarSafetyBadge,
 			},
 		})
 		.from(entrants)
@@ -1423,7 +1446,11 @@ export async function updateEntrantWorkspace(
 	input: z.infer<typeof updateEntrantWorkspaceInput>,
 ) {
 	const [entrant] = await db
-		.select({ id: entrants.id, eventId: entrants.eventId, personId: entrants.personId })
+		.select({
+			id: entrants.id,
+			eventId: entrants.eventId,
+			personId: entrants.personId,
+		})
 		.from(entrants)
 		.where(eq(entrants.id, input.entrantId));
 	if (!entrant) throw new ForbiddenError("Entrant not found");
@@ -1440,7 +1467,10 @@ export async function updateEntrantWorkspace(
 	}
 
 	let emergencyContactPersonId = input.emergencyContactPersonId;
-	if (!emergencyContactPersonId && (input.emergencyContactFirstName || input.emergencyContactPhone)) {
+	if (
+		!emergencyContactPersonId &&
+		(input.emergencyContactFirstName || input.emergencyContactPhone)
+	) {
 		emergencyContactPersonId = await db.transaction((tx) =>
 			findOrCreatePerson(tx, {
 				firstName: input.emergencyContactFirstName ?? "Emergency",
@@ -1502,7 +1532,9 @@ export async function verifyExternalProfile(
 	input: z.infer<typeof verifyExternalProfileInput>,
 ) {
 	if (!(await canVerifyExternalProfiles(viewer))) {
-		throw new ForbiddenError("Insufficient permissions to verify external profiles");
+		throw new ForbiddenError(
+			"Insufficient permissions to verify external profiles",
+		);
 	}
 
 	const [profile] = await db
@@ -1544,7 +1576,9 @@ export async function recalculateEntrantProjection(
 
 	const access = await getEventGroupAccess(viewer, event.eventGroupId);
 	if (!access || !canManageRaceControl(access)) {
-		throw new ForbiddenError("Insufficient permissions to recalculate projection");
+		throw new ForbiddenError(
+			"Insufficient permissions to recalculate projection",
+		);
 	}
 
 	const [course] = await db
@@ -1592,7 +1626,9 @@ export async function recalculateEntrantProjection(
 		}
 	}
 
-	const projectedFinishSeconds = Math.round(courseDistanceKm * paceSecondsPerKm);
+	const projectedFinishSeconds = Math.round(
+		courseDistanceKm * paceSecondsPerKm,
+	);
 	const confidenceBandLowSeconds = Math.round(projectedFinishSeconds * 0.9);
 	const confidenceBandHighSeconds = Math.round(projectedFinishSeconds * 1.15);
 

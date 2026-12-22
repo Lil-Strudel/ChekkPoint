@@ -30,8 +30,8 @@ import {
 	timingPoints,
 	users,
 } from "../db/schema";
-import { mergeOrganizationMetadata } from "./format";
 import { parseOrganizationMeta } from "../public/public.shared";
+import { mergeOrganizationMetadata } from "./format";
 import {
 	type assignStaffInput,
 	type createEventGroupInput,
@@ -185,15 +185,21 @@ export async function getOrganizationOverview(viewer: Viewer, slug: string) {
 	const can = {
 		invite: !isStaffOnly && orgRolesCan(myRoles, "invitation", "create"),
 		updateMembers: !isStaffOnly && orgRolesCan(myRoles, "member", "update"),
-		createEventGroup: !isStaffOnly && orgRolesCan(myRoles, "eventGroup", "create"),
+		createEventGroup:
+			!isStaffOnly && orgRolesCan(myRoles, "eventGroup", "create"),
 		createCourse: !isStaffOnly && orgRolesCan(myRoles, "course", "create"),
 		updateCourse: !isStaffOnly && orgRolesCan(myRoles, "course", "update"),
 		deleteCourse: !isStaffOnly && orgRolesCan(myRoles, "course", "delete"),
-		createTimingPoint: !isStaffOnly && orgRolesCan(myRoles, "timingPoint", "create"),
-		updateTimingPoint: !isStaffOnly && orgRolesCan(myRoles, "timingPoint", "update"),
-		deleteTimingPoint: !isStaffOnly && orgRolesCan(myRoles, "timingPoint", "delete"),
-		updateOrganization: !isStaffOnly && orgRolesCan(myRoles, "organization", "update"),
-		deleteOrganization: !isStaffOnly && orgRolesCan(myRoles, "organization", "delete"),
+		createTimingPoint:
+			!isStaffOnly && orgRolesCan(myRoles, "timingPoint", "create"),
+		updateTimingPoint:
+			!isStaffOnly && orgRolesCan(myRoles, "timingPoint", "update"),
+		deleteTimingPoint:
+			!isStaffOnly && orgRolesCan(myRoles, "timingPoint", "delete"),
+		updateOrganization:
+			!isStaffOnly && orgRolesCan(myRoles, "organization", "update"),
+		deleteOrganization:
+			!isStaffOnly && orgRolesCan(myRoles, "organization", "delete"),
 	};
 
 	const [members, invitations, groups, points, orgCourses, orgEvents] =
@@ -238,7 +244,10 @@ export async function getOrganizationOverview(viewer: Viewer, slug: string) {
 					endDate: eventGroups.endDate,
 					timeZone: eventGroups.timeZone,
 					location: eventGroups.location,
-					eventCount: sql<number>`(select count(*) from ${events} where ${events.eventGroupId} = ${eventGroups.id})`.mapWith(Number),
+					eventCount:
+						sql<number>`(select count(*) from ${events} where ${events.eventGroupId} = ${eventGroups.id})`.mapWith(
+							Number,
+						),
 				})
 				.from(eventGroups)
 				.where(eq(eventGroups.organizationId, org.id))
@@ -266,7 +275,10 @@ export async function getOrganizationOverview(viewer: Viewer, slug: string) {
 							elevationGainMeters: courses.elevationGainMeters,
 							gpxRouteUrl: courses.gpxRouteUrl,
 							copiedFromCourseId: courses.copiedFromCourseId,
-							splitCount: sql<number>`(select count(*) from ${courseSplits} where ${courseSplits.courseId} = ${courses.id})`.mapWith(Number),
+							splitCount:
+								sql<number>`(select count(*) from ${courseSplits} where ${courseSplits.courseId} = ${courses.id})`.mapWith(
+									Number,
+								),
 						})
 						.from(courses)
 						.where(eq(courses.organizationId, org.id))
@@ -440,9 +452,7 @@ export async function deleteEventGroup(
 		);
 	}
 
-	await db
-		.delete(eventGroups)
-		.where(eq(eventGroups.id, data.eventGroupId));
+	await db.delete(eventGroups).where(eq(eventGroups.id, data.eventGroupId));
 }
 
 export async function updateOrganizationDetails(

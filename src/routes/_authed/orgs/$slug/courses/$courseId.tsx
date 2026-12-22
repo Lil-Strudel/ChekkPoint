@@ -1,4 +1,9 @@
-import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/solid-router";
+import {
+	createFileRoute,
+	Link,
+	useNavigate,
+	useRouter,
+} from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import ActionError from "~/components/ActionError";
 import ConfirmButton from "~/components/ConfirmButton";

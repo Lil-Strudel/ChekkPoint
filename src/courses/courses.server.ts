@@ -1,5 +1,5 @@
 import "@tanstack/solid-start/server-only";
-import { and, asc, count, desc, eq, } from "drizzle-orm";
+import { and, asc, count, desc, eq } from "drizzle-orm";
 import type { z } from "zod";
 import { orgRolesCan } from "../auth/access";
 import {
@@ -19,8 +19,6 @@ import {
 	timingPoints,
 } from "../db/schema";
 import {
-	SUB_SPLIT_IN,
-	SUB_SPLIT_OUT,
 	type copyCourseInput,
 	type courseIdInput,
 	type createCourseInput,
@@ -28,6 +26,8 @@ import {
 	type generateStartFinishSplitsInput,
 	type moveSplitInput,
 	type reorderCourseSplitInput,
+	SUB_SPLIT_IN,
+	SUB_SPLIT_OUT,
 	type splitIdInput,
 	type updateCourseInput,
 	type updateSplitInput,

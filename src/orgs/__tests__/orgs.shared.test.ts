@@ -7,12 +7,12 @@ import {
 	formatFeet,
 	formatMiles,
 	formatStart,
+	mergeOrganizationMetadata,
 	metersToFeet,
 	metersToFeetInput,
 	metersToMiles,
 	metersToMilesInput,
 	milesToMeters,
-	mergeOrganizationMetadata,
 	parseDuration,
 	subSplitBitmapLabel,
 } from "../format.ts";

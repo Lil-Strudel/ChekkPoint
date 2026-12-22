@@ -32,8 +32,8 @@ import {
 	xcoCheckLappedPullInput,
 } from "../../race-control/race-control.shared.ts";
 import {
-	redactPublicEntrantData,
 	type EntrantWithPrivateData,
+	redactPublicEntrantData,
 } from "../domain-algorithms.ts";
 
 const testUuid1 = "11111111-1111-4111-8111-111111111111";
@@ -106,9 +106,24 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			// Runners 1, 2, and 3 finish Yard 5 in the exact same second (3,420 seconds = 57m 00s)
 			// Runner 4 stopped / did not complete Yard 5
 			const splits: SimulatedYardSplit[] = [
-				{ entrantId: "runner-1", lap: 5, elapsedSeconds: 3420, stoppedHere: false },
-				{ entrantId: "runner-2", lap: 5, elapsedSeconds: 3420, stoppedHere: false },
-				{ entrantId: "runner-3", lap: 5, elapsedSeconds: 3420, stoppedHere: false },
+				{
+					entrantId: "runner-1",
+					lap: 5,
+					elapsedSeconds: 3420,
+					stoppedHere: false,
+				},
+				{
+					entrantId: "runner-2",
+					lap: 5,
+					elapsedSeconds: 3420,
+					stoppedHere: false,
+				},
+				{
+					entrantId: "runner-3",
+					lap: 5,
+					elapsedSeconds: 3420,
+					stoppedHere: false,
+				},
 			];
 
 			const result = simulateBackyardYardClose(runners, splits, 5);
@@ -135,8 +150,18 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 
 			// Both runners complete in the final legal second of the hour (3599s)
 			const splits: SimulatedYardSplit[] = [
-				{ entrantId: "runner-1", lap: 8, elapsedSeconds: 3599, stoppedHere: false },
-				{ entrantId: "runner-2", lap: 8, elapsedSeconds: 3599, stoppedHere: false },
+				{
+					entrantId: "runner-1",
+					lap: 8,
+					elapsedSeconds: 3599,
+					stoppedHere: false,
+				},
+				{
+					entrantId: "runner-2",
+					lap: 8,
+					elapsedSeconds: 3599,
+					stoppedHere: false,
+				},
 			];
 
 			const result = simulateBackyardYardClose(runners, splits, 8);
@@ -158,18 +183,9 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 				calculateBackyardWhistleAlert(3540, 60),
 				"1 WHISTLE - 1 MINUTE TO BELL",
 			);
-			assert.equal(
-				calculateBackyardWhistleAlert(3600, 60),
-				"TIME EXPIRED",
-			);
-			assert.equal(
-				calculateBackyardWhistleAlert(3601, 60),
-				"TIME EXPIRED",
-			);
-			assert.equal(
-				calculateBackyardWhistleAlert(4000, 60),
-				"TIME EXPIRED",
-			);
+			assert.equal(calculateBackyardWhistleAlert(3600, 60), "TIME EXPIRED");
+			assert.equal(calculateBackyardWhistleAlert(3601, 60), "TIME EXPIRED");
+			assert.equal(calculateBackyardWhistleAlert(4000, 60), "TIME EXPIRED");
 
 			// Between whistle markers returns null
 			assert.equal(calculateBackyardWhistleAlert(3419, 60), null);
@@ -316,8 +332,11 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			const intervalSeconds = 60;
 			const intervalMs = intervalSeconds * 1000;
 
-			const assignedStarts: Array<{ id: string; startMs: number; iso: string }> =
-				[];
+			const assignedStarts: Array<{
+				id: string;
+				startMs: number;
+				iso: string;
+			}> = [];
 			const seenTimestamps = new Set<number>();
 
 			for (let i = 0; i < carRoster.length; i++) {
@@ -338,7 +357,10 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 
 			assert.equal(assignedStarts.length, 1200);
 			assert.equal(seenTimestamps.size, 1200);
-			assert.ok(durationPerf < 150, `1200 cars sorted and timed in ${durationPerf.toFixed(2)}ms (<150ms)`);
+			assert.ok(
+				durationPerf < 150,
+				`1200 cars sorted and timed in ${durationPerf.toFixed(2)}ms (<150ms)`,
+			);
 
 			// Strict monotonicity verification
 			for (let i = 1; i < assignedStarts.length; i++) {
@@ -464,7 +486,8 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 
 				if (
 					courseState.lastReleaseTimeUtc !== null &&
-					releaseTime - courseState.lastReleaseTimeUtc < minIntervalSeconds * 1000
+					releaseTime - courseState.lastReleaseTimeUtc <
+						minIntervalSeconds * 1000
 				) {
 					return {
 						success: false,
@@ -497,7 +520,9 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			// Rider 3 attempts gate release during red flag hold
 			const blockedRelease = releaseRider("03", "2026-11-05T10:01:00.000Z");
 			assert.equal(blockedRelease.success, false);
-			assert.ok(blockedRelease.error?.includes("Start gate locked: Red flag active"));
+			assert.ok(
+				blockedRelease.error?.includes("Start gate locked: Red flag active"),
+			);
 
 			// Clear red flag and resume with official restart
 			courseState.redFlagActive = false;
@@ -544,19 +569,31 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			const exactCutoff = isSubjectTo80PercentPull(leaderTime, 1080.0, 0.8);
 			assert.equal(exactCutoff.gapSeconds, 480.0);
 			assert.equal(exactCutoff.gapPercentage, 80.0);
-			assert.equal(exactCutoff.isPulled, true, "Rider exactly at 80.0% cutoff must be pulled");
+			assert.equal(
+				exactCutoff.isPulled,
+				true,
+				"Rider exactly at 80.0% cutoff must be pulled",
+			);
 
 			// Just under 80% cutoff: gap = 479.9s (79.983%) -> NOT pulled
 			const justUnder = isSubjectTo80PercentPull(leaderTime, 1079.9, 0.8);
 			assert.ok(Math.abs(justUnder.gapSeconds - 479.9) < 1e-6);
 			assert.ok(justUnder.gapPercentage < 80.0);
-			assert.equal(justUnder.isPulled, false, "Rider under 80.0% cutoff is safe");
+			assert.equal(
+				justUnder.isPulled,
+				false,
+				"Rider under 80.0% cutoff is safe",
+			);
 
 			// Just over 80% cutoff: gap = 480.1s (80.017%) -> pulled
 			const justOver = isSubjectTo80PercentPull(leaderTime, 1080.1, 0.8);
 			assert.ok(Math.abs(justOver.gapSeconds - 480.1) < 1e-6);
 			assert.ok(justOver.gapPercentage > 80.0);
-			assert.equal(justOver.isPulled, true, "Rider over 80.0% cutoff must be pulled");
+			assert.equal(
+				justOver.isPulled,
+				true,
+				"Rider over 80.0% cutoff must be pulled",
+			);
 		});
 
 		it("handles zero and negative gap scenarios cleanly without false pull alarms", () => {
@@ -665,7 +702,11 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 
 			const res = computeSvgPoints(flatProfile);
 
-			assert.equal(res.elevRange, 100, "elevRange must be exactly 100 (550 - 450)");
+			assert.equal(
+				res.elevRange,
+				100,
+				"elevRange must be exactly 100 (550 - 450)",
+			);
 			assert.equal(res.markers.length, 5);
 
 			// All markers should have identical Y coordinate centered vertically:
@@ -677,7 +718,10 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			}
 
 			assert.ok(!res.pathD.includes("NaN"), "pathD must not contain NaN");
-			assert.ok(!res.fillPathD.includes("NaN"), "fillPathD must not contain NaN");
+			assert.ok(
+				!res.fillPathD.includes("NaN"),
+				"fillPathD must not contain NaN",
+			);
 		});
 
 		it("computes descending-only courses (e.g. Downhill MTB) with strictly monotonic Y coordinates", () => {
@@ -729,7 +773,9 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			assert.equal(emptyRes.fillPathD, "");
 			assert.equal(emptyRes.markers.length, 0);
 
-			const zeroDistRes = computeSvgPoints([{ distanceKm: 0, elevationMeters: 100 }]);
+			const zeroDistRes = computeSvgPoints([
+				{ distanceKm: 0, elevationMeters: 100 },
+			]);
 			assert.equal(zeroDistRes.markers.length, 1);
 			assert.ok(!zeroDistRes.pathD.includes("NaN"));
 		});
@@ -771,7 +817,11 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			const cutoffRisk = cutoffMarginSeconds < 1800; // Less than 30m buffer
 
 			assert.equal(cutoffMarginSeconds, -800);
-			assert.equal(cutoffRisk, true, "Cutoff risk must trigger when latest arrival exceeds cutoff");
+			assert.equal(
+				cutoffRisk,
+				true,
+				"Cutoff risk must trigger when latest arrival exceeds cutoff",
+			);
 		});
 
 		it("clamps earliest arrival band to zero and evaluates SAR badges accurately", () => {
@@ -779,7 +829,11 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			const bandLow = 900; // 15m
 			const earliestSec = Math.max(0, projectedSec - bandLow);
 
-			assert.equal(earliestSec, 0, "Earliest arrival must be clamped to 0 without negative timestamps");
+			assert.equal(
+				earliestSec,
+				0,
+				"Earliest arrival must be clamped to 0 without negative timestamps",
+			);
 
 			// SAR badge levels: 0m -> normal, 15m -> overdue, 30m -> critical
 			assert.equal(evaluateSarBadge(0).level, "normal");
@@ -910,7 +964,11 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 			);
 
 			// Assert secret checkpoints are withheld
-			assert.equal(redacted.splits?.length, 2, "Secret checkpoint sp-2 must be excluded");
+			assert.equal(
+				redacted.splits?.length,
+				2,
+				"Secret checkpoint sp-2 must be excluded",
+			);
 			assert.equal(
 				redacted.splits?.some((s) => s.splitName.includes("Hidden Ridge")),
 				false,
@@ -999,7 +1057,10 @@ describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 
 		it("strictly asserts 0 occurrences of 'backdrop-blur' across all implementation files in src/", () => {
 			const sourceFiles = walkSourceFiles(srcDir);
-			assert.ok(sourceFiles.length > 50, `Expected >50 source files, found ${sourceFiles.length}`);
+			assert.ok(
+				sourceFiles.length > 50,
+				`Expected >50 source files, found ${sourceFiles.length}`,
+			);
 
 			const violations: string[] = [];
 			for (const filePath of sourceFiles) {

@@ -120,10 +120,7 @@ function OrgLayout() {
 									>
 										<For each={data().myRoles}>
 											{(role) => (
-												<Badge
-													variant="forest"
-													class="text-[10px] py-0 px-1.5"
-												>
+												<Badge variant="forest" class="text-[10px] py-0 px-1.5">
 													{ORG_ROLE_LABELS[role]}
 												</Badge>
 											)}

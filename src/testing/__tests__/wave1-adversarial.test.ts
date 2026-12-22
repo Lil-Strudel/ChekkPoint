@@ -67,7 +67,10 @@ class CourseSplitStoreOracle {
 	 * Simulates moveSplit using the two-phase negative sequence parking algorithm
 	 * from src/courses/courses.server.ts:427-468.
 	 */
-	moveSplitWithNegativeParking(splitId: string, direction: "up" | "down"): void {
+	moveSplitWithNegativeParking(
+		splitId: string,
+		direction: "up" | "down",
+	): void {
 		const split = this.splits.find((s) => s.id === splitId);
 		if (!split) return;
 		const up = direction === "up";
@@ -103,7 +106,10 @@ class CourseSplitStoreOracle {
 	 * Simulates moveSplit WITHOUT negative parking (naive update)
 	 * to demonstrate the exact database failure that negative parking prevents.
 	 */
-	moveSplitNaiveWithoutParking(splitId: string, direction: "up" | "down"): void {
+	moveSplitNaiveWithoutParking(
+		splitId: string,
+		direction: "up" | "down",
+	): void {
 		const split = this.splits.find((s) => s.id === splitId);
 		if (!split) return;
 		const up = direction === "up";
@@ -129,7 +135,10 @@ class CourseSplitStoreOracle {
 	/**
 	 * Simulates reorderCourseSplit from src/courses/courses.server.ts:471-514.
 	 */
-	reorderSplitWithNegativeParking(splitId: string, newSequenceOrder: number): void {
+	reorderSplitWithNegativeParking(
+		splitId: string,
+		newSequenceOrder: number,
+	): void {
 		const split = this.splits.find((s) => s.id === splitId);
 		if (!split) return;
 
@@ -278,7 +287,10 @@ class TimingPointDeletionOracle {
 	 * which references non-existent property rawTimingEvents.timingPointId.
 	 */
 	deleteTimingPointWithFlawedServerQuery(_timingPointId: string): void {
-		const rawRecord = this.rawTimingEvents[0] as unknown as Record<string, unknown>;
+		const rawRecord = this.rawTimingEvents[0] as unknown as Record<
+			string,
+			unknown
+		>;
 		// In the actual schema, rawTimingEvents does not have timingPointId
 		if (rawRecord && !("timingPointId" in rawRecord)) {
 			// Accessing rawTimingEvents.timingPointId yields undefined
@@ -493,7 +505,10 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 			for (let i = 0; i < N; i++) {
 				const val = -1000 - i;
 				assert.ok(val <= -1000, "Must be parked at or below -1000");
-				assert.ok(!parkedValues.has(val), "Parked values must be strictly distinct");
+				assert.ok(
+					!parkedValues.has(val),
+					"Parked values must be strictly distinct",
+				);
 				parkedValues.add(val);
 			}
 			assert.equal(parkedValues.size, N);
@@ -590,15 +605,22 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 			];
 
 			for (const input of malformedCases) {
-				assert.doesNotThrow(() => {
-					const result = parseOrganizationMeta(input);
-					assert.ok(typeof result.location === "string" && result.location.length > 0);
-					assert.ok(typeof result.timeZone === "string" && result.timeZone.length > 0);
-					assert.ok(
-						typeof result.description === "string" &&
-							result.description.length > 0,
-					);
-				}, `parseOrganizationMeta must not throw for input: ${JSON.stringify(input)}`);
+				assert.doesNotThrow(
+					() => {
+						const result = parseOrganizationMeta(input);
+						assert.ok(
+							typeof result.location === "string" && result.location.length > 0,
+						);
+						assert.ok(
+							typeof result.timeZone === "string" && result.timeZone.length > 0,
+						);
+						assert.ok(
+							typeof result.description === "string" &&
+								result.description.length > 0,
+						);
+					},
+					`parseOrganizationMeta must not throw for input: ${JSON.stringify(input)}`,
+				);
 			}
 		});
 
@@ -656,7 +678,10 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 				() => oracle.deleteTimingPointCorrect("tp-1"),
 				(err: Error) => {
 					assert.match(err.message, /2 course split\(s\)/);
-					assert.match(err.message, /Cannot delete timing point because it is referenced by/);
+					assert.match(
+						err.message,
+						/Cannot delete timing point because it is referenced by/,
+					);
 					return true;
 				},
 			);
@@ -670,9 +695,18 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 				code: "AID1",
 				name: "Aid Station 1",
 			});
-			oracle.staffTimingPoints.push({ staffId: "staff-1", timingPointId: "tp-2" });
-			oracle.staffTimingPoints.push({ staffId: "staff-2", timingPointId: "tp-2" });
-			oracle.staffTimingPoints.push({ staffId: "staff-3", timingPointId: "tp-2" });
+			oracle.staffTimingPoints.push({
+				staffId: "staff-1",
+				timingPointId: "tp-2",
+			});
+			oracle.staffTimingPoints.push({
+				staffId: "staff-2",
+				timingPointId: "tp-2",
+			});
+			oracle.staffTimingPoints.push({
+				staffId: "staff-3",
+				timingPointId: "tp-2",
+			});
 
 			assert.throws(
 				() => oracle.deleteTimingPointCorrect("tp-2"),
@@ -775,11 +809,16 @@ describe("Wave 1 Adversarial & Stress Testing", () => {
 			);
 
 			// Extract rawTimingEvents table block
-			const rawTableStart = schemaContent.indexOf('export const rawTimingEvents = pgTable(');
-			assert.ok(rawTableStart !== -1, "rawTimingEvents table must exist in schema.ts");
+			const rawTableStart = schemaContent.indexOf(
+				"export const rawTimingEvents = pgTable(",
+			);
+			assert.ok(
+				rawTableStart !== -1,
+				"rawTimingEvents table must exist in schema.ts",
+			);
 			const rawTableBlock = schemaContent.slice(
 				rawTableStart,
-				schemaContent.indexOf(');', rawTableStart) + 2,
+				schemaContent.indexOf(");", rawTableStart) + 2,
 			);
 
 			// In schema.ts, rawTimingEvents has timingPointCode, NOT timingPointId

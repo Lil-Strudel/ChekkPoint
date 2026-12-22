@@ -45,7 +45,8 @@ function SubEventCourseCutoffsTab() {
 						</Badge>
 					</div>
 					<p class="text-xs text-muted-foreground font-mono tabular-nums">
-						{formatMiles(course().distanceMeters)} ({(course().distanceMeters / 1000).toFixed(1)} km)
+						{formatMiles(course().distanceMeters)} (
+						{(course().distanceMeters / 1000).toFixed(1)} km)
 						{course().elevationGainMeters !== null &&
 							` · ${formatFeet(course().elevationGainMeters ?? 0)} elevation gain`}
 						{` · ${splits().length} timed checkpoint splits`}
@@ -74,7 +75,8 @@ function SubEventCourseCutoffsTab() {
 							Course Splits, Timing Gates & Departure Cutoffs
 						</h3>
 						<p class="text-xs text-muted-foreground">
-							Define cumulative milestone distances, departure cutoffs from gun start, and assign physical station timing points.
+							Define cumulative milestone distances, departure cutoffs from gun
+							start, and assign physical station timing points.
 						</p>
 					</div>
 				</div>

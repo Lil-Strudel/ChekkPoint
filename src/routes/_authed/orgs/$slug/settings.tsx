@@ -5,6 +5,7 @@ import {
 	useRouter,
 } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
+import { authClient } from "~/auth/client";
 import ActionError from "~/components/ActionError";
 import EmptyState from "~/components/EmptyState";
 import OrgSection from "~/components/OrgSection";
@@ -15,7 +16,6 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { createOrgAction } from "~/orgs/actions";
-import { authClient } from "~/auth/client";
 import { editOrganizationDetails } from "~/orgs/orgs.functions";
 
 export const Route = createFileRoute("/_authed/orgs/$slug/settings")({
@@ -108,7 +108,10 @@ function Settings() {
 					>
 						<Card class="p-6">
 							<Show when={saveSuccess()}>
-								<Alert variant="default" class="mb-5 border-forest/40 bg-forest/10 text-forest-deep">
+								<Alert
+									variant="default"
+									class="mb-5 border-forest/40 bg-forest/10 text-forest-deep"
+								>
 									<AlertTitle>Saved</AlertTitle>
 									<AlertDescription>
 										Organization details have been updated successfully.
@@ -279,9 +282,9 @@ function DeleteOrganization(props: { organizationId: string; name: string }) {
 					Delete this organization
 				</h3>
 				<p class="m-0 mt-1 text-sm text-muted-foreground">
-					Permanently deletes this organization along with all associated courses,
-					event groups, timing points, and athlete results. This action cannot be
-					undone.
+					Permanently deletes this organization along with all associated
+					courses, event groups, timing points, and athlete results. This action
+					cannot be undone.
 				</p>
 				<Show when={error()}>
 					<Alert variant="destructive" class="mt-4">
@@ -298,11 +301,7 @@ function DeleteOrganization(props: { organizationId: string; name: string }) {
 							</Button>
 						}
 					>
-						<Button
-							variant="destructive"
-							disabled={pending()}
-							onClick={remove}
-						>
+						<Button variant="destructive" disabled={pending()} onClick={remove}>
 							{pending() ? "Deleting..." : `Permanently Delete ${props.name}`}
 						</Button>
 						<Button variant="ghost" onClick={() => setConfirming(false)}>

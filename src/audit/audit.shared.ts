@@ -37,7 +37,9 @@ export const reassignRawTimingEventInput = z.object({
 	newCompetitorNumber: z.string().optional(),
 	newLapNumber: z.number().int().optional(),
 	promoteToMatched: z.boolean().optional(),
-	changeReason: z.string().min(3, "Change reason must be at least 3 characters"),
+	changeReason: z
+		.string()
+		.min(3, "Change reason must be at least 3 characters"),
 });
 
 export const editScoredSplitInput = z.object({
@@ -47,7 +49,9 @@ export const editScoredSplitInput = z.object({
 	dataStatus: z
 		.enum(["provisional", "valid", "questionable", "bad", "confirmed"])
 		.optional(),
-	changeReason: z.string().min(3, "Change reason must be at least 3 characters"),
+	changeReason: z
+		.string()
+		.min(3, "Change reason must be at least 3 characters"),
 });
 
 export const insertScoredSplitInput = z.object({
@@ -57,12 +61,16 @@ export const insertScoredSplitInput = z.object({
 	subSplitKind: z.enum(["in", "out", "point"]),
 	absoluteTimeUtc: z.string(),
 	elapsedSeconds: z.number().min(0, "Elapsed seconds must be positive"),
-	changeReason: z.string().min(3, "Change reason must be at least 3 characters"),
+	changeReason: z
+		.string()
+		.min(3, "Change reason must be at least 3 characters"),
 });
 
 export const deleteScoredSplitInput = z.object({
 	splitTimeId: z.string().uuid(),
-	changeReason: z.string().min(3, "Change reason must be at least 3 characters"),
+	changeReason: z
+		.string()
+		.min(3, "Change reason must be at least 3 characters"),
 });
 
 export const confirmScoredSplitInput = z.object({
@@ -78,7 +86,10 @@ export const createTimeAllowanceInput = z.object({
 	splitId: z.string().uuid(),
 	startTime: z.string(),
 	endTime: z.string(),
-	durationSeconds: z.number().int().positive("Duration must be greater than zero"),
+	durationSeconds: z
+		.number()
+		.int()
+		.positive("Duration must be greater than zero"),
 	reason: z.string().min(1, "Reason is required"),
 	notes: z.string().optional(),
 });
@@ -87,7 +98,11 @@ export const updateTimeAllowanceInput = z.object({
 	allowanceId: z.string().uuid(),
 	startTime: z.string().optional(),
 	endTime: z.string().optional(),
-	durationSeconds: z.number().int().positive("Duration must be greater than zero").optional(),
+	durationSeconds: z
+		.number()
+		.int()
+		.positive("Duration must be greater than zero")
+		.optional(),
 	reason: z.string().optional(),
 	notes: z.string().optional(),
 });
@@ -99,7 +114,9 @@ export const deleteTimeAllowanceInput = z.object({
 export const rebuildSplitsInput = z.object({
 	eventId: z.string().uuid(),
 	entrantId: z.string().uuid().optional(),
-	changeReason: z.string().min(3, "Change reason must be at least 3 characters"),
+	changeReason: z
+		.string()
+		.min(3, "Change reason must be at least 3 characters"),
 });
 
 export const establishDropsInput = z.object({
@@ -166,10 +183,17 @@ export interface OfficialExportRunner {
 	penaltyPoints?: number | null;
 }
 
-export function escapeCsvField(val: string | number | null | undefined): string {
+export function escapeCsvField(
+	val: string | number | null | undefined,
+): string {
 	if (val === null || val === undefined) return "";
 	const str = String(val);
-	if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+	if (
+		str.includes(",") ||
+		str.includes('"') ||
+		str.includes("\n") ||
+		str.includes("\r")
+	) {
 		return `"${str.replace(/"/g, '""')}"`;
 	}
 	return str;
@@ -189,7 +213,8 @@ export function formatElapsedHms(seconds: number | null | undefined): string {
  * Header: `Place,First Name,Last Name,Age,Gender,City,State,Bib,Time,Status`
  */
 export function formatUltraSignupCsv(runners: OfficialExportRunner[]): string {
-	const header = "Place,First Name,Last Name,Age,Gender,City,State,Bib,Time,Status";
+	const header =
+		"Place,First Name,Last Name,Age,Gender,City,State,Bib,Time,Status";
 	const rows = runners.map((r) => {
 		const statusFormatted =
 			r.status === "finished"
@@ -222,7 +247,8 @@ export function formatUltraSignupCsv(runners: OfficialExportRunner[]): string {
  * Header: `Bib,First Name,Last Name,Gender,Birth Date,Nationality,Time,Rank,Category,Status`
  */
 export function formatItraCsv(runners: OfficialExportRunner[]): string {
-	const header = "Bib,First Name,Last Name,Gender,Birth Date,Nationality,Time,Rank,Category,Status";
+	const header =
+		"Bib,First Name,Last Name,Gender,Birth Date,Nationality,Time,Rank,Category,Status";
 	const rows = runners.map((r) => {
 		const statusFormatted =
 			r.status === "finished"
@@ -255,7 +281,8 @@ export function formatItraCsv(runners: OfficialExportRunner[]): string {
  * Header: `Place,Bib,Name,Gender,Age,Division,Status,TotalTime,PenaltyPoints`
  */
 export function formatStandardCsv(runners: OfficialExportRunner[]): string {
-	const header = "Place,Bib,Name,Gender,Age,Division,Status,TotalTime,PenaltyPoints";
+	const header =
+		"Place,Bib,Name,Gender,Age,Division,Status,TotalTime,PenaltyPoints";
 	const rows = runners.map((r) => {
 		return [
 			escapeCsvField(r.place ?? ""),

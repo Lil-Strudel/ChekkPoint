@@ -1,7 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
 import { buttonVariants } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import { getAllStationsCustody } from "~/field-ops/field-ops.functions";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
@@ -36,35 +42,50 @@ function AllStationsCustodyPage() {
 				<div class="flex items-center gap-4 text-xs font-semibold">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Weekend Overview & Readiness
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/rules-staff"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Discipline Rules & Staff Matrix
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/stations"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-foreground border-b-2 border-forest pb-3 -mb-3.5 font-bold"
 					>
 						Stations Cross-Check
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/sar"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Net Control & SAR
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Raw Timing Stream
@@ -79,14 +100,18 @@ function AllStationsCustodyPage() {
 						Combined Aid Stations Cross-Check
 					</h1>
 					<p class="text-sm text-muted-foreground mt-0.5">
-						Live field custody matrix across all {stations().length} physical timing points and course checkpoints.
+						Live field custody matrix across all {stations().length} physical
+						timing points and course checkpoints.
 					</p>
 				</div>
 
 				<div class="flex items-center gap-2">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class={buttonVariants({ variant: "default", size: "sm" })}
 					>
 						⏱️ Open Volunteer Logger
@@ -145,7 +170,8 @@ function AllStationsCustodyPage() {
 						Checkpoints Accountability Matrix
 					</CardTitle>
 					<CardDescription class="text-xs">
-						Select a station to open its 4-zone Interactive Bib Grid, live dwell timer, and printable backup sheet.
+						Select a station to open its 4-zone Interactive Bib Grid, live dwell
+						timer, and printable backup sheet.
 					</CardDescription>
 				</CardHeader>
 				<CardContent class="p-0">
@@ -168,8 +194,12 @@ function AllStationsCustodyPage() {
 									when={stations().length > 0}
 									fallback={
 										<tr>
-											<td colspan="8" class="py-8 text-center text-muted-foreground">
-												No timing points configured for this event group's courses.
+											<td
+												colspan="8"
+												class="py-8 text-center text-muted-foreground"
+											>
+												No timing points configured for this event group's
+												courses.
 											</td>
 										</tr>
 									}

@@ -37,12 +37,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "~/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { formatDay } from "~/orgs/format";
 
 export const Route = createFileRoute("/_authed/account")({
@@ -234,8 +229,8 @@ function Account() {
 							<CardHeader>
 								<CardTitle>Demographics & Athlete Bio</CardTitle>
 								<CardDescription>
-									Personal info used for event registrations, age categories, and
-									safety check-in.
+									Personal info used for event registrations, age categories,
+									and safety check-in.
 								</CardDescription>
 							</CardHeader>
 							<CardContent>
@@ -342,7 +337,8 @@ function Account() {
 							<CardHeader>
 								<CardTitle>Public Athlete Profile</CardTitle>
 								<CardDescription>
-									Your ChekkPoint racing history, career finishes, and pace stats.
+									Your ChekkPoint racing history, career finishes, and pace
+									stats.
 								</CardDescription>
 							</CardHeader>
 							<CardContent class="space-y-4">
@@ -579,8 +575,8 @@ function Account() {
 						<CardHeader>
 							<CardTitle>My Volunteer & Staff Shifts</CardTitle>
 							<CardDescription>
-								Aid station and checkpoint timing assignments with direct 1-click
-								station logger access.
+								Aid station and checkpoint timing assignments with direct
+								1-click station logger access.
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
@@ -675,8 +671,8 @@ function Account() {
 							<CardHeader>
 								<CardTitle>Passkeys</CardTitle>
 								<CardDescription>
-									Sign in at remote aid stations or check-in tents using TouchID,
-									FaceID, or security keys.
+									Sign in at remote aid stations or check-in tents using
+									TouchID, FaceID, or security keys.
 								</CardDescription>
 							</CardHeader>
 							<CardContent class="grid gap-3">
@@ -851,9 +847,7 @@ function Account() {
 								class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
 							>
 								<For each={EXTERNAL_PLATFORMS}>
-									{(plat) => (
-										<option value={plat.value}>{plat.label}</option>
-									)}
+									{(plat) => <option value={plat.value}>{plat.label}</option>}
 								</For>
 							</select>
 						</div>

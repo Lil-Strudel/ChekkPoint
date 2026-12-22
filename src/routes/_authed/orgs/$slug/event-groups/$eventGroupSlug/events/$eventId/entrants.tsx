@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Button, } from "~/components/ui/button";
+import { Button } from "~/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -21,7 +21,7 @@ import {
 	TableRow,
 } from "~/components/ui/table";
 import { uploadEntrants } from "~/entrants/entrants.functions";
-import { importRowInput, type ImportRow } from "~/entrants/entrants.shared";
+import { type ImportRow, importRowInput } from "~/entrants/entrants.shared";
 import { csvRecords } from "~/lib/csv";
 import {
 	checkInEntrantFn,
@@ -54,7 +54,10 @@ function formatDurationSeconds(seconds: number): string {
 	return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 }
 
-const STATUS_VARIANTS: Record<string, "forest" | "clay" | "sage" | "outline" | "secondary"> = {
+const STATUS_VARIANTS: Record<
+	string,
+	"forest" | "clay" | "sage" | "outline" | "secondary"
+> = {
 	registered: "secondary",
 	checked_in: "forest",
 	in_progress: "clay",
@@ -130,7 +133,9 @@ function SubEventEntrantsCheckInTab() {
 	const access = () => data().access;
 
 	// Mode Switcher state: "roster" vs "checkin"
-	const [activeMode, setActiveMode] = createSignal<"roster" | "checkin">("roster");
+	const [activeMode, setActiveMode] = createSignal<"roster" | "checkin">(
+		"roster",
+	);
 
 	// Search & filter state
 	const [searchQuery, setSearchQuery] = createSignal("");
@@ -171,19 +176,23 @@ function SubEventEntrantsCheckInTab() {
 	};
 
 	// Unique divisions
-	const divisions = () => Array.from(new Set(entrants().map((e) => e.division)));
+	const divisions = () =>
+		Array.from(new Set(entrants().map((e) => e.division)));
 
 	// Filtered entrants list
 	const filteredEntrants = () => {
 		const q = searchQuery().trim().toLowerCase();
 		return entrants().filter((e) => {
 			if (statusFilter() !== "all" && e.status !== statusFilter()) return false;
-			if (divisionFilter() !== "all" && e.division !== divisionFilter()) return false;
+			if (divisionFilter() !== "all" && e.division !== divisionFilter())
+				return false;
 			if (!q) return true;
 
 			const numMatch = e.competitorNumber.toLowerCase().includes(q);
 			const rfidMatch = e.rfidCode?.toLowerCase().includes(q) ?? false;
-			const nameMatch = `${e.person.firstName} ${e.person.lastName}`.toLowerCase().includes(q);
+			const nameMatch = `${e.person.firstName} ${e.person.lastName}`
+				.toLowerCase()
+				.includes(q);
 			return numMatch || rfidMatch || nameMatch;
 		});
 	};
@@ -191,7 +200,9 @@ function SubEventEntrantsCheckInTab() {
 	// Custody stats for check-in desk
 	const checkInStats = () => {
 		const total = entrants().length;
-		const checkedIn = entrants().filter((e) => e.status === "checked_in" || e.status === "in_progress").length;
+		const checkedIn = entrants().filter(
+			(e) => e.status === "checked_in" || e.status === "in_progress",
+		).length;
 		const dns = entrants().filter((e) => e.status === "dns").length;
 		const remaining = total - checkedIn - dns;
 		const pct = total > 0 ? Math.round((checkedIn / total) * 100) : 0;
@@ -203,7 +214,9 @@ function SubEventEntrantsCheckInTab() {
 	// =========================================================================
 
 	type EntrantItem = ReturnType<typeof entrants>[number];
-	const [editingEntrant, setEditingEntrant] = createSignal<EntrantItem | null>(null);
+	const [editingEntrant, setEditingEntrant] = createSignal<EntrantItem | null>(
+		null,
+	);
 
 	// Section 1: Competitor & Division
 	const [editTargetEventId, setEditTargetEventId] = createSignal("");
@@ -236,7 +249,9 @@ function SubEventEntrantsCheckInTab() {
 
 	const [isSavingEntrant, setIsSavingEntrant] = createSignal(false);
 	const [isRecalculating, setIsRecalculating] = createSignal(false);
-	const [entrantModalError, setEntrantModalError] = createSignal<string | null>(null);
+	const [entrantModalError, setEntrantModalError] = createSignal<string | null>(
+		null,
+	);
 
 	const openEditModal = (entrant: EntrantItem) => {
 		setEditingEntrant(entrant);
@@ -247,8 +262,16 @@ function SubEventEntrantsCheckInTab() {
 		setEditBib(entrant.competitorNumber);
 		setEditRfid(entrant.rfidCode ?? "");
 		setEditDivision(entrant.division);
-		setEditSchedStart(entrant.scheduledStartTime ? new Date(entrant.scheduledStartTime).toISOString().slice(0, 16) : "");
-		setEditActualStart(entrant.actualStartTime ? new Date(entrant.actualStartTime).toISOString().slice(0, 16) : "");
+		setEditSchedStart(
+			entrant.scheduledStartTime
+				? new Date(entrant.scheduledStartTime).toISOString().slice(0, 16)
+				: "",
+		);
+		setEditActualStart(
+			entrant.actualStartTime
+				? new Date(entrant.actualStartTime).toISOString().slice(0, 16)
+				: "",
+		);
 
 		// Polymorphic participantData
 		const pd = entrant.participantData;
@@ -288,7 +311,9 @@ function SubEventEntrantsCheckInTab() {
 			participantDataPayload = {
 				kind: "vehicle_crew",
 				driver: {
-					name: editDriverName() || `${current.person.firstName} ${current.person.lastName}`,
+					name:
+						editDriverName() ||
+						`${current.person.firstName} ${current.person.lastName}`,
 					licenseNumber: editDriverLicense() || "N/A",
 				},
 				vehicle: {
@@ -321,12 +346,19 @@ function SubEventEntrantsCheckInTab() {
 			await editEntrantWorkspaceFn({
 				data: {
 					entrantId: current.id,
-					targetEventId: editTargetEventId() !== current.eventId ? editTargetEventId() : undefined,
+					targetEventId:
+						editTargetEventId() !== current.eventId
+							? editTargetEventId()
+							: undefined,
 					competitorNumber: editBib().trim(),
 					rfidCode: editRfid().trim() || null,
 					division: editDivision().trim(),
-					scheduledStartTime: editSchedStart() ? new Date(editSchedStart()).toISOString() : null,
-					actualStartTime: editActualStart() ? new Date(editActualStart()).toISOString() : null,
+					scheduledStartTime: editSchedStart()
+						? new Date(editSchedStart()).toISOString()
+						: null,
+					actualStartTime: editActualStart()
+						? new Date(editActualStart()).toISOString()
+						: null,
 					participantData: participantDataPayload,
 					emergencyContactPersonId: current.emergencyContactPersonId,
 					emergencyContactFirstName: editEcFirstName().trim() || undefined,
@@ -339,14 +371,19 @@ function SubEventEntrantsCheckInTab() {
 			setEditingEntrant(null);
 			await router.invalidate();
 		} catch (err: unknown) {
-			setEntrantModalError(err instanceof Error ? err.message : "Failed to save entrant.");
+			setEntrantModalError(
+				err instanceof Error ? err.message : "Failed to save entrant.",
+			);
 		} finally {
 			setIsSavingEntrant(false);
 		}
 	};
 
 	// Steward 1-click external profile verify/reject
-	const handleVerifyProfile = async (profileId: string, status: "manual_verified" | "rejected") => {
+	const handleVerifyProfile = async (
+		profileId: string,
+		status: "manual_verified" | "rejected",
+	) => {
 		try {
 			await verifyExternalProfileFn({
 				data: { externalProfileId: profileId, status },
@@ -375,7 +412,10 @@ function SubEventEntrantsCheckInTab() {
 	};
 
 	// 1-tap check-in desk status toggle
-	const handleCheckInToggle = async (entrantId: string, targetStatus: "checked_in" | "dns" | "registered") => {
+	const handleCheckInToggle = async (
+		entrantId: string,
+		targetStatus: "checked_in" | "dns" | "registered",
+	) => {
 		try {
 			await checkInEntrantFn({
 				data: { entrantId, status: targetStatus },
@@ -386,7 +426,10 @@ function SubEventEntrantsCheckInTab() {
 		}
 	};
 
-	const handleInlineOnSiteToggle = async (entrantId: string, currentOnSite: boolean) => {
+	const handleInlineOnSiteToggle = async (
+		entrantId: string,
+		currentOnSite: boolean,
+	) => {
 		try {
 			await checkInEntrantFn({
 				data: {
@@ -500,7 +543,8 @@ function SubEventEntrantsCheckInTab() {
 							</Button>
 
 							<div class="text-xs text-muted-foreground font-mono tabular-nums">
-								Showing {filteredEntrants().length} of {entrants().length} entrants
+								Showing {filteredEntrants().length} of {entrants().length}{" "}
+								entrants
 							</div>
 						</div>
 					</div>
@@ -515,7 +559,9 @@ function SubEventEntrantsCheckInTab() {
 									<TableHead class="font-bold">Division</TableHead>
 									<TableHead class="font-bold">Status</TableHead>
 									<TableHead class="font-bold">Experience</TableHead>
-									<TableHead class="font-bold font-mono">Projected Finish</TableHead>
+									<TableHead class="font-bold font-mono">
+										Projected Finish
+									</TableHead>
 									<TableHead class="font-bold">SAR Safety Badge</TableHead>
 									<TableHead class="text-right font-bold">Actions</TableHead>
 								</TableRow>
@@ -525,7 +571,10 @@ function SubEventEntrantsCheckInTab() {
 									each={filteredEntrants()}
 									fallback={
 										<TableRow>
-											<TableCell colspan={8} class="text-center py-8 text-muted-foreground text-xs">
+											<TableCell
+												colspan={8}
+												class="text-center py-8 text-muted-foreground text-xs"
+											>
 												No competitors matched your search query.
 											</TableCell>
 										</TableRow>
@@ -541,24 +590,38 @@ function SubEventEntrantsCheckInTab() {
 													{entrant.person.firstName} {entrant.person.lastName}
 												</div>
 												<div class="text-[11px] text-muted-foreground font-mono">
-													{entrant.rfidCode ? `RFID: ${entrant.rfidCode}` : "No RFID tag"}
+													{entrant.rfidCode
+														? `RFID: ${entrant.rfidCode}`
+														: "No RFID tag"}
 												</div>
 											</TableCell>
 											<TableCell class="text-xs text-muted-foreground">
 												{entrant.division}
 											</TableCell>
 											<TableCell>
-												<Badge variant={STATUS_VARIANTS[entrant.status] ?? "secondary"} class="text-[10px]">
+												<Badge
+													variant={
+														STATUS_VARIANTS[entrant.status] ?? "secondary"
+													}
+													class="text-[10px]"
+												>
 													{entrant.status.replaceAll("_", " ")}
 												</Badge>
 											</TableCell>
 											<TableCell>
 												<Show
 													when={entrant.summary?.experienceTier}
-													fallback={<span class="text-xs text-muted-foreground italic">Unranked</span>}
+													fallback={
+														<span class="text-xs text-muted-foreground italic">
+															Unranked
+														</span>
+													}
 												>
 													<Badge
-														variant={TIER_VARIANTS[entrant.summary!.experienceTier] ?? "outline"}
+														variant={
+															TIER_VARIANTS[entrant.summary!.experienceTier] ??
+															"outline"
+														}
 														class="text-[10px] capitalize"
 													>
 														{entrant.summary!.experienceTier}
@@ -567,13 +630,17 @@ function SubEventEntrantsCheckInTab() {
 											</TableCell>
 											<TableCell class="font-mono tabular-nums text-xs">
 												{entrant.projection?.projectedFinishSeconds
-													? formatDurationSeconds(entrant.projection.projectedFinishSeconds)
+													? formatDurationSeconds(
+															entrant.projection.projectedFinishSeconds,
+														)
 													: "Pending"}
 											</TableCell>
 											<TableCell>
 												<Show
 													when={entrant.projection?.volunteersSarSafetyBadge}
-													fallback={<span class="text-xs text-muted-foreground">—</span>}
+													fallback={
+														<span class="text-xs text-muted-foreground">—</span>
+													}
 												>
 													<span
 														class={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
@@ -656,14 +723,19 @@ function SubEventEntrantsCheckInTab() {
 								when={!event().actualStartIso}
 								fallback={
 									<span class="text-xs font-bold text-forest">
-										Race clock running: {new Date(event().actualStartIso!).toLocaleTimeString()}
+										Race clock running:{" "}
+										{new Date(event().actualStartIso!).toLocaleTimeString()}
 									</span>
 								}
 							>
 								<Button
 									variant="default"
 									size="sm"
-									onClick={() => startGunFn({ data: { eventId: event().id } }).then(() => router.invalidate())}
+									onClick={() =>
+										startGunFn({ data: { eventId: event().id } }).then(() =>
+											router.invalidate(),
+										)
+									}
 									disabled={!access().canManageRaceControl}
 									class="text-xs font-bold gap-1 mt-1 cursor-pointer"
 								>
@@ -696,7 +768,9 @@ function SubEventEntrantsCheckInTab() {
 									<TableHead class="font-bold font-mono">RFID Tag</TableHead>
 									<TableHead class="font-bold">On-Site Contact</TableHead>
 									<TableHead class="font-bold">Current Status</TableHead>
-									<TableHead class="text-right font-bold">1-Tap Status Action</TableHead>
+									<TableHead class="text-right font-bold">
+										1-Tap Status Action
+									</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
@@ -704,7 +778,10 @@ function SubEventEntrantsCheckInTab() {
 									each={filteredEntrants()}
 									fallback={
 										<TableRow>
-											<TableCell colspan={7} class="text-center py-8 text-muted-foreground text-xs">
+											<TableCell
+												colspan={7}
+												class="text-center py-8 text-muted-foreground text-xs"
+											>
 												No competitors match the search filter.
 											</TableCell>
 										</TableRow>
@@ -712,7 +789,8 @@ function SubEventEntrantsCheckInTab() {
 								>
 									{(entrant) => {
 										const isCheckedIn = () =>
-											entrant.status === "checked_in" || entrant.status === "in_progress";
+											entrant.status === "checked_in" ||
+											entrant.status === "in_progress";
 
 										return (
 											<TableRow class="hover:bg-muted/20">
@@ -757,7 +835,9 @@ function SubEventEntrantsCheckInTab() {
 												</TableCell>
 												<TableCell>
 													<Badge
-														variant={STATUS_VARIANTS[entrant.status] ?? "secondary"}
+														variant={
+															STATUS_VARIANTS[entrant.status] ?? "secondary"
+														}
 														class="text-[10px]"
 													>
 														{entrant.status.replaceAll("_", " ")}
@@ -771,7 +851,12 @@ function SubEventEntrantsCheckInTab() {
 																<Button
 																	variant="outline"
 																	size="sm"
-																	onClick={() => handleCheckInToggle(entrant.id, "registered")}
+																	onClick={() =>
+																		handleCheckInToggle(
+																			entrant.id,
+																			"registered",
+																		)
+																	}
 																	class="h-7 text-xs font-semibold px-2 text-muted-foreground"
 																>
 																	Undo Check-In
@@ -781,7 +866,9 @@ function SubEventEntrantsCheckInTab() {
 															<Button
 																variant="default"
 																size="sm"
-																onClick={() => handleCheckInToggle(entrant.id, "checked_in")}
+																onClick={() =>
+																	handleCheckInToggle(entrant.id, "checked_in")
+																}
 																class="h-7 text-xs font-bold px-3 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
 															>
 																✓ Check In
@@ -790,7 +877,9 @@ function SubEventEntrantsCheckInTab() {
 															<Button
 																variant="outline"
 																size="sm"
-																onClick={() => handleCheckInToggle(entrant.id, "dns")}
+																onClick={() =>
+																	handleCheckInToggle(entrant.id, "dns")
+																}
 																class="h-7 text-xs font-semibold px-2 text-destructive hover:bg-destructive/10 cursor-pointer"
 															>
 																DNS
@@ -875,7 +964,8 @@ function SubEventEntrantsCheckInTab() {
 					<DialogHeader>
 						<DialogTitle>Edit Entrant & Competitor Dossier</DialogTitle>
 						<DialogDescription>
-							Unified competitor configuration, emergency safety details, and steward profile verification.
+							Unified competitor configuration, emergency safety details, and
+							steward profile verification.
 						</DialogDescription>
 					</DialogHeader>
 
@@ -903,7 +993,8 @@ function SubEventEntrantsCheckInTab() {
 												{entrant().person.firstName} {entrant().person.lastName}
 											</div>
 											<div class="text-[10px] text-muted-foreground">
-												{entrant().person.email ?? "No email"} · ID: {entrant().personId.slice(0, 8)}
+												{entrant().person.email ?? "No email"} · ID:{" "}
+												{entrant().personId.slice(0, 8)}
 											</div>
 										</div>
 
@@ -913,7 +1004,9 @@ function SubEventEntrantsCheckInTab() {
 											</label>
 											<select
 												value={editTargetEventId()}
-												onChange={(e) => setEditTargetEventId(e.currentTarget.value)}
+												onChange={(e) =>
+													setEditTargetEventId(e.currentTarget.value)
+												}
 												class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 											>
 												<For each={siblingEvents()}>
@@ -962,7 +1055,9 @@ function SubEventEntrantsCheckInTab() {
 											<Input
 												type="datetime-local"
 												value={editSchedStart()}
-												onInput={(e) => setEditSchedStart(e.currentTarget.value)}
+												onInput={(e) =>
+													setEditSchedStart(e.currentTarget.value)
+												}
 											/>
 										</div>
 									</div>
@@ -970,7 +1065,8 @@ function SubEventEntrantsCheckInTab() {
 									{/* Polymorphic Participant Fields */}
 									<div class="pt-2 border-t border-border/60">
 										<div class="text-[11px] font-semibold text-muted-foreground uppercase mb-2">
-											Participant Category: {editParticipantKind().replaceAll("_", " ")}
+											Participant Category:{" "}
+											{editParticipantKind().replaceAll("_", " ")}
 										</div>
 
 										<Show when={editParticipantKind() === "solo_competitor"}>
@@ -981,7 +1077,9 @@ function SubEventEntrantsCheckInTab() {
 													</label>
 													<Input
 														value={editPacerName()}
-														onInput={(e) => setEditPacerName(e.currentTarget.value)}
+														onInput={(e) =>
+															setEditPacerName(e.currentTarget.value)
+														}
 														placeholder="Optional pacer"
 													/>
 												</div>
@@ -991,7 +1089,9 @@ function SubEventEntrantsCheckInTab() {
 													</label>
 													<Input
 														value={editTShirtSize()}
-														onInput={(e) => setEditTShirtSize(e.currentTarget.value)}
+														onInput={(e) =>
+															setEditTShirtSize(e.currentTarget.value)
+														}
 														placeholder="M, L, XL"
 													/>
 												</div>
@@ -1006,7 +1106,9 @@ function SubEventEntrantsCheckInTab() {
 													</label>
 													<Input
 														value={editDriverName()}
-														onInput={(e) => setEditDriverName(e.currentTarget.value)}
+														onInput={(e) =>
+															setEditDriverName(e.currentTarget.value)
+														}
 													/>
 												</div>
 												<div class="space-y-1">
@@ -1015,7 +1117,9 @@ function SubEventEntrantsCheckInTab() {
 													</label>
 													<Input
 														value={editVehicleMake()}
-														onInput={(e) => setEditVehicleMake(e.currentTarget.value)}
+														onInput={(e) =>
+															setEditVehicleMake(e.currentTarget.value)
+														}
 														placeholder="Subaru WRX STI"
 													/>
 												</div>
@@ -1035,7 +1139,10 @@ function SubEventEntrantsCheckInTab() {
 											<span class="text-xs font-semibold text-foreground">
 												Contact Is On-Site
 											</span>
-											<Switch checked={editEcIsOnSite()} onChange={setEditEcIsOnSite}>
+											<Switch
+												checked={editEcIsOnSite()}
+												onChange={setEditEcIsOnSite}
+											>
 												<SwitchControl />
 											</Switch>
 										</div>
@@ -1048,7 +1155,9 @@ function SubEventEntrantsCheckInTab() {
 											</label>
 											<Input
 												value={editEcFirstName()}
-												onInput={(e) => setEditEcFirstName(e.currentTarget.value)}
+												onInput={(e) =>
+													setEditEcFirstName(e.currentTarget.value)
+												}
 												placeholder="Emergency First Name"
 											/>
 										</div>
@@ -1059,7 +1168,9 @@ function SubEventEntrantsCheckInTab() {
 											</label>
 											<Input
 												value={editEcLastName()}
-												onInput={(e) => setEditEcLastName(e.currentTarget.value)}
+												onInput={(e) =>
+													setEditEcLastName(e.currentTarget.value)
+												}
 												placeholder="Emergency Last Name"
 											/>
 										</div>
@@ -1082,7 +1193,9 @@ function SubEventEntrantsCheckInTab() {
 											</label>
 											<Input
 												value={editEcRelationship()}
-												onInput={(e) => setEditEcRelationship(e.currentTarget.value)}
+												onInput={(e) =>
+													setEditEcRelationship(e.currentTarget.value)
+												}
 												placeholder="Spouse, Crew Chief, Parent"
 											/>
 										</div>
@@ -1105,14 +1218,19 @@ function SubEventEntrantsCheckInTab() {
 											class="text-xs font-semibold gap-1 cursor-pointer"
 										>
 											<span>🔄</span>
-											<span>{isRecalculating() ? "Calculating..." : "Recalculate Projections"}</span>
+											<span>
+												{isRecalculating()
+													? "Calculating..."
+													: "Recalculate Projections"}
+											</span>
 										</Button>
 									</div>
 
 									{/* External Profiles Steward Review */}
 									<div class="space-y-2">
 										<div class="text-[11px] font-semibold text-muted-foreground uppercase">
-											Linked Scraped Profiles ({entrant().externalProfiles.length})
+											Linked Scraped Profiles (
+											{entrant().externalProfiles.length})
 										</div>
 
 										<Show
@@ -1128,7 +1246,10 @@ function SubEventEntrantsCheckInTab() {
 													{(profile) => (
 														<div class="flex items-center justify-between rounded-lg bg-card border border-border/80 px-3 py-2 text-xs">
 															<div class="flex items-center gap-2">
-																<Badge variant="outline" class="uppercase font-mono text-[9px]">
+																<Badge
+																	variant="outline"
+																	class="uppercase font-mono text-[9px]"
+																>
 																	{profile.platform}
 																</Badge>
 																<span class="font-bold text-foreground">
@@ -1136,9 +1257,11 @@ function SubEventEntrantsCheckInTab() {
 																</span>
 																<Badge
 																	variant={
-																		profile.verificationStatus === "manual_verified"
+																		profile.verificationStatus ===
+																		"manual_verified"
 																			? "forest"
-																			: profile.verificationStatus === "rejected"
+																			: profile.verificationStatus ===
+																					"rejected"
 																				? "destructive"
 																				: "clay"
 																	}
@@ -1149,25 +1272,44 @@ function SubEventEntrantsCheckInTab() {
 															</div>
 
 															<div class="flex items-center gap-1.5">
-																<Show when={profile.verificationStatus !== "manual_verified"}>
+																<Show
+																	when={
+																		profile.verificationStatus !==
+																		"manual_verified"
+																	}
+																>
 																	<Button
 																		type="button"
 																		variant="default"
 																		size="sm"
 																		class="h-6 text-[10px] px-2 font-bold cursor-pointer"
-																		onClick={() => handleVerifyProfile(profile.id, "manual_verified")}
+																		onClick={() =>
+																			handleVerifyProfile(
+																				profile.id,
+																				"manual_verified",
+																			)
+																		}
 																	>
 																		✓ Approve
 																	</Button>
 																</Show>
 
-																<Show when={profile.verificationStatus !== "rejected"}>
+																<Show
+																	when={
+																		profile.verificationStatus !== "rejected"
+																	}
+																>
 																	<Button
 																		type="button"
 																		variant="outline"
 																		size="sm"
 																		class="h-6 text-[10px] px-2 text-destructive cursor-pointer"
-																		onClick={() => handleVerifyProfile(profile.id, "rejected")}
+																		onClick={() =>
+																			handleVerifyProfile(
+																				profile.id,
+																				"rejected",
+																			)
+																		}
 																	>
 																		Reject
 																	</Button>
@@ -1183,14 +1325,19 @@ function SubEventEntrantsCheckInTab() {
 									{/* Historical Summary Stats */}
 									<div class="pt-2 border-t border-border/60 grid grid-cols-3 gap-2 text-center text-xs">
 										<div class="rounded-lg bg-card border border-border/80 p-2">
-											<div class="text-[10px] text-muted-foreground uppercase">Finishes / Races</div>
+											<div class="text-[10px] text-muted-foreground uppercase">
+												Finishes / Races
+											</div>
 											<div class="font-bold font-mono tabular-nums text-foreground mt-0.5">
-												{entrant().summary?.totalFinishes ?? 0} / {entrant().summary?.totalRaces ?? 0}
+												{entrant().summary?.totalFinishes ?? 0} /{" "}
+												{entrant().summary?.totalRaces ?? 0}
 											</div>
 										</div>
 
 										<div class="rounded-lg bg-card border border-border/80 p-2">
-											<div class="text-[10px] text-muted-foreground uppercase">UltraSignup Rank</div>
+											<div class="text-[10px] text-muted-foreground uppercase">
+												UltraSignup Rank
+											</div>
 											<div class="font-bold font-mono tabular-nums text-foreground mt-0.5">
 												{entrant().summary?.ultrasignupRank != null
 													? `${entrant().summary?.ultrasignupRank?.toFixed(1)}%`
@@ -1199,7 +1346,9 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="rounded-lg bg-card border border-border/80 p-2">
-											<div class="text-[10px] text-muted-foreground uppercase">ITRA Index</div>
+											<div class="text-[10px] text-muted-foreground uppercase">
+												ITRA Index
+											</div>
 											<div class="font-bold font-mono tabular-nums text-foreground mt-0.5">
 												{entrant().summary?.itraPerformanceIndex ?? "N/A"}
 											</div>
@@ -1216,7 +1365,11 @@ function SubEventEntrantsCheckInTab() {
 									>
 										Cancel
 									</Button>
-									<Button type="submit" variant="default" disabled={isSavingEntrant()}>
+									<Button
+										type="submit"
+										variant="default"
+										disabled={isSavingEntrant()}
+									>
 										{isSavingEntrant() ? "Saving..." : "Save Entrant Dossier"}
 									</Button>
 								</DialogFooter>
@@ -1234,7 +1387,8 @@ function SubEventEntrantsCheckInTab() {
 							Bulk CSV Import Entrants
 						</DialogTitle>
 						<DialogDescription>
-							Import race roster from CSV text or upload a .csv file. The first row must include header column names:
+							Import race roster from CSV text or upload a .csv file. The first
+							row must include header column names:
 							<code class="block font-mono text-[11px] bg-muted/60 p-1.5 rounded-sm mt-1 text-foreground">
 								bib,first_name,last_name,email,gender,birthdate,division,rfid,phone,emergency_name,emergency_phone,emergency_relationship
 							</code>
@@ -1257,7 +1411,9 @@ function SubEventEntrantsCheckInTab() {
 									}}
 								/>
 							</label>
-							<span class="text-xs text-muted-foreground">or paste raw CSV text below:</span>
+							<span class="text-xs text-muted-foreground">
+								or paste raw CSV text below:
+							</span>
 						</div>
 
 						<textarea
@@ -1276,8 +1432,15 @@ function SubEventEntrantsCheckInTab() {
 						<Show when={parsedCsv().length > 0}>
 							<div class="flex items-center justify-between text-xs font-mono tabular-nums p-2.5 rounded-lg bg-card border border-border">
 								<span>Parsed: {parsedCsv().length} rows</span>
-								<span class={invalidCsvRows().length > 0 ? "text-amber-700 font-bold" : "text-emerald-700 font-bold"}>
-									{validCsvRows().length} valid / {invalidCsvRows().length} problematic
+								<span
+									class={
+										invalidCsvRows().length > 0
+											? "text-amber-700 font-bold"
+											: "text-emerald-700 font-bold"
+									}
+								>
+									{validCsvRows().length} valid / {invalidCsvRows().length}{" "}
+									problematic
 								</span>
 							</div>
 						</Show>
@@ -1299,8 +1462,12 @@ function SubEventEntrantsCheckInTab() {
 											<For each={invalidCsvRows()}>
 												{(p) => (
 													<TableRow class="text-xs">
-														<TableCell class="text-right font-mono tabular-nums">{p.line}</TableCell>
-														<TableCell class="text-red-600">{p.errors.join(" · ")}</TableCell>
+														<TableCell class="text-right font-mono tabular-nums">
+															{p.line}
+														</TableCell>
+														<TableCell class="text-red-600">
+															{p.errors.join(" · ")}
+														</TableCell>
 													</TableRow>
 												)}
 											</For>
@@ -1310,7 +1477,9 @@ function SubEventEntrantsCheckInTab() {
 							</div>
 						</Show>
 
-						<Show when={parsedCsv().length > 0 && invalidCsvRows().length === 0}>
+						<Show
+							when={parsedCsv().length > 0 && invalidCsvRows().length === 0}
+						>
 							<div class="rounded-lg border border-border bg-card overflow-hidden">
 								<div class="p-2 text-xs font-bold bg-muted/40 text-muted-foreground border-b border-border">
 									Preview (first {Math.min(parsedCsv().length, 3)} rows):
@@ -1328,10 +1497,16 @@ function SubEventEntrantsCheckInTab() {
 										<For each={validCsvRows().slice(0, 3)}>
 											{(r) => (
 												<TableRow class="text-xs">
-													<TableCell class="font-mono tabular-nums font-bold">{r.competitorNumber}</TableCell>
-													<TableCell>{r.person.firstName} {r.person.lastName}</TableCell>
+													<TableCell class="font-mono tabular-nums font-bold">
+														{r.competitorNumber}
+													</TableCell>
+													<TableCell>
+														{r.person.firstName} {r.person.lastName}
+													</TableCell>
 													<TableCell>{r.division}</TableCell>
-													<TableCell class="text-muted-foreground">{r.person.email ?? "—"}</TableCell>
+													<TableCell class="text-muted-foreground">
+														{r.person.email ?? "—"}
+													</TableCell>
 												</TableRow>
 											)}
 										</For>
@@ -1354,9 +1529,15 @@ function SubEventEntrantsCheckInTab() {
 							type="button"
 							variant="default"
 							onClick={handleUploadCsv}
-							disabled={validCsvRows().length === 0 || invalidCsvRows().length > 0 || isUploadingCsv()}
+							disabled={
+								validCsvRows().length === 0 ||
+								invalidCsvRows().length > 0 ||
+								isUploadingCsv()
+							}
 						>
-							{isUploadingCsv() ? "Uploading..." : `Import ${validCsvRows().length} Entrants`}
+							{isUploadingCsv()
+								? "Uploading..."
+								: `Import ${validCsvRows().length} Entrants`}
 						</Button>
 					</DialogFooter>
 				</DialogContent>

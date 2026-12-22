@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
+import { z } from "zod";
 import { Badge } from "~/components/ui/badge";
-import { Button, } from "~/components/ui/button";
-import { Card, CardContent, } from "~/components/ui/card";
+import { Button } from "~/components/ui/button";
+import { Card, CardContent } from "~/components/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -18,7 +19,6 @@ import {
 	simulatePulse,
 } from "~/field-ops/field-ops.functions";
 import type { SubSplitKind, TimingSource } from "~/field-ops/field-ops.shared";
-import { z } from "zod";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 const rawStreamSearchSchema = z.object({
@@ -42,7 +42,10 @@ export const Route = createFileRoute(
 	component: RawTimingStreamPage,
 });
 
-const STATUS_BADGE_VARIANTS: Record<string, "forest" | "clay" | "sage" | "destructive" | "outline"> = {
+const STATUS_BADGE_VARIANTS: Record<
+	string,
+	"forest" | "clay" | "sage" | "destructive" | "outline"
+> = {
 	unprocessed: "outline",
 	matched: "forest",
 	duplicate_subordinate: "clay",
@@ -73,7 +76,8 @@ function RawTimingStreamPage() {
 	const [simStationCode, setSimStationCode] = createSignal("");
 	const [simBib, setSimBib] = createSignal("");
 	const [simKind, setSimKind] = createSignal<SubSplitKind>("point");
-	const [simSource, setSimSource] = createSignal<TimingSource>("optical_photocell");
+	const [simSource, setSimSource] =
+		createSignal<TimingSource>("optical_photocell");
 	const [isSimulating, setIsSimulating] = createSignal(false);
 
 	const handleIngestMt63 = async (e: Event) => {
@@ -97,7 +101,9 @@ function RawTimingStreamPage() {
 				await router.invalidate();
 			}
 		} catch (err: unknown) {
-			setMt63Feedback(err instanceof Error ? err.message : "Failed to ingest block.");
+			setMt63Feedback(
+				err instanceof Error ? err.message : "Failed to ingest block.",
+			);
 		} finally {
 			setIsSubmittingMt63(false);
 		}
@@ -136,35 +142,50 @@ function RawTimingStreamPage() {
 				<div class="flex items-center gap-4 text-xs font-semibold">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Weekend Overview & Readiness
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/rules-staff"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Discipline Rules & Staff Matrix
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/stations"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Stations Cross-Check
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/sar"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Net Control & SAR
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-foreground border-b-2 border-forest pb-3 -mb-3.5 font-bold"
 					>
 						Raw Timing Stream
@@ -179,7 +200,8 @@ function RawTimingStreamPage() {
 						Raw Timing Stream & Hardware Telemetry
 					</h1>
 					<p class="text-sm text-muted-foreground mt-0.5">
-						Append-only immutable audit ledger of all hardware pulses, volunteer timestamps, and ham radio packets.
+						Append-only immutable audit ledger of all hardware pulses, volunteer
+						timestamps, and ham radio packets.
 					</p>
 				</div>
 
@@ -212,7 +234,10 @@ function RawTimingStreamPage() {
 			<div class="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto text-xs font-semibold">
 				<Link
 					to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-					params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+					params={{
+						slug: params().slug,
+						eventGroupSlug: params().eventGroupSlug,
+					}}
 					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
 						currentStatus() === "all"
 							? "bg-foreground text-background font-bold shadow-xs"
@@ -227,7 +252,10 @@ function RawTimingStreamPage() {
 
 				<Link
 					to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-					params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+					params={{
+						slug: params().slug,
+						eventGroupSlug: params().eventGroupSlug,
+					}}
 					search={{ status: "matched" }}
 					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
 						currentStatus() === "matched"
@@ -243,7 +271,10 @@ function RawTimingStreamPage() {
 
 				<Link
 					to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-					params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+					params={{
+						slug: params().slug,
+						eventGroupSlug: params().eventGroupSlug,
+					}}
 					search={{ status: "unprocessed" }}
 					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
 						currentStatus() === "unprocessed"
@@ -259,7 +290,10 @@ function RawTimingStreamPage() {
 
 				<Link
 					to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-					params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+					params={{
+						slug: params().slug,
+						eventGroupSlug: params().eventGroupSlug,
+					}}
 					search={{ status: "duplicate_subordinate" }}
 					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
 						currentStatus() === "duplicate_subordinate"
@@ -275,7 +309,10 @@ function RawTimingStreamPage() {
 
 				<Link
 					to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-					params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+					params={{
+						slug: params().slug,
+						eventGroupSlug: params().eventGroupSlug,
+					}}
 					search={{ status: "flagged_discrepancy" }}
 					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
 						currentStatus() === "flagged_discrepancy"
@@ -311,7 +348,10 @@ function RawTimingStreamPage() {
 									when={items().length > 0}
 									fallback={
 										<tr>
-											<td colspan="7" class="py-12 text-center text-xs text-muted-foreground font-sans">
+											<td
+												colspan="7"
+												class="py-12 text-center text-xs text-muted-foreground font-sans"
+											>
 												Zero raw timing events match the current filter.
 											</td>
 										</tr>
@@ -333,7 +373,10 @@ function RawTimingStreamPage() {
 													</Show>
 												</td>
 												<td class="py-2.5 px-4">
-													<Badge variant="outline" class="text-[10px] uppercase">
+													<Badge
+														variant="outline"
+														class="text-[10px] uppercase"
+													>
 														{item.subSplitKind}
 													</Badge>
 												</td>
@@ -342,7 +385,9 @@ function RawTimingStreamPage() {
 												</td>
 												<td class="py-2.5 px-4">
 													<Badge
-														variant={STATUS_BADGE_VARIANTS[item.status] || "outline"}
+														variant={
+															STATUS_BADGE_VARIANTS[item.status] || "outline"
+														}
 														class="text-[10px]"
 													>
 														{item.status}
@@ -367,7 +412,8 @@ function RawTimingStreamPage() {
 					<DialogHeader>
 						<DialogTitle>Net Control MT63 Radio Block Ingestion</DialogTitle>
 						<DialogDescription>
-							Paste acoustic text transcripts decoded from digital MT63 VHF/UHF amateur radio bursts.
+							Paste acoustic text transcripts decoded from digital MT63 VHF/UHF
+							amateur radio bursts.
 						</DialogDescription>
 					</DialogHeader>
 
@@ -380,7 +426,8 @@ function RawTimingStreamPage() {
 
 						<div class="space-y-1">
 							<label class="text-xs font-semibold text-foreground">
-								MT63 Lines (format: &lt;STATION&gt; &lt;BIB&gt; &lt;IN|OUT|POINT&gt; &lt;HH:MM:SS&gt; [P])
+								MT63 Lines (format: &lt;STATION&gt; &lt;BIB&gt;
+								&lt;IN|OUT|POINT&gt; &lt;HH:MM:SS&gt; [P])
 							</label>
 							<textarea
 								value={mt63RawText()}
@@ -399,8 +446,14 @@ function RawTimingStreamPage() {
 							>
 								Cancel
 							</Button>
-							<Button type="submit" variant="default" disabled={isSubmittingMt63()}>
-								{isSubmittingMt63() ? "Ingesting..." : "Batch Ingest Radio Block"}
+							<Button
+								type="submit"
+								variant="default"
+								disabled={isSubmittingMt63()}
+							>
+								{isSubmittingMt63()
+									? "Ingesting..."
+									: "Batch Ingest Radio Block"}
 							</Button>
 						</DialogFooter>
 					</form>
@@ -413,7 +466,8 @@ function RawTimingStreamPage() {
 					<DialogHeader>
 						<DialogTitle>Simulate Hardware / Webhook Pulse</DialogTitle>
 						<DialogDescription>
-							Inject a mock timing pulse from automated laser photocell gates or RFID chip mats.
+							Inject a mock timing pulse from automated laser photocell gates or
+							RFID chip mats.
 						</DialogDescription>
 					</DialogHeader>
 
@@ -451,7 +505,9 @@ function RawTimingStreamPage() {
 								</label>
 								<select
 									value={simKind()}
-									onChange={(e) => setSimKind(e.currentTarget.value as SubSplitKind)}
+									onChange={(e) =>
+										setSimKind(e.currentTarget.value as SubSplitKind)
+									}
 									class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm"
 								>
 									<option value="point">POINT (Flying Gate)</option>
@@ -466,10 +522,14 @@ function RawTimingStreamPage() {
 								</label>
 								<select
 									value={simSource()}
-									onChange={(e) => setSimSource(e.currentTarget.value as TimingSource)}
+									onChange={(e) =>
+										setSimSource(e.currentTarget.value as TimingSource)
+									}
 									class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm"
 								>
-									<option value="optical_photocell">Optical Photocell (Laser)</option>
+									<option value="optical_photocell">
+										Optical Photocell (Laser)
+									</option>
 									<option value="rfid_transponder">RFID Chip Mat</option>
 									<option value="api_webhook">API Webhook</option>
 								</select>

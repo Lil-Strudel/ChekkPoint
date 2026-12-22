@@ -4,9 +4,9 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { ensurePersonForUser } from "../auth/people.server";
 import {
+	type EventGroupAccess,
 	ForbiddenError,
 	getEventGroupAccess,
-	type EventGroupAccess,
 } from "../auth/permissions.server";
 import type { Viewer } from "../auth/session.server";
 import { db } from "../db";
@@ -17,6 +17,7 @@ import {
 	entrants,
 	eventGroups,
 	events,
+	type JsonObject,
 	organizations,
 	people,
 	personHistoricalSummaries,
@@ -26,15 +27,9 @@ import {
 	splitTimeAudits,
 	timeAllowances,
 	timingPoints,
-	type JsonObject,
 } from "../db/schema";
 import {
 	canAuditResults,
-	formatElapsedHms,
-	formatItraCsv,
-	formatStandardCsv,
-	formatUltraSignupCsv,
-	type OfficialExportRunner,
 	type certifyOfficialResultsInput,
 	type confirmScoredSplitInput,
 	type createTimeAllowanceInput,
@@ -43,7 +38,12 @@ import {
 	type editScoredSplitInput,
 	type establishDropsInput,
 	type exportResultsInput,
+	formatElapsedHms,
+	formatItraCsv,
+	formatStandardCsv,
+	formatUltraSignupCsv,
 	type insertScoredSplitInput,
+	type OfficialExportRunner,
 	type reassignRawTimingEventInput,
 	type rebuildSplitsInput,
 	type updateTimeAllowanceInput,
@@ -56,9 +56,16 @@ import {
 async function assertAuditPermission(
 	viewer: Viewer,
 	eventGroupId: string,
-): Promise<EventGroupAccess | { organizationId: string; orgRoles: string[]; staffRoles: string[] }> {
+): Promise<
+	| EventGroupAccess
+	| { organizationId: string; orgRoles: string[]; staffRoles: string[] }
+> {
 	if (viewer.user.role === "admin") {
-		return { organizationId: "admin", orgRoles: ["admin"], staffRoles: ["official"] };
+		return {
+			organizationId: "admin",
+			orgRoles: ["admin"],
+			staffRoles: ["official"],
+		};
 	}
 
 	const access = await getEventGroupAccess(viewer, eventGroupId);
@@ -124,9 +131,7 @@ async function rankEventFinishers(
 	const genderCounts = new Map<string, number>();
 	const divisionCounts = new Map<string, number>();
 	ranked.forEach((f, index) => {
-		const genderPlace = f.gender
-			? (genderCounts.get(f.gender) ?? 0) + 1
-			: null;
+		const genderPlace = f.gender ? (genderCounts.get(f.gender) ?? 0) + 1 : null;
 		if (f.gender && genderPlace) genderCounts.set(f.gender, genderPlace);
 		const divisionPlace = (divisionCounts.get(f.division) ?? 0) + 1;
 		divisionCounts.set(f.division, divisionPlace);
@@ -296,7 +301,11 @@ export async function getForensicWorkstationData(
 		division: string;
 		status: string;
 		issues: Array<{
-			kind: "bad_split" | "questionable_split" | "flagged_discrepancy" | "unaccounted_drop";
+			kind:
+				| "bad_split"
+				| "questionable_split"
+				| "flagged_discrepancy"
+				| "unaccounted_drop";
 			label: string;
 			details: string;
 		}>;
@@ -354,14 +363,17 @@ export async function getForensicWorkstationData(
 				issues.push({
 					kind: "unaccounted_drop",
 					label: "Unaccounted Drop",
-					details: "Entrant is retired on course with no confirmed drop station",
+					details:
+						"Entrant is retired on course with no confirmed drop station",
 				});
 			}
 		}
 
 		if (issues.length > 0) {
 			const lastSplit = runnerSplits[runnerSplits.length - 1];
-			const lastCourseSplit = lastSplit ? splitMap.get(lastSplit.courseSplitId) : null;
+			const lastCourseSplit = lastSplit
+				? splitMap.get(lastSplit.courseSplitId)
+				: null;
 
 			problemQueue.push({
 				entrantId: ent.id,
@@ -385,9 +397,15 @@ export async function getForensicWorkstationData(
 			problemQueue[0]?.entrantId ?? entrantsRows[0]?.id ?? undefined;
 	}
 
-	const activeEntrant = activeEntrantId ? entrantMap.get(activeEntrantId) : null;
-	const activeSplits = activeEntrantId ? splitsByEntrant.get(activeEntrantId) ?? [] : [];
-	const activeRaw = activeEntrant ? rawByBib.get(activeEntrant.competitorNumber) ?? [] : [];
+	const activeEntrant = activeEntrantId
+		? entrantMap.get(activeEntrantId)
+		: null;
+	const activeSplits = activeEntrantId
+		? (splitsByEntrant.get(activeEntrantId) ?? [])
+		: [];
+	const activeRaw = activeEntrant
+		? (rawByBib.get(activeEntrant.competitorNumber) ?? [])
+		: [];
 
 	// Load Time Allowances for active entrant
 	const allowancesRows = activeEntrantId
@@ -415,26 +433,25 @@ export async function getForensicWorkstationData(
 		: [];
 
 	// Load Split Time Audits for active entrant's splits
-	const auditsRows =
-		activeEntrant
-			? await db
-					.select({
-						id: splitTimeAudits.id,
-						splitTimeId: splitTimeAudits.splitTimeId,
-						action: splitTimeAudits.action,
-						previousState: splitTimeAudits.previousState,
-						newState: splitTimeAudits.newState,
-						changedByPersonId: splitTimeAudits.changedByPersonId,
-						changeReason: splitTimeAudits.changeReason,
-						createdAt: splitTimeAudits.createdAt,
-						changerFirstName: people.firstName,
-						changerLastName: people.lastName,
-					})
-					.from(splitTimeAudits)
-					.innerJoin(people, eq(people.id, splitTimeAudits.changedByPersonId))
-					.where(eq(splitTimeAudits.entrantId, activeEntrant.id))
-					.orderBy(desc(splitTimeAudits.createdAt))
-			: [];
+	const auditsRows = activeEntrant
+		? await db
+				.select({
+					id: splitTimeAudits.id,
+					splitTimeId: splitTimeAudits.splitTimeId,
+					action: splitTimeAudits.action,
+					previousState: splitTimeAudits.previousState,
+					newState: splitTimeAudits.newState,
+					changedByPersonId: splitTimeAudits.changedByPersonId,
+					changeReason: splitTimeAudits.changeReason,
+					createdAt: splitTimeAudits.createdAt,
+					changerFirstName: people.firstName,
+					changerLastName: people.lastName,
+				})
+				.from(splitTimeAudits)
+				.innerJoin(people, eq(people.id, splitTimeAudits.changedByPersonId))
+				.where(eq(splitTimeAudits.entrantId, activeEntrant.id))
+				.orderBy(desc(splitTimeAudits.createdAt))
+		: [];
 
 	// Format active splits with course split metadata
 	const formattedSplits = activeSplits.map((s) => {
@@ -446,7 +463,9 @@ export async function getForensicWorkstationData(
 			distanceFromStartMeters: cs?.distanceFromStartMeters ?? 0,
 			elevationMeters: cs?.elevationMeters ?? null,
 			elapsedFormatted: formatElapsedHms(s.elapsedSeconds),
-			dwellFormatted: s.dwellSeconds ? `${Math.floor(s.dwellSeconds / 60)}m ${s.dwellSeconds % 60}s` : "—",
+			dwellFormatted: s.dwellSeconds
+				? `${Math.floor(s.dwellSeconds / 60)}m ${s.dwellSeconds % 60}s`
+				: "—",
 			paceFormatted: s.segmentPaceSecondsPerKm
 				? `${Math.floor(s.segmentPaceSecondsPerKm / 60)}:${String(Math.floor(s.segmentPaceSecondsPerKm % 60)).padStart(2, "0")} /km`
 				: "—",
@@ -455,17 +474,31 @@ export async function getForensicWorkstationData(
 	});
 
 	// 9. Post-Race Certification Readiness Checklist
-	const inProgressCount = entrantsRows.filter((e) => e.status === "in_progress").length;
-	const unaccountedRetiredCount = entrantsRows.filter((e) => e.status === "retired").length;
-	const badSplitsCount = allScoredSplits.filter((s) => s.dataStatus === "bad").length;
-	const questionableSplitsCount = allScoredSplits.filter((s) => s.dataStatus === "questionable").length;
-	const unconfirmedSplitsCount = allScoredSplits.filter((s) => s.dataStatus !== "confirmed").length;
-	const finishersCount = entrantsRows.filter((e) => e.status === "finished").length;
+	const inProgressCount = entrantsRows.filter(
+		(e) => e.status === "in_progress",
+	).length;
+	const unaccountedRetiredCount = entrantsRows.filter(
+		(e) => e.status === "retired",
+	).length;
+	const badSplitsCount = allScoredSplits.filter(
+		(s) => s.dataStatus === "bad",
+	).length;
+	const questionableSplitsCount = allScoredSplits.filter(
+		(s) => s.dataStatus === "questionable",
+	).length;
+	const unconfirmedSplitsCount = allScoredSplits.filter(
+		(s) => s.dataStatus !== "confirmed",
+	).length;
+	const finishersCount = entrantsRows.filter(
+		(e) => e.status === "finished",
+	).length;
 	const dnfCount = entrantsRows.filter((e) => e.status === "dnf").length;
 	const dnsCount = entrantsRows.filter((e) => e.status === "dns").length;
 
 	const readyToCertify =
-		inProgressCount === 0 && badSplitsCount === 0 && questionableSplitsCount === 0;
+		inProgressCount === 0 &&
+		badSplitsCount === 0 &&
+		questionableSplitsCount === 0;
 
 	return {
 		subEvent: {
@@ -499,7 +532,8 @@ export async function getForensicWorkstationData(
 			? {
 					id: activeEntrant.id,
 					bibNumber: activeEntrant.competitorNumber,
-					displayName: `${activeEntrant.firstName} ${activeEntrant.lastName || ""}`.trim(),
+					displayName:
+						`${activeEntrant.firstName} ${activeEntrant.lastName || ""}`.trim(),
 					status: activeEntrant.status,
 					division: activeEntrant.division,
 					gender: activeEntrant.gender,
@@ -528,7 +562,8 @@ export async function getForensicWorkstationData(
 			durationSeconds: a.durationSeconds,
 			reason: a.reason,
 			notes: a.notes,
-			authorizedByName: `${a.authorizerFirstName} ${a.authorizerLastName || ""}`.trim(),
+			authorizedByName:
+				`${a.authorizerFirstName} ${a.authorizerLastName || ""}`.trim(),
 			createdAt: a.createdAt.toISOString(),
 		})),
 		auditLog: auditsRows.map((au) => ({
@@ -538,7 +573,8 @@ export async function getForensicWorkstationData(
 			previousState: au.previousState,
 			newState: au.newState,
 			changeReason: au.changeReason,
-			changedByName: `${au.changerFirstName} ${au.changerLastName || ""}`.trim(),
+			changedByName:
+				`${au.changerFirstName} ${au.changerLastName || ""}`.trim(),
 			createdAt: au.createdAt.toISOString(),
 		})),
 		readiness: {
@@ -681,7 +717,8 @@ export async function getPublicEntrantTelemetry(
 		.where(eq(entrantHistoricalProjections.entrantId, entrantId))
 		.limit(1);
 
-	const projectedArrivals = (projectionRow?.projectedArrivalTimes ?? {}) as Record<
+	const projectedArrivals = (projectionRow?.projectedArrivalTimes ??
+		{}) as Record<
 		string,
 		{ secondsFromStart: number; projectedTimeUtc: string }
 	>;
@@ -711,7 +748,9 @@ export async function getPublicEntrantTelemetry(
 				status: "completed" as const,
 				subSplitKind: scored.subSplitKind,
 				absoluteTimeUtc: scored.absoluteTimeUtc.toISOString(),
-				timeOfDayFormatted: scored.absoluteTimeUtc.toISOString().substring(11, 19),
+				timeOfDayFormatted: scored.absoluteTimeUtc
+					.toISOString()
+					.substring(11, 19),
 				elapsedSeconds: scored.elapsedSeconds,
 				adjustedElapsedSeconds,
 				elapsedFormatted: formatElapsedHms(scored.elapsedSeconds),
@@ -797,7 +836,8 @@ export async function getPublicEntrantTelemetry(
 		const isCompleted = scoredBySplitId.has(sp.id);
 		const isCurrent =
 			isCompleted &&
-			(idx === splitsRows.length - 1 || !scoredBySplitId.has(splitsRows[idx + 1].id));
+			(idx === splitsRows.length - 1 ||
+				!scoredBySplitId.has(splitsRows[idx + 1].id));
 
 		return {
 			splitId: sp.id,
@@ -833,7 +873,8 @@ export async function getPublicEntrantTelemetry(
 			id: entrantRow.id,
 			competitorNumber: entrantRow.competitorNumber,
 			bibNumber: entrantRow.competitorNumber,
-			displayName: `${entrantRow.firstName} ${entrantRow.lastName || ""}`.trim(),
+			displayName:
+				`${entrantRow.firstName} ${entrantRow.lastName || ""}`.trim(),
 			gender: entrantRow.gender,
 			age: ageOn(entrantRow.birthdate, eventRow.scheduledStart),
 			division: entrantRow.division,
@@ -917,7 +958,8 @@ export async function editScoredSplit(
 		.limit(1);
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
-	const personId = viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
+	const personId =
+		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
 	const updates: Partial<typeof scoredSplitTimes.$inferInsert> = {
 		updatedAt: new Date(),
@@ -979,7 +1021,8 @@ export async function insertScoredSplit(
 		.limit(1);
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
-	const personId = viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
+	const personId =
+		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
 	const [inserted] = await db
 		.insert(scoredSplitTimes)
@@ -1039,7 +1082,8 @@ export async function deleteScoredSplit(
 		.limit(1);
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
-	const personId = viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
+	const personId =
+		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
 	// Record audit entry before deletion
 	await db.insert(splitTimeAudits).values({
@@ -1159,7 +1203,8 @@ export async function createTimeAllowance(
 		.limit(1);
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
-	const personId = viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
+	const personId =
+		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
 	const [created] = await db
 		.insert(timeAllowances)
@@ -1251,7 +1296,9 @@ export async function deleteTimeAllowance(
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
 
-	await db.delete(timeAllowances).where(eq(timeAllowances.id, input.allowanceId));
+	await db
+		.delete(timeAllowances)
+		.where(eq(timeAllowances.id, input.allowanceId));
 	return { success: true };
 }
 
@@ -1280,7 +1327,8 @@ export async function rebuildSplits(
 	if (!eventRow) throw notFound();
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
-	const personId = viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
+	const personId =
+		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
 	// Load course splits with timing point codes
 	const splitsRows = await db
@@ -1380,7 +1428,8 @@ export async function rebuildSplits(
 					cs.distanceFromStartMeters > lastDistance &&
 					elapsedSeconds > lastElapsed
 				) {
-					const deltaDistKm = (cs.distanceFromStartMeters - lastDistance) / 1000;
+					const deltaDistKm =
+						(cs.distanceFromStartMeters - lastDistance) / 1000;
 					const deltaSec = elapsedSeconds - lastElapsed;
 					if (deltaDistKm > 0 && deltaSec > 0) {
 						segmentPaceSecondsPerKm = deltaSec / deltaDistKm;
@@ -1506,7 +1555,8 @@ export async function certifyOfficialResults(
 		.limit(1);
 
 	await assertAuditPermission(viewer, eventRow.eventGroupId);
-	const personId = viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
+	const personId =
+		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
 	// Load all entrants in event
 	const entrantsRows = await db
@@ -1609,11 +1659,19 @@ export async function certifyOfficialResults(
 					.where(eq(personRaceHistory.personId, ent.personId));
 
 				const totalRaces = allHist.length;
-				const totalFinishes = allHist.filter((h) => h.status === "finished").length;
+				const totalFinishes = allHist.filter(
+					(h) => h.status === "finished",
+				).length;
 				const totalDnfs = allHist.filter((h) => h.status === "dnf").length;
 				const dnfRate = totalRaces > 0 ? totalDnfs / totalRaces : 0;
-				const maxDist = Math.max(...allHist.map((h) => h.distanceMeters ?? 0), 0);
-				const maxElev = Math.max(...allHist.map((h) => h.elevationGainMeters ?? 0), 0);
+				const maxDist = Math.max(
+					...allHist.map((h) => h.distanceMeters ?? 0),
+					0,
+				);
+				const maxElev = Math.max(
+					...allHist.map((h) => h.elevationGainMeters ?? 0),
+					0,
+				);
 
 				const [existingSummary] = await db
 					.select({ id: personHistoricalSummaries.id })
@@ -1724,7 +1782,10 @@ export async function exportResultsData(
 	const exportRunners: OfficialExportRunner[] = entrantsRows.map((ent) => {
 		const runnerSplits = splitsByEntrant.get(ent.id) ?? [];
 		const lastSplit = runnerSplits[runnerSplits.length - 1];
-		const penaltyPoints = runnerSplits.reduce((sum, s) => sum + s.penaltyPoints, 0);
+		const penaltyPoints = runnerSplits.reduce(
+			(sum, s) => sum + s.penaltyPoints,
+			0,
+		);
 
 		return {
 			place: places.get(ent.id)?.overallPlace ?? null,

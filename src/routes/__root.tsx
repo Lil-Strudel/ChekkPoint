@@ -5,8 +5,8 @@ import {
 	HeadContent,
 	Link,
 	Scripts,
-	useRouter,
 	useLocation,
+	useRouter,
 } from "@tanstack/solid-router";
 import { type JSX, Suspense } from "solid-js";
 import { HydrationScript } from "solid-js/web";

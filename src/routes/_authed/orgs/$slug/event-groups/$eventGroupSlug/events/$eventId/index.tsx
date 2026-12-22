@@ -1,10 +1,17 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
-import { createSignal, onCleanup, For, Show } from "solid-js";
+import { createSignal, For, onCleanup, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Button, } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { Button } from "~/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Switch, SwitchControl } from "~/components/ui/switch";
+import { useAutoRefresh } from "~/lib/use-auto-refresh";
 import {
 	backyardCloseYardFn,
 	downhillGateReleaseFn,
@@ -16,7 +23,6 @@ import {
 	tsdGenerateIntervalsFn,
 	tsdToggleSecretCheckpointsFn,
 } from "~/race-control/race-control.functions";
-import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId/",
@@ -82,7 +88,9 @@ function SubEventOverviewGunStartTab() {
 			await startGunFn({ data: { eventId: event().id } });
 			await router.invalidate();
 		} catch (err: unknown) {
-			setGunError(err instanceof Error ? err.message : "Failed to record gun start.");
+			setGunError(
+				err instanceof Error ? err.message : "Failed to record gun start.",
+			);
 		} finally {
 			setIsStartingGun(false);
 		}
@@ -103,7 +111,9 @@ function SubEventOverviewGunStartTab() {
 			await resetGunFn({ data: { eventId: event().id } });
 			await router.invalidate();
 		} catch (err: unknown) {
-			setGunError(err instanceof Error ? err.message : "Failed to reset start.");
+			setGunError(
+				err instanceof Error ? err.message : "Failed to reset start.",
+			);
 		} finally {
 			setIsResettingGun(false);
 		}
@@ -149,14 +159,18 @@ function SubEventOverviewGunStartTab() {
 			setCurrentYard((y) => y + 1);
 			await router.invalidate();
 		} catch (err: unknown) {
-			setYardFeedback(err instanceof Error ? err.message : "Failed to close yard.");
+			setYardFeedback(
+				err instanceof Error ? err.message : "Failed to close yard.",
+			);
 		} finally {
 			setIsClosingYard(false);
 		}
 	};
 
 	// TSD Rally
-	const [tsdBaseStart, setTsdBaseStart] = createSignal(event().scheduledStartIso.slice(0, 16));
+	const [tsdBaseStart, setTsdBaseStart] = createSignal(
+		event().scheduledStartIso.slice(0, 16),
+	);
 	const [tsdInterval, setTsdInterval] = createSignal(60);
 	const [isGeneratingTsd, setIsGeneratingTsd] = createSignal(false);
 	const [tsdFeedback, setTsdFeedback] = createSignal<string | null>(null);
@@ -174,10 +188,14 @@ function SubEventOverviewGunStartTab() {
 					intervalSeconds: tsdInterval(),
 				},
 			});
-			setTsdFeedback(`Successfully generated interval start times for ${res.totalIntervalsAssigned} car crews.`);
+			setTsdFeedback(
+				`Successfully generated interval start times for ${res.totalIntervalsAssigned} car crews.`,
+			);
 			await router.invalidate();
 		} catch (err: unknown) {
-			setTsdFeedback(err instanceof Error ? err.message : "Failed to generate intervals.");
+			setTsdFeedback(
+				err instanceof Error ? err.message : "Failed to generate intervals.",
+			);
 		} finally {
 			setIsGeneratingTsd(false);
 		}
@@ -197,7 +215,9 @@ function SubEventOverviewGunStartTab() {
 	// Downhill MTB
 	const [redFlagNote, setRedFlagNote] = createSignal("");
 	const [redFlagActive, setRedFlagActive] = createSignal(false);
-	const [releasingRiderId, setReleasingRiderId] = createSignal<string | null>(null);
+	const [releasingRiderId, setReleasingRiderId] = createSignal<string | null>(
+		null,
+	);
 
 	const handleReleaseGate = async (entrantId: string) => {
 		setReleasingRiderId(entrantId);
@@ -218,7 +238,8 @@ function SubEventOverviewGunStartTab() {
 	};
 
 	const handleTriggerRedFlag = async () => {
-		const note = redFlagNote().trim() || "Course hold called for safety inspection";
+		const note =
+			redFlagNote().trim() || "Course hold called for safety inspection";
 		try {
 			await downhillTriggerRedFlagFn({
 				data: { eventId: event().id, holdNote: note },
@@ -238,7 +259,9 @@ function SubEventOverviewGunStartTab() {
 	// Fixed-Time Loop
 	const [partialLapEntrantId, setPartialLapEntrantId] = createSignal("");
 	const [partialDistanceMeters, setPartialDistanceMeters] = createSignal(0);
-	const [fixedTimeFeedback, setFixedTimeFeedback] = createSignal<string | null>(null);
+	const [fixedTimeFeedback, setFixedTimeFeedback] = createSignal<string | null>(
+		null,
+	);
 
 	const handleRecordPartialDistance = async (e: Event) => {
 		e.preventDefault();
@@ -251,10 +274,14 @@ function SubEventOverviewGunStartTab() {
 					partialDistanceMeters: partialDistanceMeters(),
 				},
 			});
-			setFixedTimeFeedback(`Credited ${partialDistanceMeters()}m to competitor.`);
+			setFixedTimeFeedback(
+				`Credited ${partialDistanceMeters()}m to competitor.`,
+			);
 			await router.invalidate();
 		} catch (err: unknown) {
-			setFixedTimeFeedback(err instanceof Error ? err.message : "Failed to record distance.");
+			setFixedTimeFeedback(
+				err instanceof Error ? err.message : "Failed to record distance.",
+			);
 		}
 	};
 
@@ -326,7 +353,8 @@ function SubEventOverviewGunStartTab() {
 								Race Gun Start Operations
 							</CardTitle>
 							<CardDescription>
-								Trigger official gun time, transition checked-in competitors, and monitor live elapsed race duration.
+								Trigger official gun time, transition checked-in competitors,
+								and monitor live elapsed race duration.
 							</CardDescription>
 						</div>
 
@@ -379,7 +407,9 @@ function SubEventOverviewGunStartTab() {
 									: "Not Started"}
 							</div>
 							<div class="text-[11px] text-muted-foreground mt-0.5">
-								{hasStarted() ? "Gun recorded in UTC" : "Waiting for start command"}
+								{hasStarted()
+									? "Gun recorded in UTC"
+									: "Waiting for start command"}
 							</div>
 						</div>
 
@@ -404,13 +434,18 @@ function SubEventOverviewGunStartTab() {
 								<div class="flex items-center gap-3">
 									<div class="text-xs font-medium text-forest inline-flex items-center gap-1.5">
 										<span>●</span>
-										<span>Race started at {new Date(event().actualStartIso!).toLocaleTimeString()}</span>
+										<span>
+											Race started at{" "}
+											{new Date(event().actualStartIso!).toLocaleTimeString()}
+										</span>
 									</div>
 									<Button
 										variant="outline"
 										size="sm"
 										onClick={handleResetGun}
-										disabled={isResettingGun() || !access().canManageRaceControl}
+										disabled={
+											isResettingGun() || !access().canManageRaceControl
+										}
 										class="text-xs text-destructive hover:bg-destructive/10"
 									>
 										{isResettingGun() ? "Resetting..." : "Reset Gun Time"}
@@ -434,7 +469,8 @@ function SubEventOverviewGunStartTab() {
 							</Button>
 
 							<p class="text-xs text-muted-foreground">
-								Starts the race clock and automatically moves all {custody().checkedIn} checked-in competitors to "On Course".
+								Starts the race clock and automatically moves all{" "}
+								{custody().checkedIn} checked-in competitors to "On Course".
 							</p>
 						</Show>
 					</div>
@@ -454,14 +490,17 @@ function SubEventOverviewGunStartTab() {
 							<div class="flex items-center justify-between">
 								<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
 									<span>🔔</span>
-									<span>Backyard Ultra Yard Controller & Elimination Sweep</span>
+									<span>
+										Backyard Ultra Yard Controller & Elimination Sweep
+									</span>
 								</CardTitle>
 								<Badge variant="clay" class="font-mono text-xs">
 									Yard #{currentYard()}
 								</Badge>
 							</div>
 							<CardDescription>
-								Hourly bell timer with automated whistle alerts and 1-click out-of-time-limit sweep.
+								Hourly bell timer with automated whistle alerts and 1-click
+								out-of-time-limit sweep.
 							</CardDescription>
 						</CardHeader>
 
@@ -495,9 +534,14 @@ function SubEventOverviewGunStartTab() {
 											: "60:00"}
 									</div>
 									<div class="text-[11px] text-muted-foreground mt-1">
-										{yardRemainingSeconds() <= 180 && yardRemainingSeconds() > 120 && "⚠️ 3 Whistles (3 min)"}
-										{yardRemainingSeconds() <= 120 && yardRemainingSeconds() > 60 && "⚠️ 2 Whistles (2 min)"}
-										{yardRemainingSeconds() <= 60 && "🚨 1 Whistle (1 min to Corral Close)"}
+										{yardRemainingSeconds() <= 180 &&
+											yardRemainingSeconds() > 120 &&
+											"⚠️ 3 Whistles (3 min)"}
+										{yardRemainingSeconds() <= 120 &&
+											yardRemainingSeconds() > 60 &&
+											"⚠️ 2 Whistles (2 min)"}
+										{yardRemainingSeconds() <= 60 &&
+											"🚨 1 Whistle (1 min to Corral Close)"}
 										{yardRemainingSeconds() > 180 && "Loop timer active"}
 									</div>
 								</div>
@@ -519,7 +563,11 @@ function SubEventOverviewGunStartTab() {
 								<Button
 									variant="destructive"
 									onClick={handleCloseYard}
-									disabled={isClosingYard() || !hasStarted() || !access().canManageRaceControl}
+									disabled={
+										isClosingYard() ||
+										!hasStarted() ||
+										!access().canManageRaceControl
+									}
 									class="gap-1.5 font-bold text-xs"
 								>
 									<span>🔔</span>
@@ -531,7 +579,8 @@ function SubEventOverviewGunStartTab() {
 								</Button>
 
 								<span class="text-xs text-muted-foreground">
-									Whistle cues at 3:00, 2:00, and 1:00 before the top of the hour.
+									Whistle cues at 3:00, 2:00, and 1:00 before the top of the
+									hour.
 								</span>
 							</div>
 						</CardContent>
@@ -545,7 +594,9 @@ function SubEventOverviewGunStartTab() {
 							<div class="flex items-center justify-between">
 								<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
 									<span>⏱️</span>
-									<span>TSD Rally Staggered Out-Time Generator & Secret Controls</span>
+									<span>
+										TSD Rally Staggered Out-Time Generator & Secret Controls
+									</span>
 								</CardTitle>
 								<div class="flex items-center gap-2">
 									<span class="text-xs font-semibold text-muted-foreground">
@@ -560,7 +611,8 @@ function SubEventOverviewGunStartTab() {
 								</div>
 							</div>
 							<CardDescription>
-								Generate minute-by-minute interval departures and manage secret rally checkpoint reveals.
+								Generate minute-by-minute interval departures and manage secret
+								rally checkpoint reveals.
 							</CardDescription>
 						</CardHeader>
 
@@ -594,7 +646,11 @@ function SubEventOverviewGunStartTab() {
 											min="10"
 											step="5"
 											value={tsdInterval()}
-											onInput={(e) => setTsdInterval(parseInt(e.currentTarget.value, 10) || 60)}
+											onInput={(e) =>
+												setTsdInterval(
+													parseInt(e.currentTarget.value, 10) || 60,
+												)
+											}
 											required
 										/>
 									</div>
@@ -626,13 +682,17 @@ function SubEventOverviewGunStartTab() {
 									<span>Downhill MTB Gate Release & Red-Flag Course Hold</span>
 								</CardTitle>
 								<Show when={redFlagActive()}>
-									<Badge variant="destructive" class="text-xs px-2 py-0.5 animate-pulse">
+									<Badge
+										variant="destructive"
+										class="text-xs px-2 py-0.5 animate-pulse"
+									>
 										🚨 Red Flag Active
 									</Badge>
 								</Show>
 							</div>
 							<CardDescription>
-								Individual optical photocell gate dispatch and safety course hold management.
+								Individual optical photocell gate dispatch and safety course
+								hold management.
 							</CardDescription>
 						</CardHeader>
 
@@ -644,7 +704,8 @@ function SubEventOverviewGunStartTab() {
 										Course Red-Flag Hold
 									</div>
 									<div class="text-[11px] text-muted-foreground">
-										Immediately holds starting gate and halts subsequent riders for track clearance.
+										Immediately holds starting gate and halts subsequent riders
+										for track clearance.
 									</div>
 								</div>
 
@@ -684,7 +745,8 @@ function SubEventOverviewGunStartTab() {
 															Plate #{entrant.competitorNumber}
 														</span>
 														<span>
-															{entrant.person.firstName} {entrant.person.lastName}
+															{entrant.person.firstName}{" "}
+															{entrant.person.lastName}
 														</span>
 													</div>
 
@@ -694,7 +756,9 @@ function SubEventOverviewGunStartTab() {
 															fallback={
 																<span class="text-forest font-mono text-[11px] font-semibold">
 																	Released:{" "}
-																	{new Date(entrant.actualStartTime!).toLocaleTimeString()}
+																	{new Date(
+																		entrant.actualStartTime!,
+																	).toLocaleTimeString()}
 																</span>
 															}
 														>
@@ -726,12 +790,19 @@ function SubEventOverviewGunStartTab() {
 				</Show>
 
 				{/* 4. LAP-BASED XCO CIRCUIT */}
-				<Show when={group().discipline === "xco_cycling" || (group().discipline as string) === "xco_circuit"}>
+				<Show
+					when={
+						group().discipline === "xco_cycling" ||
+						(group().discipline as string) === "xco_circuit"
+					}
+				>
 					<Card class="border-border">
 						<CardHeader>
 							<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
 								<span>🔄</span>
-								<span>XCO Circuit Leader Lap Progress & 80% Cutoff Calculator</span>
+								<span>
+									XCO Circuit Leader Lap Progress & 80% Cutoff Calculator
+								</span>
 							</CardTitle>
 							<CardDescription>
 								UCI 80% rule pull calculation based on leader lap pace.
@@ -741,12 +812,16 @@ function SubEventOverviewGunStartTab() {
 						<CardContent class="space-y-4">
 							<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 								<div class="space-y-1">
-									<label class="text-xs font-semibold text-foreground">Leader Lap</label>
+									<label class="text-xs font-semibold text-foreground">
+										Leader Lap
+									</label>
 									<Input
 										type="number"
 										min="1"
 										value={xcoLeaderLap()}
-										onInput={(e) => setXcoLeaderLap(parseInt(e.currentTarget.value, 10) || 1)}
+										onInput={(e) =>
+											setXcoLeaderLap(parseInt(e.currentTarget.value, 10) || 1)
+										}
 									/>
 								</div>
 
@@ -759,7 +834,11 @@ function SubEventOverviewGunStartTab() {
 										min="60"
 										step="10"
 										value={xcoLeaderLapTime()}
-										onInput={(e) => setXcoLeaderLapTime(parseInt(e.currentTarget.value, 10) || 900)}
+										onInput={(e) =>
+											setXcoLeaderLapTime(
+												parseInt(e.currentTarget.value, 10) || 900,
+											)
+										}
 									/>
 								</div>
 
@@ -785,10 +864,13 @@ function SubEventOverviewGunStartTab() {
 						<CardHeader>
 							<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
 								<span>⏳</span>
-								<span>Fixed-Time Loop Horn Countdown & Partial Final Lap Credit</span>
+								<span>
+									Fixed-Time Loop Horn Countdown & Partial Final Lap Credit
+								</span>
 							</CardTitle>
 							<CardDescription>
-								Credit partial meterage achieved on the course when the final horn sounds.
+								Credit partial meterage achieved on the course when the final
+								horn sounds.
 							</CardDescription>
 						</CardHeader>
 
@@ -807,7 +889,9 @@ function SubEventOverviewGunStartTab() {
 										</label>
 										<select
 											value={partialLapEntrantId()}
-											onChange={(e) => setPartialLapEntrantId(e.currentTarget.value)}
+											onChange={(e) =>
+												setPartialLapEntrantId(e.currentTarget.value)
+											}
 											class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 											required
 										>
@@ -815,8 +899,8 @@ function SubEventOverviewGunStartTab() {
 											<For each={entrants()}>
 												{(entrant) => (
 													<option value={entrant.id}>
-														Bib #{entrant.competitorNumber} – {entrant.person.firstName}{" "}
-														{entrant.person.lastName}
+														Bib #{entrant.competitorNumber} –{" "}
+														{entrant.person.firstName} {entrant.person.lastName}
 													</option>
 												)}
 											</For>
@@ -832,7 +916,11 @@ function SubEventOverviewGunStartTab() {
 											min="0"
 											step="5"
 											value={partialDistanceMeters()}
-											onInput={(e) => setPartialDistanceMeters(parseFloat(e.currentTarget.value) || 0)}
+											onInput={(e) =>
+												setPartialDistanceMeters(
+													parseFloat(e.currentTarget.value) || 0,
+												)
+											}
 											required
 										/>
 									</div>

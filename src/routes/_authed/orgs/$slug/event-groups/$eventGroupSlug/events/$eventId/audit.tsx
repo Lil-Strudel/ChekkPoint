@@ -1,7 +1,21 @@
-import { createFileRoute, } from "@tanstack/solid-router";
+import { createFileRoute } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
+import {
+	certifyOfficialResultsFn,
+	confirmScoredSplitFn,
+	createTimeAllowanceFn,
+	deleteScoredSplitFn,
+	deleteTimeAllowanceFn,
+	editScoredSplitFn,
+	establishDropsFn,
+	exportResultsFn,
+	getForensicWorkstation,
+	insertScoredSplitFn,
+	reassignRawTimingEventFn,
+	rebuildSplitsFn,
+} from "~/audit/audit.functions";
 import { Badge } from "~/components/ui/badge";
-import { Button, } from "~/components/ui/button";
+import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import {
 	Dialog,
@@ -20,20 +34,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
-import {
-	certifyOfficialResultsFn,
-	confirmScoredSplitFn,
-	createTimeAllowanceFn,
-	deleteScoredSplitFn,
-	deleteTimeAllowanceFn,
-	editScoredSplitFn,
-	establishDropsFn,
-	exportResultsFn,
-	getForensicWorkstation,
-	insertScoredSplitFn,
-	reassignRawTimingEventFn,
-	rebuildSplitsFn,
-} from "~/audit/audit.functions";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId/audit",
@@ -54,7 +54,9 @@ function ForensicAuditPage() {
 	const params = Route.useParams();
 
 	const [data, setData] = createSignal(initialData());
-	const [activeTab, setActiveTab] = createSignal<"forensic" | "closeout">("forensic");
+	const [activeTab, setActiveTab] = createSignal<"forensic" | "closeout">(
+		"forensic",
+	);
 	const [selectedEntrantId, setSelectedEntrantId] = createSignal<string>(
 		initialData().selectedEntrant?.id ?? "",
 	);
@@ -65,7 +67,11 @@ function ForensicAuditPage() {
 	// Search & Queue Filter
 	const [searchQuery, setSearchQuery] = createSignal("");
 	const [queueFilter, setQueueFilter] = createSignal<
-		"all" | "bad_split" | "questionable_split" | "flagged_discrepancy" | "unaccounted_drop"
+		| "all"
+		| "bad_split"
+		| "questionable_split"
+		| "flagged_discrepancy"
+		| "unaccounted_drop"
 	>("all");
 
 	// Modals State
@@ -77,7 +83,9 @@ function ForensicAuditPage() {
 
 	const [isInsertSplitOpen, setIsInsertSplitOpen] = createSignal(false);
 	const [insertCourseSplitId, setInsertCourseSplitId] = createSignal("");
-	const [insertSubSplitKind, setInsertSubSplitKind] = createSignal<"in" | "out" | "point">("point");
+	const [insertSubSplitKind, setInsertSubSplitKind] = createSignal<
+		"in" | "out" | "point"
+	>("point");
 	const [insertElapsedSeconds, setInsertElapsedSeconds] = createSignal("");
 	const [insertTimeOfDay, setInsertTimeOfDay] = createSignal("");
 	const [insertChangeReason, setInsertChangeReason] = createSignal("");
@@ -85,11 +93,14 @@ function ForensicAuditPage() {
 	const [isGrantAllowanceOpen, setIsGrantAllowanceOpen] = createSignal(false);
 	const [allowanceSplitId, setAllowanceSplitId] = createSignal("");
 	const [allowanceReason, setAllowanceReason] = createSignal("medical_hold");
-	const [allowanceDurationSeconds, setAllowanceDurationSeconds] = createSignal("2700");
+	const [allowanceDurationSeconds, setAllowanceDurationSeconds] =
+		createSignal("2700");
 	const [allowanceNotes, setAllowanceNotes] = createSignal("");
 
 	const [isRebuildOpen, setIsRebuildOpen] = createSignal(false);
-	const [rebuildScope, setRebuildScope] = createSignal<"runner" | "event">("runner");
+	const [rebuildScope, setRebuildScope] = createSignal<"runner" | "event">(
+		"runner",
+	);
 	const [rebuildChangeReason, setRebuildChangeReason] = createSignal("");
 
 	const [actionError, setActionError] = createSignal<string | null>(null);
@@ -130,7 +141,8 @@ function ForensicAuditPage() {
 		return data().problemQueue.filter((item) => {
 			if (k !== "all" && !item.issues.some((i) => i.kind === k)) return false;
 			if (q) {
-				const hay = `${item.bibNumber} ${item.athleteName} ${item.division}`.toLowerCase();
+				const hay =
+					`${item.bibNumber} ${item.athleteName} ${item.division}`.toLowerCase();
 				if (!hay.includes(q)) return false;
 			}
 			return true;
@@ -205,7 +217,9 @@ function ForensicAuditPage() {
 	};
 
 	const handleDeleteSplit = async (splitTimeId: string) => {
-		const reason = window.prompt("Mandatory change reason for deleting this split:");
+		const reason = window.prompt(
+			"Mandatory change reason for deleting this split:",
+		);
 		if (!reason || reason.trim().length < 3) {
 			alert("Change reason must be at least 3 characters");
 			return;
@@ -237,7 +251,10 @@ function ForensicAuditPage() {
 	const handleSaveInsertSplit = async () => {
 		const entrant = data().selectedEntrant;
 		if (!entrant) return;
-		if (!insertChangeReason().trim() || insertChangeReason().trim().length < 3) {
+		if (
+			!insertChangeReason().trim() ||
+			insertChangeReason().trim().length < 3
+		) {
 			setActionError("Change reason must be at least 3 characters");
 			return;
 		}
@@ -336,7 +353,8 @@ function ForensicAuditPage() {
 	};
 
 	const handleDeleteAllowance = async (allowanceId: string) => {
-		if (!confirm("Are you sure you want to revoke this time allowance?")) return;
+		if (!confirm("Are you sure you want to revoke this time allowance?"))
+			return;
 		try {
 			setIsSubmitting(true);
 			await deleteTimeAllowanceFn({ data: { allowanceId } });
@@ -356,7 +374,10 @@ function ForensicAuditPage() {
 	};
 
 	const handleExecuteRebuild = async () => {
-		if (!rebuildChangeReason().trim() || rebuildChangeReason().trim().length < 3) {
+		if (
+			!rebuildChangeReason().trim() ||
+			rebuildChangeReason().trim().length < 3
+		) {
 			setActionError("Change reason must be at least 3 characters");
 			return;
 		}
@@ -364,7 +385,8 @@ function ForensicAuditPage() {
 		try {
 			setIsSubmitting(true);
 			const scope = rebuildScope();
-			const entrantId = scope === "runner" ? data().selectedEntrant?.id : undefined;
+			const entrantId =
+				scope === "runner" ? data().selectedEntrant?.id : undefined;
 
 			await rebuildSplitsFn({
 				data: {
@@ -375,7 +397,9 @@ function ForensicAuditPage() {
 			});
 			setIsRebuildOpen(false);
 			await refreshData();
-			alert("Splits successfully re-evaluated and projected from raw timing stream.");
+			alert(
+				"Splits successfully re-evaluated and projected from raw timing stream.",
+			);
 		} catch (err: any) {
 			setActionError(err.message || "Failed to rebuild splits");
 		} finally {
@@ -689,8 +713,8 @@ function ForensicAuditPage() {
 							when={data().selectedEntrant}
 							fallback={
 								<Card class="p-12 text-center text-muted-foreground">
-									Select a competitor from the queue on the left to inspect splits
-									and raw timing telemetry.
+									Select a competitor from the queue on the left to inspect
+									splits and raw timing telemetry.
 								</Card>
 							}
 						>
@@ -712,7 +736,9 @@ function ForensicAuditPage() {
 										</Badge>
 									</div>
 									<div class="text-xs text-muted-foreground font-mono tabular-nums">
-										Start Time: {data().selectedEntrant!.actualStartTime ?? "Scheduled Gun Start"}
+										Start Time:{" "}
+										{data().selectedEntrant!.actualStartTime ??
+											"Scheduled Gun Start"}
 									</div>
 								</div>
 
@@ -913,7 +939,9 @@ function ForensicAuditPage() {
 															{raw.subSplitKind}
 														</TableCell>
 														<TableCell class="font-mono tabular-nums text-xs">
-															{raw.recordedTimeUtc.replace("T", " ").substring(0, 19)}
+															{raw.recordedTimeUtc
+																.replace("T", " ")
+																.substring(0, 19)}
 														</TableCell>
 														<TableCell class="text-xs text-muted-foreground">
 															{raw.source} ({raw.sourceDeviceId || "direct"})
@@ -973,7 +1001,9 @@ function ForensicAuditPage() {
 											<For each={data().timeAllowances}>
 												{(al) => (
 													<TableRow>
-														<TableCell class="font-bold">{al.splitName}</TableCell>
+														<TableCell class="font-bold">
+															{al.splitName}
+														</TableCell>
 														<TableCell>
 															<Badge variant="outline" class="text-xs">
 																{al.reason}
@@ -983,7 +1013,9 @@ function ForensicAuditPage() {
 															+{Math.floor(al.durationSeconds / 60)}m{" "}
 															{al.durationSeconds % 60}s
 														</TableCell>
-														<TableCell class="text-xs">{al.authorizedByName}</TableCell>
+														<TableCell class="text-xs">
+															{al.authorizedByName}
+														</TableCell>
 														<TableCell class="text-xs text-muted-foreground">
 															{al.notes || "—"}
 														</TableCell>
@@ -1075,7 +1107,9 @@ function ForensicAuditPage() {
 							<div class="flex items-center justify-between p-2 rounded bg-muted/40">
 								<span>In-Progress on Course:</span>
 								<Badge
-									variant={data().readiness.inProgressCount === 0 ? "forest" : "clay"}
+									variant={
+										data().readiness.inProgressCount === 0 ? "forest" : "clay"
+									}
 								>
 									{data().readiness.inProgressCount}
 								</Badge>
@@ -1084,7 +1118,11 @@ function ForensicAuditPage() {
 							<div class="flex items-center justify-between p-2 rounded bg-muted/40">
 								<span>Bad / Questionable Splits:</span>
 								<Badge
-									variant={data().readiness.problemSplitsCount === 0 ? "forest" : "clay"}
+									variant={
+										data().readiness.problemSplitsCount === 0
+											? "forest"
+											: "clay"
+									}
 								>
 									{data().readiness.problemSplitsCount}
 								</Badge>
@@ -1303,7 +1341,9 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Course Checkpoint</label>
+							<label class="font-medium text-foreground">
+								Course Checkpoint
+							</label>
 							<select
 								value={insertCourseSplitId()}
 								onChange={(e) => setInsertCourseSplitId(e.currentTarget.value)}
@@ -1319,7 +1359,9 @@ function ForensicAuditPage() {
 							<label class="font-medium text-foreground">Sub Split Kind</label>
 							<select
 								value={insertSubSplitKind()}
-								onChange={(e) => setInsertSubSplitKind(e.currentTarget.value as any)}
+								onChange={(e) =>
+									setInsertSubSplitKind(e.currentTarget.value as any)
+								}
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<option value="point">POINT</option>
@@ -1374,7 +1416,10 @@ function ForensicAuditPage() {
 			</Dialog>
 
 			{/* 3. Grant Time Allowance Modal */}
-			<Dialog open={isGrantAllowanceOpen()} onOpenChange={setIsGrantAllowanceOpen}>
+			<Dialog
+				open={isGrantAllowanceOpen()}
+				onOpenChange={setIsGrantAllowanceOpen}
+			>
 				<DialogContent class="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle>Grant Time Allowance</DialogTitle>
@@ -1392,7 +1437,9 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Checkpoint Station</label>
+							<label class="font-medium text-foreground">
+								Checkpoint Station
+							</label>
 							<select
 								value={allowanceSplitId()}
 								onChange={(e) => setAllowanceSplitId(e.currentTarget.value)}
@@ -1412,23 +1459,33 @@ function ForensicAuditPage() {
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<option value="medical_hold">Medical Evaluation Hold</option>
-								<option value="hazard_hold">Severe Weather / Trail Hazard Hold</option>
-								<option value="gear_check">Mandatory Gear Inspection Hold</option>
+								<option value="hazard_hold">
+									Severe Weather / Trail Hazard Hold
+								</option>
+								<option value="gear_check">
+									Mandatory Gear Inspection Hold
+								</option>
 							</select>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Duration (Seconds)</label>
+							<label class="font-medium text-foreground">
+								Duration (Seconds)
+							</label>
 							<Input
 								type="number"
 								value={allowanceDurationSeconds()}
-								onInput={(e) => setAllowanceDurationSeconds(e.currentTarget.value)}
+								onInput={(e) =>
+									setAllowanceDurationSeconds(e.currentTarget.value)
+								}
 								class="text-xs font-mono"
 							/>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Operational Notes</label>
+							<label class="font-medium text-foreground">
+								Operational Notes
+							</label>
 							<Input
 								type="text"
 								placeholder="e.g. Physician approved 45-min hydration hold"

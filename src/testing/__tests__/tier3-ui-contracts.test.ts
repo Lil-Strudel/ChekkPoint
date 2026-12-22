@@ -172,7 +172,8 @@ describe("Tier 3: Cross-Feature Combinations & Headless UI Contracts", () => {
 		it("asserts exactly 0 occurrences of 'backdrop-blur' anywhere in src/", () => {
 			const srcDir = path.resolve("src");
 			const files = findFilesRecursive(srcDir, [".ts", ".tsx", ".css"]);
-			const violations: Array<{ file: string; line: number; text: string }> = [];
+			const violations: Array<{ file: string; line: number; text: string }> =
+				[];
 
 			for (const file of files) {
 				// Skip test files themselves
@@ -205,7 +206,8 @@ describe("Tier 3: Cross-Feature Combinations & Headless UI Contracts", () => {
 		it("asserts exactly 0 occurrences of 'transition-all' anywhere in src/", () => {
 			const srcDir = path.resolve("src");
 			const files = findFilesRecursive(srcDir, [".ts", ".tsx", ".css"]);
-			const violations: Array<{ file: string; line: number; text: string }> = [];
+			const violations: Array<{ file: string; line: number; text: string }> =
+				[];
 
 			for (const file of files) {
 				if (file.includes("__tests__")) continue;

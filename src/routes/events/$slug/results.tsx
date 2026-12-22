@@ -1,4 +1,4 @@
-import { createFileRoute, getRouteApi, } from "@tanstack/solid-router";
+import { createFileRoute, getRouteApi } from "@tanstack/solid-router";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import {
 	getFollowedBibs,
@@ -50,9 +50,15 @@ function EventGroupResultsPage() {
 				setFollowedBibs(detail.bibs || []);
 			}
 		};
-		window.addEventListener("chekkpoint:watchlist-updated", handleWatchlistChange);
+		window.addEventListener(
+			"chekkpoint:watchlist-updated",
+			handleWatchlistChange,
+		);
 		onCleanup(() => {
-			window.removeEventListener("chekkpoint:watchlist-updated", handleWatchlistChange);
+			window.removeEventListener(
+				"chekkpoint:watchlist-updated",
+				handleWatchlistChange,
+			);
 		});
 	});
 

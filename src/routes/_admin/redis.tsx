@@ -1,11 +1,11 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
 import { createServerFn } from "@tanstack/solid-start";
 import { Show } from "solid-js";
+import { adminMiddleware } from "~/auth/middleware";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
-import { adminMiddleware } from "~/auth/middleware";
 import { getRedis } from "~/redis";
 
 const HITS_KEY = "chekkpoint:redis-check:hits";
@@ -13,22 +13,22 @@ const HITS_KEY = "chekkpoint:redis-check:hits";
 const checkRedis = createServerFn({ method: "GET" })
 	.middleware([adminMiddleware])
 	.handler(async () => {
-	try {
-		const redis = await getRedis();
-		const start = performance.now();
-		const pong = await redis.ping();
-		const latencyMs = Math.round((performance.now() - start) * 10) / 10;
-		const hits = await redis.incr(HITS_KEY);
-		const info = await redis.info("server");
-		const version = info.match(/redis_version:(\S+)/)?.[1] ?? "unknown";
-		return { ok: true as const, pong, latencyMs, hits, version };
-	} catch (err) {
-		return {
-			ok: false as const,
-			error: err instanceof Error ? err.message : String(err),
-		};
-	}
-});
+		try {
+			const redis = await getRedis();
+			const start = performance.now();
+			const pong = await redis.ping();
+			const latencyMs = Math.round((performance.now() - start) * 10) / 10;
+			const hits = await redis.incr(HITS_KEY);
+			const info = await redis.info("server");
+			const version = info.match(/redis_version:(\S+)/)?.[1] ?? "unknown";
+			return { ok: true as const, pong, latencyMs, hits, version };
+		} catch (err) {
+			return {
+				ok: false as const,
+				error: err instanceof Error ? err.message : String(err),
+			};
+		}
+	});
 
 export const Route = createFileRoute("/_admin/redis")({
 	loader: () => checkRedis(),

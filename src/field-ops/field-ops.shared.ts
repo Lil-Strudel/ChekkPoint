@@ -5,9 +5,9 @@ import {
 	calculateTsdPenalty,
 	damerauLevenshtein,
 	getTypoRecommendation,
-	parseMt63Block,
 	type Mt63ParseResult,
 	type ParsedMt63Punch,
+	parseMt63Block,
 	type SubSplitKind,
 	type TypoRecommendation,
 } from "../testing/domain-algorithms.ts";
@@ -18,9 +18,9 @@ export {
 	calculateTsdPenalty,
 	damerauLevenshtein,
 	getTypoRecommendation,
-	parseMt63Block,
 	type Mt63ParseResult,
 	type ParsedMt63Punch,
+	parseMt63Block,
 	type SubSplitKind,
 	type TypoRecommendation,
 };
@@ -54,9 +54,9 @@ export const recordStationSplitInput = z.object({
 	competitorNumber: z.string().min(1),
 	timingPointCode: z.string().min(1),
 	subSplitKind: subSplitKindSchema,
-	recordedTimeUtc: z.union([z.string(), z.date()]).transform((val) =>
-		typeof val === "string" ? new Date(val) : val,
-	),
+	recordedTimeUtc: z
+		.union([z.string(), z.date()])
+		.transform((val) => (typeof val === "string" ? new Date(val) : val)),
 	source: timingSourceSchema.default("manual_web_entry"),
 	sourceDeviceId: z.string().optional(),
 	recordedByPersonId: z.string().uuid().optional(),
@@ -75,7 +75,9 @@ export const quickActionSplitInput = z.object({
 	recordedTimeUtc: z
 		.union([z.string(), z.date()])
 		.optional()
-		.transform((val) => (val ? (typeof val === "string" ? new Date(val) : val) : new Date())),
+		.transform((val) =>
+			val ? (typeof val === "string" ? new Date(val) : val) : new Date(),
+		),
 });
 export type QuickActionSplitInput = z.infer<typeof quickActionSplitInput>;
 
@@ -87,9 +89,9 @@ export const batchIngestSplitsInput = z.object({
 			competitorNumber: z.string().min(1),
 			timingPointCode: z.string().min(1),
 			subSplitKind: subSplitKindSchema,
-			recordedTimeUtc: z.union([z.string(), z.date()]).transform((val) =>
-				typeof val === "string" ? new Date(val) : val,
-			),
+			recordedTimeUtc: z
+				.union([z.string(), z.date()])
+				.transform((val) => (typeof val === "string" ? new Date(val) : val)),
 			source: timingSourceSchema.default("manual_web_entry"),
 			withPacer: z.boolean().default(false),
 		}),
@@ -109,12 +111,13 @@ export const reportRunnerDropInput = z
 		recordedTimeUtc: z
 			.union([z.string(), z.date()])
 			.optional()
-			.transform((val) => (val ? (typeof val === "string" ? new Date(val) : val) : new Date())),
+			.transform((val) =>
+				val ? (typeof val === "string" ? new Date(val) : val) : new Date(),
+			),
 	})
-	.refine(
-		(data) => Boolean(data.entrantId || data.competitorNumber),
-		{ message: "Either entrantId or competitorNumber must be provided" },
-	);
+	.refine((data) => Boolean(data.entrantId || data.competitorNumber), {
+		message: "Either entrantId or competitorNumber must be provided",
+	});
 export type ReportRunnerDropInput = z.infer<typeof reportRunnerDropInput>;
 
 export const ingestMt63RadioBlockInput = z.object({
@@ -122,7 +125,9 @@ export const ingestMt63RadioBlockInput = z.object({
 	rawText: z.string().min(1),
 	fallbackStationCode: z.string().optional(),
 });
-export type IngestMt63RadioBlockInput = z.infer<typeof ingestMt63RadioBlockInput>;
+export type IngestMt63RadioBlockInput = z.infer<
+	typeof ingestMt63RadioBlockInput
+>;
 
 export const simulateTestPulseInput = z.object({
 	eventGroupId: z.string().uuid(),
@@ -133,7 +138,9 @@ export const simulateTestPulseInput = z.object({
 	recordedTimeUtc: z
 		.union([z.string(), z.date()])
 		.optional()
-		.transform((val) => (val ? (typeof val === "string" ? new Date(val) : val) : new Date())),
+		.transform((val) =>
+			val ? (typeof val === "string" ? new Date(val) : val) : new Date(),
+		),
 });
 export type SimulateTestPulseInput = z.infer<typeof simulateTestPulseInput>;
 

@@ -2,9 +2,7 @@ import { createFileRoute, getRouteApi, Link } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import ActionError from "~/components/ActionError";
 import EmptyState from "~/components/EmptyState";
-import EventGroupForm, {
-	dayInputValue,
-} from "~/components/EventGroupForm";
+import EventGroupForm, { dayInputValue } from "~/components/EventGroupForm";
 import OrgSection from "~/components/OrgSection";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
@@ -140,8 +138,8 @@ function EventGroups() {
 								Create New Event Group
 							</h3>
 							<p class="text-xs text-muted-foreground">
-								Set the weekend dates, location, and primary discipline. Sub-events
-								and timing configurations are configured inside.
+								Set the weekend dates, location, and primary discipline.
+								Sub-events and timing configurations are configured inside.
 							</p>
 						</div>
 						<NewEventGroup
@@ -221,7 +219,12 @@ function EventGroups() {
 											</TableCell>
 											<TableCell class="whitespace-nowrap tabular-nums text-sm">
 												<span>{formatDay(group.startDate)}</span>
-												<Show when={formatDay(group.endDate) !== formatDay(group.startDate)}>
+												<Show
+													when={
+														formatDay(group.endDate) !==
+														formatDay(group.startDate)
+													}
+												>
 													<span class="text-muted-foreground">
 														{" "}
 														– {formatDay(group.endDate)}
@@ -418,9 +421,7 @@ function EditEventGroupModal(props: {
 					<select
 						id="egDiscipline"
 						value={discipline()}
-						onChange={(e) =>
-							setDiscipline(e.currentTarget.value as Discipline)
-						}
+						onChange={(e) => setDiscipline(e.currentTarget.value as Discipline)}
 						class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
 					>
 						<For each={disciplineOptions}>

@@ -16,25 +16,23 @@ import {
 	organizations,
 	people,
 	personHistoricalSummaries,
+	type RawTimingStatus,
 	rawTimingEvents,
 	scoredSplitTimes,
-	timingPoints,
-	type RawTimingStatus,
 	type TimingSource,
+	timingPoints,
 } from "../db/schema";
+import { canViewMedicalData } from "../race-control/race-control.shared";
 import {
-	canViewMedicalData,
-} from "../race-control/race-control.shared";
-import {
+	type CourseSegmentFunnel,
 	calculateDwellSeconds,
 	calculateSegmentPaceSecondsPerKm,
 	calculateTsdPenalty,
-	parseMt63Block,
-	type CourseSegmentFunnel,
 	type EntrantEmergencyDossier,
 	type FieldLoggerData,
 	type IngestMt63RadioBlockInput,
 	type NetControlSarData,
+	parseMt63Block,
 	type QuickActionSplitInput,
 	type RecordStationSplitInput,
 	type ReportRunnerDropInput,
@@ -62,10 +60,7 @@ export async function resolveEventGroupBySlugs(
 			organization: organizations,
 		})
 		.from(eventGroups)
-		.innerJoin(
-			organizations,
-			eq(eventGroups.organizationId, organizations.id),
-		)
+		.innerJoin(organizations, eq(eventGroups.organizationId, organizations.id))
 		.where(
 			and(
 				eq(organizations.slug, orgSlug),
@@ -117,10 +112,7 @@ export async function getAllStationsCustodyData(
 			timingPoint: timingPoints,
 		})
 		.from(courseSplits)
-		.innerJoin(
-			timingPoints,
-			eq(courseSplits.timingPointId, timingPoints.id),
-		)
+		.innerJoin(timingPoints, eq(courseSplits.timingPointId, timingPoints.id))
 		.where(inArray(courseSplits.courseId, courseIds))
 		.orderBy(asc(courseSplits.distanceFromStartMeters));
 
@@ -136,7 +128,8 @@ export async function getAllStationsCustodyData(
 			seenTimingPointIds.add(s.timingPoint.id);
 			uniqueStations.push({
 				timingPoint: s.timingPoint,
-				distanceKm: Math.round((s.split.distanceFromStartMeters / 1000) * 10) / 10,
+				distanceKm:
+					Math.round((s.split.distanceFromStartMeters / 1000) * 10) / 10,
 			});
 		}
 	}
@@ -149,7 +142,12 @@ export async function getAllStationsCustodyData(
 			droppedSplitId: entrants.droppedSplitId,
 		})
 		.from(entrants)
-		.where(inArray(entrants.eventId, subEvents.map((e) => e.id)));
+		.where(
+			inArray(
+				entrants.eventId,
+				subEvents.map((e) => e.id),
+			),
+		);
 
 	const entrantIds = eventEntrants.map((e) => e.id);
 	if (entrantIds.length === 0) {
@@ -207,12 +205,20 @@ export async function getAllStationsCustodyData(
 				(s) => s.timingPointId === st.timingPoint.id,
 			);
 
-			const inSplit = stationSplits.find((s) => s.splitTime.subSplitKind === "in");
-			const outSplit = stationSplits.find(
-				(s) => s.splitTime.subSplitKind === "out" || s.splitTime.subSplitKind === "point",
+			const inSplit = stationSplits.find(
+				(s) => s.splitTime.subSplitKind === "in",
 			);
-			const stopped = stationSplits.some((s) => s.splitTime.stoppedHere) ||
-				(ent.status === "dnf" && stationSplits.some((s) => s.splitTime.courseSplitId === ent.droppedSplitId));
+			const outSplit = stationSplits.find(
+				(s) =>
+					s.splitTime.subSplitKind === "out" ||
+					s.splitTime.subSplitKind === "point",
+			);
+			const stopped =
+				stationSplits.some((s) => s.splitTime.stoppedHere) ||
+				(ent.status === "dnf" &&
+					stationSplits.some(
+						(s) => s.splitTime.courseSplitId === ent.droppedSplitId,
+					));
 
 			if (stopped) {
 				stoppedDnf++;
@@ -220,10 +226,7 @@ export async function getAllStationsCustodyData(
 				departed++;
 			} else if (inSplit) {
 				inStationNow++;
-			} else if (
-				ent.status === "in_progress" ||
-				ent.status === "checked_in"
-			) {
+			} else if (ent.status === "in_progress" || ent.status === "checked_in") {
 				// Expected if haven't arrived at this station yet
 				expectedNext++;
 			}
@@ -385,27 +388,33 @@ export async function getStationCrossCheckData(
 			entrantHistoricalProjections,
 			eq(entrants.id, entrantHistoricalProjections.entrantId),
 		)
-		.where(inArray(entrants.eventId, subEvents.map((e) => e.id)))
+		.where(
+			inArray(
+				entrants.eventId,
+				subEvents.map((e) => e.id),
+			),
+		)
 		.orderBy(asc(entrants.competitorNumber));
 
 	const allCandidateBibs = allEntrants.map((e) => e.entrant.competitorNumber);
 	const entrantIds = allEntrants.map((e) => e.entrant.id);
 
 	// Scored splits
-	const allSplits = entrantIds.length > 0
-		? await db
-				.select({
-					splitTime: scoredSplitTimes,
-					courseSplit: courseSplits,
-				})
-				.from(scoredSplitTimes)
-				.innerJoin(
-					courseSplits,
-					eq(scoredSplitTimes.courseSplitId, courseSplits.id),
-				)
-				.where(inArray(scoredSplitTimes.entrantId, entrantIds))
-				.orderBy(asc(courseSplits.sequenceOrder))
-		: [];
+	const allSplits =
+		entrantIds.length > 0
+			? await db
+					.select({
+						splitTime: scoredSplitTimes,
+						courseSplit: courseSplits,
+					})
+					.from(scoredSplitTimes)
+					.innerJoin(
+						courseSplits,
+						eq(scoredSplitTimes.courseSplitId, courseSplits.id),
+					)
+					.where(inArray(scoredSplitTimes.entrantId, entrantIds))
+					.orderBy(asc(courseSplits.sequenceOrder))
+			: [];
 
 	// Map splits by entrant
 	const splitsByEntrant = new Map<string, typeof allSplits>();
@@ -435,21 +444,31 @@ export async function getStationCrossCheckData(
 
 		const inSplit = atStation.find((s) => s.splitTime.subSplitKind === "in");
 		const outSplit = atStation.find(
-			(s) => s.splitTime.subSplitKind === "out" || s.splitTime.subSplitKind === "point",
+			(s) =>
+				s.splitTime.subSplitKind === "out" ||
+				s.splitTime.subSplitKind === "point",
 		);
 
 		const isStoppedHere =
 			atStation.some((s) => s.splitTime.stoppedHere) ||
-			(ent.status === "dnf" && atStation.some((s) => s.splitTime.courseSplitId === ent.droppedSplitId)) ||
-			(ent.status === "dnf" && Boolean(ent.droppedSplitId) && atStation.length > 0);
+			(ent.status === "dnf" &&
+				atStation.some(
+					(s) => s.splitTime.courseSplitId === ent.droppedSplitId,
+				)) ||
+			(ent.status === "dnf" &&
+				Boolean(ent.droppedSplitId) &&
+				atStation.length > 0);
 
 		// Extract pacer info from participantData
 		const pData = ent.participantData as Record<string, unknown> | null;
 		const pacerName = (pData?.pacerName as string) || null;
-		const withPacer = Boolean(pData?.pacerName || (inSplit?.splitTime.governingRawEventId));
+		const withPacer = Boolean(
+			pData?.pacerName || inSplit?.splitTime.governingRawEventId,
+		);
 
 		// Find last known split overall
-		const lastKnown = entSplits.length > 0 ? entSplits[entSplits.length - 1] : null;
+		const lastKnown =
+			entSplits.length > 0 ? entSplits[entSplits.length - 1] : null;
 
 		// Extract projected arrival at this station
 		let projectedArrivalUtc: string | null = null;
@@ -476,10 +495,25 @@ export async function getStationCrossCheckData(
 			pacerName,
 			inTime: inSplit?.splitTime.absoluteTimeUtc ?? null,
 			outTime: outSplit?.splitTime.absoluteTimeUtc ?? null,
-			dwellSeconds: inSplit && !outSplit
-				? Math.max(0, Math.round((nowMs - inSplit.splitTime.absoluteTimeUtc.getTime()) / 1000))
-				: outSplit?.splitTime.dwellSeconds ?? (inSplit && outSplit ? calculateDwellSeconds(inSplit.splitTime.absoluteTimeUtc, outSplit.splitTime.absoluteTimeUtc) : null),
-			segmentPaceSecondsPerKm: outSplit?.splitTime.segmentPaceSecondsPerKm ?? inSplit?.splitTime.segmentPaceSecondsPerKm ?? null,
+			dwellSeconds:
+				inSplit && !outSplit
+					? Math.max(
+							0,
+							Math.round(
+								(nowMs - inSplit.splitTime.absoluteTimeUtc.getTime()) / 1000,
+							),
+						)
+					: (outSplit?.splitTime.dwellSeconds ??
+						(inSplit && outSplit
+							? calculateDwellSeconds(
+									inSplit.splitTime.absoluteTimeUtc,
+									outSplit.splitTime.absoluteTimeUtc,
+								)
+							: null)),
+			segmentPaceSecondsPerKm:
+				outSplit?.splitTime.segmentPaceSecondsPerKm ??
+				inSplit?.splitTime.segmentPaceSecondsPerKm ??
+				null,
 			projectedArrivalUtc,
 			expectedCutoffRisk: proj?.expectedCutoffRisk ?? false,
 			sarBadge: proj?.volunteersSarSafetyBadge ?? null,
@@ -508,7 +542,10 @@ export async function getStationCrossCheckData(
 	// Sort expectedNext by projected arrival or bib
 	expectedNext.sort((a, b) => {
 		if (a.projectedArrivalUtc && b.projectedArrivalUtc) {
-			return new Date(a.projectedArrivalUtc).getTime() - new Date(b.projectedArrivalUtc).getTime();
+			return (
+				new Date(a.projectedArrivalUtc).getTime() -
+				new Date(b.projectedArrivalUtc).getTime()
+			);
 		}
 		if (a.projectedArrivalUtc) return -1;
 		if (b.projectedArrivalUtc) return 1;
@@ -575,7 +612,10 @@ export async function getNetControlSarData(
 		.from(events)
 		.where(
 			selectedEventId
-				? and(eq(events.eventGroupId, eventGroup.id), eq(events.id, selectedEventId))
+				? and(
+						eq(events.eventGroupId, eventGroup.id),
+						eq(events.id, selectedEventId),
+					)
 				: eq(events.eventGroupId, eventGroup.id),
 		);
 
@@ -645,25 +685,31 @@ export async function getNetControlSarData(
 			entrantHistoricalProjections,
 			eq(entrants.id, entrantHistoricalProjections.entrantId),
 		)
-		.where(inArray(entrants.eventId, subEvents.map((e) => e.id)));
+		.where(
+			inArray(
+				entrants.eventId,
+				subEvents.map((e) => e.id),
+			),
+		);
 
 	const entrantIds = allEntrants.map((e) => e.entrant.id);
 
 	// Scored splits
-	const allSplits = entrantIds.length > 0
-		? await db
-				.select({
-					splitTime: scoredSplitTimes,
-					courseSplit: courseSplits,
-				})
-				.from(scoredSplitTimes)
-				.innerJoin(
-					courseSplits,
-					eq(scoredSplitTimes.courseSplitId, courseSplits.id),
-				)
-				.where(inArray(scoredSplitTimes.entrantId, entrantIds))
-				.orderBy(asc(courseSplits.sequenceOrder))
-		: [];
+	const allSplits =
+		entrantIds.length > 0
+			? await db
+					.select({
+						splitTime: scoredSplitTimes,
+						courseSplit: courseSplits,
+					})
+					.from(scoredSplitTimes)
+					.innerJoin(
+						courseSplits,
+						eq(scoredSplitTimes.courseSplitId, courseSplits.id),
+					)
+					.where(inArray(scoredSplitTimes.entrantId, entrantIds))
+					.orderBy(asc(courseSplits.sequenceOrder))
+			: [];
 
 	const splitsByEntrant = new Map<string, typeof allSplits>();
 	for (const s of allSplits) {
@@ -698,7 +744,8 @@ export async function getNetControlSarData(
 				fullName: `${per.firstName} ${per.lastName}`,
 				subEventName: row.subEventName,
 				alertType: "retired_on_course",
-				locationName: ent.dropLocationDescription || "On Course (Between Stations)",
+				locationName:
+					ent.dropLocationDescription || "On Course (Between Stations)",
 				details: ent.dropReason
 					? `Withdrew: ${ent.dropReason} - ${ent.dropLocationDescription || "No details provided"}`
 					: `Withdrew on course: ${ent.dropLocationDescription || "No details provided"}`,
@@ -750,7 +797,9 @@ export async function getNetControlSarData(
 				if (nextSplit && proj?.projectedArrivalTimes) {
 					const projection = proj.projectedArrivalTimes[nextSplit.split.id];
 					if (projection?.projectedTimeUtc) {
-						const projectedTimeMs = new Date(projection.projectedTimeUtc).getTime();
+						const projectedTimeMs = new Date(
+							projection.projectedTimeUtc,
+						).getTime();
 						const overdueSec = Math.round((nowMs - projectedTimeMs) / 1000);
 
 						if (overdueSec > 0 || proj.expectedCutoffRisk) {
@@ -793,13 +842,17 @@ export async function getNetControlSarData(
 
 			const entSplits = splitsByEntrant.get(ent.id) ?? [];
 			const reachedFrom = entSplits.some(
-				(s) => s.courseSplit.name === fromCp.name && s.splitTime.subSplitKind !== "in",
+				(s) =>
+					s.courseSplit.name === fromCp.name &&
+					s.splitTime.subSplitKind !== "in",
 			);
 			const reachedToIn = entSplits.some(
-				(s) => s.courseSplit.name === toCp.name && s.splitTime.subSplitKind === "in",
+				(s) =>
+					s.courseSplit.name === toCp.name && s.splitTime.subSplitKind === "in",
 			);
 			const reachedToOut = entSplits.some(
-				(s) => s.courseSplit.name === toCp.name && s.splitTime.subSplitKind !== "in",
+				(s) =>
+					s.courseSplit.name === toCp.name && s.splitTime.subSplitKind !== "in",
 			);
 
 			if (reachedToIn && !reachedToOut) {
@@ -893,31 +946,33 @@ export async function getEntrantEmergencyDossier(
 			courseSplits,
 			eq(scoredSplitTimes.courseSplitId, courseSplits.id),
 		)
-		.innerJoin(
-			timingPoints,
-			eq(courseSplits.timingPointId, timingPoints.id),
-		)
+		.innerJoin(timingPoints, eq(courseSplits.timingPointId, timingPoints.id))
 		.where(eq(scoredSplitTimes.entrantId, entrantId))
 		.orderBy(desc(scoredSplitTimes.absoluteTimeUtc))
 		.limit(1);
 
 	// Parse polymorphic participant data
-	const rawPData = row.entrant.participantData as Record<string, unknown> | null;
+	const rawPData = row.entrant.participantData as Record<
+		string,
+		unknown
+	> | null;
 	const kind = (rawPData?.kind as string) || "solo_competitor";
 	const rawMedicalNotes = (rawPData?.medicalNotes as string) || null;
 	const pacerName = (rawPData?.pacerName as string) || null;
 	const tShirtSize = (rawPData?.tShirtSize as string) || null;
-	const vehicle = (rawPData?.vehicle as {
-		make: string;
-		model: string;
-		year: number;
-		vehicleClass: string;
-	}) || null;
-	const driver = (rawPData?.driver as {
-		name: string;
-		licenseNumber: string;
-		phone?: string;
-	}) || null;
+	const vehicle =
+		(rawPData?.vehicle as {
+			make: string;
+			model: string;
+			year: number;
+			vehicleClass: string;
+		}) || null;
+	const driver =
+		(rawPData?.driver as {
+			name: string;
+			licenseNumber: string;
+			phone?: string;
+		}) || null;
 
 	const medicalNotes = isPrivileged ? rawMedicalNotes : null;
 	const rawSafetyNotes = row.historicalSummary?.safetyTriageNotes || null;
@@ -951,7 +1006,9 @@ export async function getEntrantEmergencyDossier(
 		},
 		emergencyContact: {
 			id: row.emergencyContact?.id ?? null,
-			name: row.emergencyContact ? `${row.emergencyContact.firstName} ${row.emergencyContact.lastName}` : null,
+			name: row.emergencyContact
+				? `${row.emergencyContact.firstName} ${row.emergencyContact.lastName}`
+				: null,
 			phone: row.emergencyContact?.phone ?? null,
 			relation: row.entrant.emergencyContactRelationship ?? null,
 			isOnSite: row.entrant.emergencyContactIsOnSite,
@@ -1002,7 +1059,8 @@ export async function getRawTimingStreamData(
 
 	const limit = params?.limit ?? 50;
 	const offset = params?.offset ?? 0;
-	const filterStatus = params?.status && params.status !== "all" ? params.status : null;
+	const filterStatus =
+		params?.status && params.status !== "all" ? params.status : null;
 
 	const baseFilter = filterStatus
 		? and(
@@ -1033,9 +1091,14 @@ export async function getRawTimingStreamData(
 		all: allEvents.length,
 		unprocessed: allEvents.filter((e) => e.status === "unprocessed").length,
 		matched: allEvents.filter((e) => e.status === "matched").length,
-		duplicate_subordinate: allEvents.filter((e) => e.status === "duplicate_subordinate").length,
-		rejected_invalid: allEvents.filter((e) => e.status === "rejected_invalid").length,
-		flagged_discrepancy: allEvents.filter((e) => e.status === "flagged_discrepancy").length,
+		duplicate_subordinate: allEvents.filter(
+			(e) => e.status === "duplicate_subordinate",
+		).length,
+		rejected_invalid: allEvents.filter((e) => e.status === "rejected_invalid")
+			.length,
+		flagged_discrepancy: allEvents.filter(
+			(e) => e.status === "flagged_discrepancy",
+		).length,
 	};
 
 	return {
@@ -1109,7 +1172,10 @@ export async function recordStationSplit(
 			and(
 				eq(rawTimingEvents.eventGroupId, input.eventGroupId),
 				eq(rawTimingEvents.competitorNumber, input.competitorNumber),
-				eq(rawTimingEvents.timingPointCode, input.timingPointCode.toUpperCase()),
+				eq(
+					rawTimingEvents.timingPointCode,
+					input.timingPointCode.toUpperCase(),
+				),
 				eq(rawTimingEvents.subSplitKind, input.subSplitKind),
 				sql`ABS(EXTRACT(EPOCH FROM (${rawTimingEvents.recordedTimeUtc} - ${recordedTime}::timestamptz))) <= 30`,
 			),
@@ -1144,7 +1210,11 @@ export async function recordStationSplit(
 		.returning();
 
 	if (isDuplicate) {
-		return { rawEventId: rawEvent.id, scoredSplitId: null, status: initialStatus };
+		return {
+			rawEventId: rawEvent.id,
+			scoredSplitId: null,
+			status: initialStatus,
+		};
 	}
 
 	const leaveUnprocessed = async (auditNote: string) => {
@@ -1161,7 +1231,12 @@ export async function recordStationSplit(
 
 	// Match competitorNumber to an entrant in this event group
 	const subEvents = await db
-		.select({ id: events.id, courseId: events.courseId, actualStart: events.actualStart, scheduledStart: events.scheduledStart })
+		.select({
+			id: events.id,
+			courseId: events.courseId,
+			actualStart: events.actualStart,
+			scheduledStart: events.scheduledStart,
+		})
 		.from(events)
 		.where(eq(events.eventGroupId, input.eventGroupId));
 
@@ -1174,7 +1249,10 @@ export async function recordStationSplit(
 		.from(entrants)
 		.where(
 			and(
-				inArray(entrants.eventId, subEvents.map((e) => e.id)),
+				inArray(
+					entrants.eventId,
+					subEvents.map((e) => e.id),
+				),
 				eq(entrants.competitorNumber, input.competitorNumber),
 			),
 		);
@@ -1276,16 +1354,16 @@ export async function recordStationSplit(
 		const deltaDist =
 			split.distanceFromStartMeters - prev.courseSplit.distanceFromStartMeters;
 		const deltaSec = elapsedSeconds - prev.splitTime.elapsedSeconds;
-		segmentPaceSecondsPerKm = calculateSegmentPaceSecondsPerKm(deltaDist, deltaSec);
+		segmentPaceSecondsPerKm = calculateSegmentPaceSecondsPerKm(
+			deltaDist,
+			deltaSec,
+		);
 	}
 
 	// TSD Regularity penalties
 	let tsdDeviationSeconds: number | null = null;
 	let penaltyPoints = 0;
-	if (
-		group.discipline === "tsd_regularity" &&
-		split.tsdIdealDurationSeconds
-	) {
+	if (group.discipline === "tsd_regularity" && split.tsdIdealDurationSeconds) {
 		const penalty = calculateTsdPenalty(
 			elapsedSeconds,
 			split.tsdIdealDurationSeconds,
@@ -1530,7 +1608,9 @@ export async function reportRunnerDrop(
 			.update(entrants)
 			.set({
 				status: "retired",
-				dropLocationDescription: input.dropLocationDescription || "Withdrew on course between checkpoints",
+				dropLocationDescription:
+					input.dropLocationDescription ||
+					"Withdrew on course between checkpoints",
 				dropReason: input.dropReason,
 			})
 			.where(eq(entrants.id, targetEntrantId));
@@ -1570,14 +1650,16 @@ export async function ingestMt63RadioBlock(
 			// Parse timeOfDay into Date (using today's UTC date)
 			const [h, m, s] = punch.timeOfDay.split(":").map(Number);
 			const now = new Date();
-			const punchDate = new Date(Date.UTC(
-				now.getUTCFullYear(),
-				now.getUTCMonth(),
-				now.getUTCDate(),
-				h,
-				m,
-				s,
-			));
+			const punchDate = new Date(
+				Date.UTC(
+					now.getUTCFullYear(),
+					now.getUTCMonth(),
+					now.getUTCDate(),
+					h,
+					m,
+					s,
+				),
+			);
 
 			await recordStationSplit(viewer, {
 				eventGroupId: input.eventGroupId,

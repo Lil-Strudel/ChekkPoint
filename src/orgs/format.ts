@@ -98,7 +98,10 @@ export function numberOrNull(value: string): number | null {
 	return value.trim() === "" ? null : Number(value);
 }
 
-export function inputValue(value: number | null | undefined, digits = 0): string {
+export function inputValue(
+	value: number | null | undefined,
+	digits = 0,
+): string {
 	return value == null ? "" : String(Number(value.toFixed(digits)));
 }
 

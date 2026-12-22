@@ -52,13 +52,11 @@ import {
 	formatStandardCsv,
 	formatUltraSignupCsv,
 	insertScoredSplitInput,
+	type OfficialExportRunner,
 	reassignRawTimingEventInput,
 	rebuildSplitsInput,
-	type OfficialExportRunner,
 } from "../../audit/audit.shared.ts";
-import {
-	redactPublicEntrantData,
-} from "../domain-algorithms.ts";
+import { redactPublicEntrantData } from "../domain-algorithms.ts";
 import {
 	type CourseSplit,
 	type Entrant,
@@ -187,7 +185,10 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 				changeReason: "Manual insertion from backup timer",
 			});
 			assert.equal(auditCreated.action, "CREATED");
-			assert.equal(auditCreated.changeReason, "Manual insertion from backup timer");
+			assert.equal(
+				auditCreated.changeReason,
+				"Manual insertion from backup timer",
+			);
 
 			// 2. Audit on UPDATED
 			const auditUpdated = db.recordSplitAudit({
@@ -288,7 +289,10 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 				authorizedByPersonId: "marshal-1",
 			});
 
-			const adjustedTotal = db.getAdjustedNetElapsedSeconds(entrantId, rawElapsed1);
+			const adjustedTotal = db.getAdjustedNetElapsedSeconds(
+				entrantId,
+				rawElapsed1,
+			);
 			assert.equal(adjustedTotal, 36000 - (2700 + 1800)); // 31500 (8h 45m)
 		});
 
@@ -310,7 +314,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			// Runner split recorded at 1 hour elapsed
 			const rawElapsed = 3600;
 			const adjusted = db.getAdjustedNetElapsedSeconds(entrantId, rawElapsed);
-			assert.equal(adjusted, 0, "Adjusted net elapsed time must never be negative");
+			assert.equal(
+				adjusted,
+				0,
+				"Adjusted net elapsed time must never be negative",
+			);
 		});
 
 		it("extends downstream cutoff buffers by cumulative allowance duration", () => {
@@ -527,7 +535,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			const stewardId = "steward-1";
 
 			// First rebuild
-			const run1 = db.rebuildSplits(entrant.id, stewardId, "First rebuild cycle");
+			const run1 = db.rebuildSplits(
+				entrant.id,
+				stewardId,
+				"First rebuild cycle",
+			);
 			assert.equal(run1.length, 4);
 
 			// Verify dwell on Aid 1 OUT
@@ -535,7 +547,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			assert.equal(outSplit1?.dwellSeconds, 900); // 15 minutes
 
 			// Second rebuild
-			const run2 = db.rebuildSplits(entrant.id, stewardId, "Second rebuild cycle");
+			const run2 = db.rebuildSplits(
+				entrant.id,
+				stewardId,
+				"Second rebuild cycle",
+			);
 			assert.equal(run2.length, run1.length);
 
 			for (let i = 0; i < run1.length; i++) {
@@ -546,7 +562,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			}
 
 			// Third rebuild
-			const run3 = db.rebuildSplits(entrant.id, stewardId, "Third rebuild cycle");
+			const run3 = db.rebuildSplits(
+				entrant.id,
+				stewardId,
+				"Third rebuild cycle",
+			);
 			assert.equal(run3.length, run1.length);
 		});
 
@@ -554,7 +574,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			// Reverse raw events in database (Finish arrives first via cellular, Aid 1 syncs later)
 			db.rawTimingEvents.reverse();
 
-			const rebuilt = db.rebuildSplits(entrant.id, "director-1", "Replay out-of-order");
+			const rebuilt = db.rebuildSplits(
+				entrant.id,
+				"director-1",
+				"Replay out-of-order",
+			);
 			assert.equal(rebuilt.length, 4);
 
 			// Verify elapsed times are monotonically increasing
@@ -581,7 +605,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 				createdAt: new Date(),
 			});
 
-			const rebuilt = db.rebuildSplits(entrant.id, "director-1", "Replay ignoring rejected");
+			const rebuilt = db.rebuildSplits(
+				entrant.id,
+				"director-1",
+				"Replay ignoring rejected",
+			);
 			assert.equal(rebuilt.length, 4);
 			assert.ok(!rebuilt.some((s) => s.governingRawEventId === "raw-ghost"));
 		});
@@ -596,7 +624,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			};
 			db.entrants.push(zeroEntrant);
 
-			const rebuilt = db.rebuildSplits(zeroEntrant.id, "director-1", "Sweep zero runner");
+			const rebuilt = db.rebuildSplits(
+				zeroEntrant.id,
+				"director-1",
+				"Sweep zero runner",
+			);
 			assert.equal(rebuilt.length, 0);
 		});
 	});
@@ -652,7 +684,11 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 			const raceName = "Wasatch 100 - 100 Mile";
 			const raceDate = "2026-11-05";
 
-			const certifyEntrant = (personId: string, status: string, elapsed: number | null) => {
+			const certifyEntrant = (
+				personId: string,
+				status: string,
+				elapsed: number | null,
+			) => {
 				const existing = raceHistory.find(
 					(h) =>
 						h.personId === personId &&
@@ -687,17 +723,30 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 
 		it("recalculates person_historical_summaries statistics correctly", () => {
 			const history = [
-				{ status: "finished", distanceMeters: 50000, elevationGainMeters: 2000 },
-				{ status: "finished", distanceMeters: 100000, elevationGainMeters: 4500 },
+				{
+					status: "finished",
+					distanceMeters: 50000,
+					elevationGainMeters: 2000,
+				},
+				{
+					status: "finished",
+					distanceMeters: 100000,
+					elevationGainMeters: 4500,
+				},
 				{ status: "dnf", distanceMeters: 60000, elevationGainMeters: 2500 },
 			];
 
 			const totalRaces = history.length;
-			const totalFinishes = history.filter((h) => h.status === "finished").length;
+			const totalFinishes = history.filter(
+				(h) => h.status === "finished",
+			).length;
 			const totalDnfs = history.filter((h) => h.status === "dnf").length;
 			const dnfRate = totalRaces > 0 ? totalDnfs / totalRaces : 0;
 			const maxDistance = Math.max(...history.map((h) => h.distanceMeters), 0);
-			const maxElevation = Math.max(...history.map((h) => h.elevationGainMeters), 0);
+			const maxElevation = Math.max(
+				...history.map((h) => h.elevationGainMeters),
+				0,
+			);
 
 			assert.equal(totalRaces, 3);
 			assert.equal(totalFinishes, 2);
@@ -715,9 +764,15 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 		it("strictly escapes quotes, commas, newlines, and nulls per RFC 4180", () => {
 			assert.equal(escapeCsvField("SimpleText"), "SimpleText");
 			assert.equal(escapeCsvField("City, State"), '"City, State"');
-			assert.equal(escapeCsvField('Name with "Quotes"'), '"Name with ""Quotes"""');
+			assert.equal(
+				escapeCsvField('Name with "Quotes"'),
+				'"Name with ""Quotes"""',
+			);
 			assert.equal(escapeCsvField("Multi\nLine"), '"Multi\nLine"');
-			assert.equal(escapeCsvField("Carriage\r\nReturn"), '"Carriage\r\nReturn"');
+			assert.equal(
+				escapeCsvField("Carriage\r\nReturn"),
+				'"Carriage\r\nReturn"',
+			);
 			assert.equal(escapeCsvField(null), "");
 			assert.equal(escapeCsvField(undefined), "");
 			assert.equal(escapeCsvField(42), "42");
@@ -927,9 +982,17 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 				status: "in_progress",
 				splits: [
 					{ splitId: "s1", splitName: "Start", isSecretCheckpoint: false },
-					{ splitId: "s2", splitName: "Secret Gate 1", isSecretCheckpoint: true },
+					{
+						splitId: "s2",
+						splitName: "Secret Gate 1",
+						isSecretCheckpoint: true,
+					},
 					{ splitId: "s3", splitName: "Aid 1", isSecretCheckpoint: false },
-					{ splitId: "s4", splitName: "Secret Gate 2", isSecretCheckpoint: true },
+					{
+						splitId: "s4",
+						splitName: "Secret Gate 2",
+						isSecretCheckpoint: true,
+					},
 					{ splitId: "s5", splitName: "Finish", isSecretCheckpoint: false },
 				],
 			};
@@ -939,8 +1002,14 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 				revealSecretSplits: false,
 			});
 			assert.equal(concealed.splits.length, 3);
-			assert.equal(concealed.splits.some((s) => s.splitName === "Secret Gate 1"), false);
-			assert.equal(concealed.splits.some((s) => s.splitName === "Secret Gate 2"), false);
+			assert.equal(
+				concealed.splits.some((s) => s.splitName === "Secret Gate 1"),
+				false,
+			);
+			assert.equal(
+				concealed.splits.some((s) => s.splitName === "Secret Gate 2"),
+				false,
+			);
 
 			// 2. With secret reveal (post-race)
 			const revealed = redactPublicEntrantData(entrantWithSecretSplits, {
@@ -1191,7 +1260,10 @@ describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 
 		it("verifies registration of both Wave 4 routes in routeTree.gen.ts", () => {
 			const routeTreePath = path.join(process.cwd(), "src/routeTree.gen.ts");
-			assert.ok(fs.existsSync(routeTreePath), "src/routeTree.gen.ts must exist");
+			assert.ok(
+				fs.existsSync(routeTreePath),
+				"src/routeTree.gen.ts must exist",
+			);
 			const content = fs.readFileSync(routeTreePath, "utf-8");
 
 			assert.ok(

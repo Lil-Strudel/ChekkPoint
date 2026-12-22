@@ -183,7 +183,8 @@ describe("Tier 2: Boundary & Corner Cases / Server & CQRS Integration", () => {
 
 			// Read plane still holds the primary pulse
 			const currentScored = db.scoredSplitTimes.find(
-				(s) => s.entrantId === testEntrant.id && s.courseSplitId === splitAid1In.id,
+				(s) =>
+					s.entrantId === testEntrant.id && s.courseSplitId === splitAid1In.id,
 			);
 			assert.equal(currentScored?.governingRawEventId, first.rawEvent.id);
 		});

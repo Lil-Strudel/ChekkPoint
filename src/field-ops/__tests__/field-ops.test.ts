@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { canViewMedicalData } from "../../race-control/race-control.shared.ts";
 import {
 	calculateDwellSeconds,
 	calculateSegmentPaceSecondsPerKm,
@@ -14,7 +15,6 @@ import {
 	reportRunnerDropInput,
 	simulateTestPulseInput,
 } from "../field-ops.shared.ts";
-import { canViewMedicalData } from "../../race-control/race-control.shared.ts";
 
 const testUuid1 = "b0000000-0000-4000-8000-000000000001";
 const testUuid2 = "b0000000-0000-4000-8000-000000000002";
@@ -292,21 +292,45 @@ describe("Wave 3: Field Operations, Volunteer Logger, Bib Grid & SAR Triage", ()
 	// ===========================================================================
 	describe("6. Medical Clearance & Triage Notes Access Gating", () => {
 		it("grants medical access to Organization Owner, Admin, and Director", () => {
-			assert.equal(canViewMedicalData({ orgRoles: ["owner"], staffRoles: [] }), true);
-			assert.equal(canViewMedicalData({ orgRoles: ["admin"], staffRoles: [] }), true);
-			assert.equal(canViewMedicalData({ orgRoles: ["director"], staffRoles: [] }), true);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["owner"], staffRoles: [] }),
+				true,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["admin"], staffRoles: [] }),
+				true,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["director"], staffRoles: [] }),
+				true,
+			);
 		});
 
 		it("grants medical access to Medical Lead and Official staff roles", () => {
-			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: ["medical"] }), true);
-			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: ["official"] }), true);
+			assert.equal(
+				canViewMedicalData({ orgRoles: [], staffRoles: ["medical"] }),
+				true,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: [], staffRoles: ["official"] }),
+				true,
+			);
 		});
 
 		it("strictly denies medical access to Volunteers, Checkpoint Captains, and Members", () => {
-			assert.equal(canViewMedicalData({ orgRoles: ["member"], staffRoles: [] }), false);
-			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: ["volunteer"] }), false);
 			assert.equal(
-				canViewMedicalData({ orgRoles: [], staffRoles: ["checkpoint_captain"] }),
+				canViewMedicalData({ orgRoles: ["member"], staffRoles: [] }),
+				false,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: [], staffRoles: ["volunteer"] }),
+				false,
+			);
+			assert.equal(
+				canViewMedicalData({
+					orgRoles: [],
+					staffRoles: ["checkpoint_captain"],
+				}),
 				false,
 			);
 			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: [] }), false);
@@ -376,7 +400,10 @@ describe("Wave 3: Field Operations, Volunteer Logger, Bib Grid & SAR Triage", ()
 
 		it("verifies all 6 new Wave 3 routes are registered in routeTree.gen.ts", () => {
 			const routeTreePath = path.join(process.cwd(), "src/routeTree.gen.ts");
-			assert.ok(fs.existsSync(routeTreePath), "src/routeTree.gen.ts must exist");
+			assert.ok(
+				fs.existsSync(routeTreePath),
+				"src/routeTree.gen.ts must exist",
+			);
 			const treeContent = fs.readFileSync(routeTreePath, "utf-8");
 
 			const expectedRoutes = [

@@ -175,7 +175,8 @@ export function parseMt63Block(rawText: string): Mt63ParseResult {
 	const punches: ParsedMt63Punch[] = [];
 	const errors: Mt63ParseResult["errors"] = [];
 
-	const TIME_REGEX = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,3})?)?$/;
+	const TIME_REGEX =
+		/^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,3})?)?$/;
 
 	for (let i = 0; i < lines.length; i++) {
 		const lineNumber = i + 1;

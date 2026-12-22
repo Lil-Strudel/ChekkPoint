@@ -45,9 +45,7 @@ import {
 	recordStationSplitInput,
 	reportRunnerDropInput,
 } from "../../field-ops/field-ops.shared.ts";
-import {
-	canViewMedicalData,
-} from "../../race-control/race-control.shared.ts";
+import { canViewMedicalData } from "../../race-control/race-control.shared.ts";
 import { TestDatabase } from "../test-harness.ts";
 
 const testUuid1 = "a0000000-0000-4000-8000-000000000001";
@@ -138,7 +136,8 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				const swapIdx = Math.floor(Math.random() * (len - 1));
 				if (chars[swapIdx] === chars[swapIdx + 1]) {
 					// Ensure distinct characters for transposition
-					chars[swapIdx + 1] = digits[(digits.indexOf(chars[swapIdx]) + 1) % 10];
+					chars[swapIdx + 1] =
+						digits[(digits.indexOf(chars[swapIdx]) + 1) % 10];
 				}
 				const orig = chars.join("");
 				const transposedArr = [...chars];
@@ -315,19 +314,55 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const tp2Id = db.nextId("tp2");
 
 			db.timingPoints.push(
-				{ id: tp1Id, organizationId: "org-1", code: "START", name: "Start Line", latitude: 0, longitude: 0 },
-				{ id: tp2Id, organizationId: "org-1", code: "AID1", name: "Aid Station 1", latitude: 0, longitude: 0 },
+				{
+					id: tp1Id,
+					organizationId: "org-1",
+					code: "START",
+					name: "Start Line",
+					latitude: 0,
+					longitude: 0,
+				},
+				{
+					id: tp2Id,
+					organizationId: "org-1",
+					code: "AID1",
+					name: "Aid Station 1",
+					latitude: 0,
+					longitude: 0,
+				},
 			);
 
-			const cs1: any = { id: "cs-start", courseId, timingPointId: tp1Id, name: "Start", sequenceOrder: 1, distanceFromStartMeters: 0, subSplitBitmap: 2 };
-			const cs2: any = { id: "cs-aid1", courseId, timingPointId: tp2Id, name: "Aid 1", sequenceOrder: 2, distanceFromStartMeters: 10000, subSplitBitmap: 3 };
+			const cs1: any = {
+				id: "cs-start",
+				courseId,
+				timingPointId: tp1Id,
+				name: "Start",
+				sequenceOrder: 1,
+				distanceFromStartMeters: 0,
+				subSplitBitmap: 2,
+			};
+			const cs2: any = {
+				id: "cs-aid1",
+				courseId,
+				timingPointId: tp2Id,
+				name: "Aid 1",
+				sequenceOrder: 2,
+				distanceFromStartMeters: 10000,
+				subSplitBitmap: 3,
+			};
 			db.courseSplits.push(cs1, cs2);
 
 			const runnerBib = "101";
 			const runnerId = "runner-101";
 			const gunStart = new Date("2026-11-05T08:00:00Z");
 
-			db.events.push({ id: evId, eventGroupId: egId, courseId, name: "50k", gunStartTime: gunStart });
+			db.events.push({
+				id: evId,
+				eventGroupId: egId,
+				courseId,
+				name: "50k",
+				gunStartTime: gunStart,
+			});
 			db.entrants.push({
 				id: runnerId,
 				eventId: evId,
@@ -361,11 +396,17 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			});
 
 			// Case A: asOfTime = 09:10:00Z (before upper bound 09:15:00Z) -> NOT overdue
-			const alertsA = db.queryStage1Overdue(egId, new Date("2026-11-05T09:10:00Z"));
+			const alertsA = db.queryStage1Overdue(
+				egId,
+				new Date("2026-11-05T09:10:00Z"),
+			);
 			assert.equal(alertsA.length, 0);
 
 			// Case B: asOfTime = 09:30:00Z (15 minutes past upper bound 09:15:00Z) -> OVERDUE
-			const alertsB = db.queryStage1Overdue(egId, new Date("2026-11-05T09:30:00Z"));
+			const alertsB = db.queryStage1Overdue(
+				egId,
+				new Date("2026-11-05T09:30:00Z"),
+			);
 			assert.equal(alertsB.length, 1);
 			assert.equal(alertsB[0].entrant.bibNumber, runnerBib);
 			assert.equal(alertsB[0].overdueSeconds, 15 * 60); // 900 seconds
@@ -377,8 +418,23 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const courseId = db.nextId("course");
 			const tpId = db.nextId("tp");
 
-			db.timingPoints.push({ id: tpId, organizationId: "org-1", code: "TWIN", name: "Twin Lakes", latitude: 0, longitude: 0 });
-			db.courseSplits.push({ id: "cs-twin", courseId, timingPointId: tpId, name: "Twin Lakes", sequenceOrder: 2, distanceFromStartMeters: 20000, subSplitBitmap: 3 });
+			db.timingPoints.push({
+				id: tpId,
+				organizationId: "org-1",
+				code: "TWIN",
+				name: "Twin Lakes",
+				latitude: 0,
+				longitude: 0,
+			});
+			db.courseSplits.push({
+				id: "cs-twin",
+				courseId,
+				timingPointId: tpId,
+				name: "Twin Lakes",
+				sequenceOrder: 2,
+				distanceFromStartMeters: 20000,
+				subSplitBitmap: 3,
+			});
 
 			const runnerId = "runner-102";
 			db.entrants.push({
@@ -407,11 +463,17 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			});
 
 			// Case A: 40 minutes dwell -> safe (under 45m threshold)
-			const alertsA = db.queryStage2LingeringOrRetired(egId, new Date("2026-11-05T12:40:00Z"));
+			const alertsA = db.queryStage2LingeringOrRetired(
+				egId,
+				new Date("2026-11-05T12:40:00Z"),
+			);
 			assert.equal(alertsA.length, 0);
 
 			// Case B: 50 minutes dwell -> lingering alert triggered
-			const alertsB = db.queryStage2LingeringOrRetired(egId, new Date("2026-11-05T12:50:00Z"));
+			const alertsB = db.queryStage2LingeringOrRetired(
+				egId,
+				new Date("2026-11-05T12:50:00Z"),
+			);
 			assert.equal(alertsB.length, 1);
 			assert.equal(alertsB[0].type, "lingering_in_station");
 			assert.equal(alertsB[0].dwellSeconds, 50 * 60);
@@ -432,7 +494,10 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				createdAt: new Date(),
 				updatedAt: new Date(),
 			});
-			const alertsC = db.queryStage2LingeringOrRetired(egId, new Date("2026-11-05T12:55:00Z"));
+			const alertsC = db.queryStage2LingeringOrRetired(
+				egId,
+				new Date("2026-11-05T12:55:00Z"),
+			);
 			assert.equal(alertsC.length, 0);
 		});
 
@@ -449,7 +514,10 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				withdrawnAt: new Date("2026-11-05T13:00:00Z"),
 			});
 
-			const alerts = db.queryStage2LingeringOrRetired(egId, new Date("2026-11-05T13:10:00Z"));
+			const alerts = db.queryStage2LingeringOrRetired(
+				egId,
+				new Date("2026-11-05T13:10:00Z"),
+			);
 			assert.equal(alerts.length, 1);
 			assert.equal(alerts[0].type, "retired_on_course");
 			assert.equal(alerts[0].entrant.bibNumber, "103");
@@ -461,12 +529,33 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const egId = db.nextId("eg");
 
 			db.entrants.push(
-				{ id: "e-dns", eventId: "ev-1", personId: "p-1", bibNumber: "10", status: "dns" },
-				{ id: "e-dnf", eventId: "ev-1", personId: "p-2", bibNumber: "20", status: "dnf" },
-				{ id: "e-fin", eventId: "ev-1", personId: "p-3", bibNumber: "30", status: "finished" },
+				{
+					id: "e-dns",
+					eventId: "ev-1",
+					personId: "p-1",
+					bibNumber: "10",
+					status: "dns",
+				},
+				{
+					id: "e-dnf",
+					eventId: "ev-1",
+					personId: "p-2",
+					bibNumber: "20",
+					status: "dnf",
+				},
+				{
+					id: "e-fin",
+					eventId: "ev-1",
+					personId: "p-3",
+					bibNumber: "30",
+					status: "finished",
+				},
 			);
 
-			const alerts = db.queryStage1Overdue(egId, new Date("2026-11-05T18:00:00Z"));
+			const alerts = db.queryStage1Overdue(
+				egId,
+				new Date("2026-11-05T18:00:00Z"),
+			);
 			assert.equal(alerts.length, 0);
 		});
 	});
@@ -494,7 +583,10 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				dropReason: "twisted ankle",
 			});
 			assert.equal(rocInput.dropKind, "retired");
-			assert.equal(rocInput.dropLocationDescription, "Mile 23.5 near rocky creek crossing");
+			assert.equal(
+				rocInput.dropLocationDescription,
+				"Mile 23.5 near rocky creek crossing",
+			);
 
 			// Invalid drop kind rejected
 			assert.throws(() => {
@@ -511,7 +603,14 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const egId = db.nextId("eg");
 			const tpId = db.nextId("tp");
 
-			db.timingPoints.push({ id: tpId, organizationId: "org-1", code: "AID1", name: "Aid 1", latitude: 0, longitude: 0 });
+			db.timingPoints.push({
+				id: tpId,
+				organizationId: "org-1",
+				code: "AID1",
+				name: "Aid 1",
+				latitude: 0,
+				longitude: 0,
+			});
 			const entrant: any = {
 				id: "runner-dnf",
 				eventId: "ev-1",
@@ -523,7 +622,10 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			db.entrants.push(entrant);
 
 			// Stage 2 check: DNF is NOT a retired_on_course alert
-			const alerts = db.queryStage2LingeringOrRetired(egId, new Date("2026-11-05T14:00:00Z"));
+			const alerts = db.queryStage2LingeringOrRetired(
+				egId,
+				new Date("2026-11-05T14:00:00Z"),
+			);
 			assert.equal(alerts.length, 0);
 		});
 	});
@@ -534,26 +636,65 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 	describe("Area 5: Medical Data RBAC Gating & Emergency Dossier Protection", () => {
 		it("strictly grants medical data viewing privileges ONLY to authorized roles", () => {
 			// Privileged Org Roles: owner, admin, director
-			assert.equal(canViewMedicalData({ orgRoles: ["owner"], staffRoles: [] }), true);
-			assert.equal(canViewMedicalData({ orgRoles: ["admin"], staffRoles: [] }), true);
-			assert.equal(canViewMedicalData({ orgRoles: ["director"], staffRoles: [] }), true);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["owner"], staffRoles: [] }),
+				true,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["admin"], staffRoles: [] }),
+				true,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["director"], staffRoles: [] }),
+				true,
+			);
 
 			// Privileged Staff Roles: medical, official
-			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: ["medical"] }), true);
-			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: ["official"] }), true);
+			assert.equal(
+				canViewMedicalData({ orgRoles: [], staffRoles: ["medical"] }),
+				true,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: [], staffRoles: ["official"] }),
+				true,
+			);
 
 			// Multi-role combinations
-			assert.equal(canViewMedicalData({ orgRoles: ["member"], staffRoles: ["medical"] }), true);
-			assert.equal(canViewMedicalData({ orgRoles: ["steward"], staffRoles: ["official"] }), true);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["member"], staffRoles: ["medical"] }),
+				true,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["steward"], staffRoles: ["official"] }),
+				true,
+			);
 		});
 
 		it("strictly denies medical data viewing to unprivileged volunteers and members", () => {
-			assert.equal(canViewMedicalData({ orgRoles: ["member"], staffRoles: [] }), false);
-			assert.equal(canViewMedicalData({ orgRoles: ["steward"], staffRoles: [] }), false);
-			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: ["volunteer"] }), false);
-			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: ["checkpoint_captain"] }), false);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["member"], staffRoles: [] }),
+				false,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["steward"], staffRoles: [] }),
+				false,
+			);
+			assert.equal(
+				canViewMedicalData({ orgRoles: [], staffRoles: ["volunteer"] }),
+				false,
+			);
+			assert.equal(
+				canViewMedicalData({
+					orgRoles: [],
+					staffRoles: ["checkpoint_captain"],
+				}),
+				false,
+			);
 			assert.equal(canViewMedicalData({ orgRoles: [], staffRoles: [] }), false);
-			assert.equal(canViewMedicalData({ orgRoles: ["spectator" as any], staffRoles: [] }), false);
+			assert.equal(
+				canViewMedicalData({ orgRoles: ["spectator" as any], staffRoles: [] }),
+				false,
+			);
 		});
 
 		it("simulates emergency dossier redaction oracle: masks medicalNotes & safetyTriageNotes", () => {
@@ -563,10 +704,12 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				fullName: "Jane Doe",
 				participantData: {
 					kind: "solo_competitor",
-					rawMedicalNotes: "Severe bee venom allergy; carries twin EpiPens in left hydration pouch.",
+					rawMedicalNotes:
+						"Severe bee venom allergy; carries twin EpiPens in left hydration pouch.",
 				},
 				historicalSummary: {
-					safetyTriageNotes: "Collateral ligament strain at Mile 45 in 2024; required trekking poles.",
+					safetyTriageNotes:
+						"Collateral ligament strain at Mile 45 in 2024; required trekking poles.",
 				},
 				emergencyContact: {
 					name: "John Doe",
@@ -576,21 +719,31 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				},
 			};
 
-			function getProjectedDossier(access: { orgRoles: string[]; staffRoles: string[] }) {
+			function getProjectedDossier(access: {
+				orgRoles: string[];
+				staffRoles: string[];
+			}) {
 				const isPrivileged = canViewMedicalData(access as any);
 				return {
 					entrantId: sensitiveDossier.entrantId,
 					bibNumber: sensitiveDossier.bibNumber,
 					fullName: sensitiveDossier.fullName,
-					medicalNotes: isPrivileged ? sensitiveDossier.participantData.rawMedicalNotes : null,
-					safetyTriageNotes: isPrivileged ? sensitiveDossier.historicalSummary.safetyTriageNotes : null,
+					medicalNotes: isPrivileged
+						? sensitiveDossier.participantData.rawMedicalNotes
+						: null,
+					safetyTriageNotes: isPrivileged
+						? sensitiveDossier.historicalSummary.safetyTriageNotes
+						: null,
 					emergencyContact: sensitiveDossier.emergencyContact, // Preserved for all SAR field staff
 					isMedicalDataMasked: !isPrivileged,
 				};
 			}
 
 			// Case 1: Field Volunteer (unprivileged)
-			const volunteerView = getProjectedDossier({ orgRoles: [], staffRoles: ["volunteer"] });
+			const volunteerView = getProjectedDossier({
+				orgRoles: [],
+				staffRoles: ["volunteer"],
+			});
 			assert.equal(volunteerView.isMedicalDataMasked, true);
 			assert.equal(volunteerView.medicalNotes, null);
 			assert.equal(volunteerView.safetyTriageNotes, null);
@@ -599,7 +752,10 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			assert.equal(volunteerView.emergencyContact.isOnSite, true);
 
 			// Case 2: Medical Lead (privileged)
-			const medicalView = getProjectedDossier({ orgRoles: [], staffRoles: ["medical"] });
+			const medicalView = getProjectedDossier({
+				orgRoles: [],
+				staffRoles: ["medical"],
+			});
 			assert.equal(medicalView.isMedicalDataMasked, false);
 			assert.equal(
 				medicalView.medicalNotes,
@@ -611,7 +767,10 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			);
 
 			// Case 3: Race Director / Org Admin (privileged)
-			const adminView = getProjectedDossier({ orgRoles: ["admin"], staffRoles: [] });
+			const adminView = getProjectedDossier({
+				orgRoles: ["admin"],
+				staffRoles: [],
+			});
 			assert.equal(adminView.isMedicalDataMasked, false);
 			assert.ok(adminView.medicalNotes !== null);
 		});
@@ -629,10 +788,37 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const baseTime = new Date("2026-11-05T12:00:00.000Z");
 
 			// Configure db with timing point and runner
-			db.timingPoints.push({ id: "tp-1", organizationId: "org-1", code, name: "Twin Lakes", latitude: 0, longitude: 0 });
-			db.courseSplits.push({ id: "cs-1", courseId: "c-1", timingPointId: "tp-1", name: "Twin", sequenceOrder: 1, distanceFromStartMeters: 10000, subSplitBitmap: 3 });
-			db.events.push({ id: "ev-1", eventGroupId: egId, courseId: "c-1", name: "50M", gunStartTime: new Date("2026-11-05T08:00:00Z") });
-			db.entrants.push({ id: "ent-1", eventId: "ev-1", personId: "p-1", bibNumber: bib, status: "in_progress" });
+			db.timingPoints.push({
+				id: "tp-1",
+				organizationId: "org-1",
+				code,
+				name: "Twin Lakes",
+				latitude: 0,
+				longitude: 0,
+			});
+			db.courseSplits.push({
+				id: "cs-1",
+				courseId: "c-1",
+				timingPointId: "tp-1",
+				name: "Twin",
+				sequenceOrder: 1,
+				distanceFromStartMeters: 10000,
+				subSplitBitmap: 3,
+			});
+			db.events.push({
+				id: "ev-1",
+				eventGroupId: egId,
+				courseId: "c-1",
+				name: "50M",
+				gunStartTime: new Date("2026-11-05T08:00:00Z"),
+			});
+			db.entrants.push({
+				id: "ent-1",
+				eventId: "ev-1",
+				personId: "p-1",
+				bibNumber: bib,
+				status: "in_progress",
+			});
 
 			// Punch 1: Original arrival punch at t = 0s
 			const res1 = db.ingestRawTimingEvent({
@@ -694,10 +880,37 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const t0 = new Date("2026-11-05T12:00:00.000Z");
 			const t31 = new Date("2026-11-05T12:00:31.000Z"); // 31s later
 
-			db.timingPoints.push({ id: "tp-1", organizationId: "org-1", code, name: "Twin Lakes", latitude: 0, longitude: 0 });
-			db.courseSplits.push({ id: "cs-1", courseId: "c-1", timingPointId: "tp-1", name: "Twin", sequenceOrder: 1, distanceFromStartMeters: 10000, subSplitBitmap: 3 });
-			db.events.push({ id: "ev-1", eventGroupId: egId, courseId: "c-1", name: "50M", gunStartTime: new Date("2026-11-05T08:00:00Z") });
-			db.entrants.push({ id: "ent-1", eventId: "ev-1", personId: "p-1", bibNumber: bib, status: "in_progress" });
+			db.timingPoints.push({
+				id: "tp-1",
+				organizationId: "org-1",
+				code,
+				name: "Twin Lakes",
+				latitude: 0,
+				longitude: 0,
+			});
+			db.courseSplits.push({
+				id: "cs-1",
+				courseId: "c-1",
+				timingPointId: "tp-1",
+				name: "Twin",
+				sequenceOrder: 1,
+				distanceFromStartMeters: 10000,
+				subSplitBitmap: 3,
+			});
+			db.events.push({
+				id: "ev-1",
+				eventGroupId: egId,
+				courseId: "c-1",
+				name: "50M",
+				gunStartTime: new Date("2026-11-05T08:00:00Z"),
+			});
+			db.entrants.push({
+				id: "ent-1",
+				eventId: "ev-1",
+				personId: "p-1",
+				bibNumber: bib,
+				status: "in_progress",
+			});
 
 			const p1 = db.ingestRawTimingEvent({
 				eventGroupId: egId,
@@ -729,10 +942,37 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const inTime = new Date("2026-11-05T12:00:00.000Z");
 			const outTime = new Date("2026-11-05T12:00:15.000Z"); // Runner grabs water and leaves in 15 seconds
 
-			db.timingPoints.push({ id: "tp-1", organizationId: "org-1", code, name: "Twin Lakes", latitude: 0, longitude: 0 });
-			db.courseSplits.push({ id: "cs-1", courseId: "c-1", timingPointId: "tp-1", name: "Twin", sequenceOrder: 1, distanceFromStartMeters: 10000, subSplitBitmap: 3 });
-			db.events.push({ id: "ev-1", eventGroupId: egId, courseId: "c-1", name: "50M", gunStartTime: new Date("2026-11-05T08:00:00Z") });
-			db.entrants.push({ id: "ent-1", eventId: "ev-1", personId: "p-1", bibNumber: bib, status: "in_progress" });
+			db.timingPoints.push({
+				id: "tp-1",
+				organizationId: "org-1",
+				code,
+				name: "Twin Lakes",
+				latitude: 0,
+				longitude: 0,
+			});
+			db.courseSplits.push({
+				id: "cs-1",
+				courseId: "c-1",
+				timingPointId: "tp-1",
+				name: "Twin",
+				sequenceOrder: 1,
+				distanceFromStartMeters: 10000,
+				subSplitBitmap: 3,
+			});
+			db.events.push({
+				id: "ev-1",
+				eventGroupId: egId,
+				courseId: "c-1",
+				name: "50M",
+				gunStartTime: new Date("2026-11-05T08:00:00Z"),
+			});
+			db.entrants.push({
+				id: "ent-1",
+				eventId: "ev-1",
+				personId: "p-1",
+				bibNumber: bib,
+				status: "in_progress",
+			});
 
 			// IN punch
 			const resIn = db.ingestRawTimingEvent({
@@ -766,17 +1006,65 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 			const time = new Date("2026-11-05T12:00:00.000Z");
 
 			db.timingPoints.push(
-				{ id: "tp-1", organizationId: "org-1", code: "TWIN", name: "Twin", latitude: 0, longitude: 0 },
-				{ id: "tp-2", organizationId: "org-1", code: "HOPE", name: "Hope", latitude: 0, longitude: 0 },
+				{
+					id: "tp-1",
+					organizationId: "org-1",
+					code: "TWIN",
+					name: "Twin",
+					latitude: 0,
+					longitude: 0,
+				},
+				{
+					id: "tp-2",
+					organizationId: "org-1",
+					code: "HOPE",
+					name: "Hope",
+					latitude: 0,
+					longitude: 0,
+				},
 			);
 			db.courseSplits.push(
-				{ id: "cs-1", courseId: "c-1", timingPointId: "tp-1", name: "Twin", sequenceOrder: 1, distanceFromStartMeters: 10000, subSplitBitmap: 3 },
-				{ id: "cs-2", courseId: "c-1", timingPointId: "tp-2", name: "Hope", sequenceOrder: 2, distanceFromStartMeters: 20000, subSplitBitmap: 3 },
+				{
+					id: "cs-1",
+					courseId: "c-1",
+					timingPointId: "tp-1",
+					name: "Twin",
+					sequenceOrder: 1,
+					distanceFromStartMeters: 10000,
+					subSplitBitmap: 3,
+				},
+				{
+					id: "cs-2",
+					courseId: "c-1",
+					timingPointId: "tp-2",
+					name: "Hope",
+					sequenceOrder: 2,
+					distanceFromStartMeters: 20000,
+					subSplitBitmap: 3,
+				},
 			);
-			db.events.push({ id: "ev-1", eventGroupId: egId, courseId: "c-1", name: "50M", gunStartTime: new Date("2026-11-05T08:00:00Z") });
+			db.events.push({
+				id: "ev-1",
+				eventGroupId: egId,
+				courseId: "c-1",
+				name: "50M",
+				gunStartTime: new Date("2026-11-05T08:00:00Z"),
+			});
 			db.entrants.push(
-				{ id: "ent-1", eventId: "ev-1", personId: "p-1", bibNumber: "101", status: "in_progress" },
-				{ id: "ent-2", eventId: "ev-1", personId: "p-2", bibNumber: "102", status: "in_progress" },
+				{
+					id: "ent-1",
+					eventId: "ev-1",
+					personId: "p-1",
+					bibNumber: "101",
+					status: "in_progress",
+				},
+				{
+					id: "ent-2",
+					eventId: "ev-1",
+					personId: "p-2",
+					bibNumber: "102",
+					status: "in_progress",
+				},
 			);
 
 			// Runner 101 at TWIN
@@ -869,7 +1157,8 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 				"__root.tsx must define reactive isLogger check",
 			);
 			assert.ok(
-				content.includes(".endsWith('/logger')") || content.includes('.endsWith("/logger")'),
+				content.includes(".endsWith('/logger')") ||
+					content.includes('.endsWith("/logger")'),
 				"__root.tsx must check for path ending with /logger",
 			);
 		});
@@ -965,7 +1254,9 @@ describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 
 			// Must not be a dummy stub returning null
 			assert.ok(
-				!code.includes("const typoRecommendation = (): TypoRecommendation | null => {\n\t\tconst raw = bibInput().trim();\n\t\tif (!raw || raw.length < 1) return null;\n\t\t// Dummy mock candidate pool"),
+				!code.includes(
+					"const typoRecommendation = (): TypoRecommendation | null => {\n\t\tconst raw = bibInput().trim();\n\t\tif (!raw || raw.length < 1) return null;\n\t\t// Dummy mock candidate pool",
+				),
 				"logger.tsx must not contain the dummy facade typoRecommendation",
 			);
 

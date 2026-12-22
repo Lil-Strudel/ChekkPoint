@@ -158,10 +158,7 @@ function Overview() {
 												</p>
 											</div>
 											<span class="hidden shrink-0 text-sm text-muted-foreground sm:block">
-												{formatStartsIn(
-													new Date(group.startDate),
-													data().now,
-												)}
+												{formatStartsIn(new Date(group.startDate), data().now)}
 											</span>
 										</li>
 									)}

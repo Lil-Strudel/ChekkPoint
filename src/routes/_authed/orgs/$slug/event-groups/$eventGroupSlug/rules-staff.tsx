@@ -1,8 +1,14 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Button, } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { Button } from "~/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -12,7 +18,8 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
-import { Switch, SwitchControl, } from "~/components/ui/switch";
+import { Switch, SwitchControl } from "~/components/ui/switch";
+import type { StaffRole } from "~/db/schema";
 import {
 	assignStaffStationFn,
 	editPartialRulesConfig,
@@ -21,7 +28,6 @@ import {
 	removeStaffStationFn,
 	rosterStaffMemberFn,
 } from "~/race-control/race-control.functions";
-import type { StaffRole } from "~/db/schema";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/rules-staff",
@@ -33,7 +39,10 @@ export const Route = createFileRoute(
 	component: DisciplineRulesStaffMatrixTab,
 });
 
-const ROLE_BADGE_VARIANTS: Record<StaffRole, "forest" | "clay" | "sage" | "outline"> = {
+const ROLE_BADGE_VARIANTS: Record<
+	StaffRole,
+	"forest" | "clay" | "sage" | "outline"
+> = {
 	volunteer: "sage",
 	checkpoint_captain: "forest",
 	official: "clay",
@@ -58,15 +67,33 @@ function DisciplineRulesStaffMatrixTab() {
 	const access = () => data().access;
 
 	// Rules form state initialized from loaded rulesConfig
-	const [timeFormat, setTimeFormat] = createSignal(group().rulesConfig.timeFormat);
-	const [precision, setPrecision] = createSignal(group().rulesConfig.displayPrecisionDecimals);
-	const [selfCheckIn, setSelfCheckIn] = createSignal(group().rulesConfig.allowSelfCheckIn);
-	const [requirePacer, setRequirePacer] = createSignal(group().rulesConfig.requirePacerRegistration);
-	const [earlyPenalty, setEarlyPenalty] = createSignal(group().rulesConfig.earlyPenaltyFactor ?? 2.0);
-	const [latePenalty, setLatePenalty] = createSignal(group().rulesConfig.latePenaltyFactor ?? 1.0);
-	const [gracePeriod, setGracePeriod] = createSignal(group().rulesConfig.gracePeriodSeconds ?? 0.0);
-	const [yardDistance, setYardDistance] = createSignal(group().rulesConfig.yardDistanceMiles ?? 4.166667);
-	const [yardTimeLimit, setYardTimeLimit] = createSignal(group().rulesConfig.yardTimeLimitSeconds ?? 3600);
+	const [timeFormat, setTimeFormat] = createSignal(
+		group().rulesConfig.timeFormat,
+	);
+	const [precision, setPrecision] = createSignal(
+		group().rulesConfig.displayPrecisionDecimals,
+	);
+	const [selfCheckIn, setSelfCheckIn] = createSignal(
+		group().rulesConfig.allowSelfCheckIn,
+	);
+	const [requirePacer, setRequirePacer] = createSignal(
+		group().rulesConfig.requirePacerRegistration,
+	);
+	const [earlyPenalty, setEarlyPenalty] = createSignal(
+		group().rulesConfig.earlyPenaltyFactor ?? 2.0,
+	);
+	const [latePenalty, setLatePenalty] = createSignal(
+		group().rulesConfig.latePenaltyFactor ?? 1.0,
+	);
+	const [gracePeriod, setGracePeriod] = createSignal(
+		group().rulesConfig.gracePeriodSeconds ?? 0.0,
+	);
+	const [yardDistance, setYardDistance] = createSignal(
+		group().rulesConfig.yardDistanceMiles ?? 4.166667,
+	);
+	const [yardTimeLimit, setYardTimeLimit] = createSignal(
+		group().rulesConfig.yardTimeLimitSeconds ?? 3600,
+	);
 
 	const [isSavingRules, setIsSavingRules] = createSignal(false);
 	const [rulesFeedback, setRulesFeedback] = createSignal<string | null>(null);
@@ -83,7 +110,9 @@ function DisciplineRulesStaffMatrixTab() {
 
 	// Assign station dialog
 	const [assignOpen, setAssignOpen] = createSignal(false);
-	const [selectedStaffId, setSelectedStaffId] = createSignal<string | null>(null);
+	const [selectedStaffId, setSelectedStaffId] = createSignal<string | null>(
+		null,
+	);
 	const [selectedPointId, setSelectedPointId] = createSignal<string>("");
 
 	// Copy link notification
@@ -119,7 +148,9 @@ function DisciplineRulesStaffMatrixTab() {
 			setRulesFeedback("Discipline rules successfully saved.");
 			await router.invalidate();
 		} catch (err: unknown) {
-			setRulesFeedback(err instanceof Error ? err.message : "Failed to update rules.");
+			setRulesFeedback(
+				err instanceof Error ? err.message : "Failed to update rules.",
+			);
 		} finally {
 			setIsSavingRules(false);
 		}
@@ -147,7 +178,9 @@ function DisciplineRulesStaffMatrixTab() {
 			setRosterLastName("");
 			await router.invalidate();
 		} catch (err: unknown) {
-			setRosterError(err instanceof Error ? err.message : "Failed to roster staff member.");
+			setRosterError(
+				err instanceof Error ? err.message : "Failed to roster staff member.",
+			);
 		} finally {
 			setIsRostering(false);
 		}
@@ -213,35 +246,50 @@ function DisciplineRulesStaffMatrixTab() {
 				<div class="flex items-center gap-4 text-xs font-semibold">
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Weekend Overview & Readiness
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/rules-staff"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-foreground border-b-2 border-forest pb-3 -mb-3.5 font-bold"
 					>
 						Discipline Rules & Staff Matrix
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/stations"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Stations Cross-Check
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/sar"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Net Control & SAR
 					</Link>
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
-						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
+						params={{
+							slug: params().slug,
+							eventGroupSlug: params().eventGroupSlug,
+						}}
 						class="text-muted-foreground hover:text-foreground pb-3 transition-colors"
 					>
 						Raw Timing Stream
@@ -258,7 +306,8 @@ function DisciplineRulesStaffMatrixTab() {
 								Discipline Rules & Precision
 							</CardTitle>
 							<CardDescription>
-								Configure timing precision, athlete self check-in, and discipline-specific scoring parameters.
+								Configure timing precision, athlete self check-in, and
+								discipline-specific scoring parameters.
 							</CardDescription>
 						</CardHeader>
 
@@ -278,13 +327,24 @@ function DisciplineRulesStaffMatrixTab() {
 									<select
 										value={timeFormat()}
 										onChange={(e) =>
-											setTimeFormat(e.currentTarget.value as "HH:MM:SS" | "HH:MM:SS.sss" | "MM:SS.sss")
+											setTimeFormat(
+												e.currentTarget.value as
+													| "HH:MM:SS"
+													| "HH:MM:SS.sss"
+													| "MM:SS.sss",
+											)
 										}
 										class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 									>
-										<option value="HH:MM:SS">HH:MM:SS (Standard Ultra / Trail)</option>
-										<option value="HH:MM:SS.sss">HH:MM:SS.sss (Sub-second Timing)</option>
-										<option value="MM:SS.sss">MM:SS.sss (Short Track / Downhill)</option>
+										<option value="HH:MM:SS">
+											HH:MM:SS (Standard Ultra / Trail)
+										</option>
+										<option value="HH:MM:SS.sss">
+											HH:MM:SS.sss (Sub-second Timing)
+										</option>
+										<option value="MM:SS.sss">
+											MM:SS.sss (Short Track / Downhill)
+										</option>
 									</select>
 								</div>
 
@@ -297,7 +357,9 @@ function DisciplineRulesStaffMatrixTab() {
 										min="0"
 										max="3"
 										value={precision()}
-										onInput={(e) => setPrecision(parseInt(e.currentTarget.value, 10) || 0)}
+										onInput={(e) =>
+											setPrecision(parseInt(e.currentTarget.value, 10) || 0)
+										}
 									/>
 								</div>
 
@@ -309,7 +371,8 @@ function DisciplineRulesStaffMatrixTab() {
 												Athlete Self Check-In
 											</div>
 											<div class="text-[11px] text-muted-foreground">
-												Allow registered racers to confirm packet pickup via Account Hub
+												Allow registered racers to confirm packet pickup via
+												Account Hub
 											</div>
 										</div>
 										<Switch checked={selfCheckIn()} onChange={setSelfCheckIn}>
@@ -347,9 +410,15 @@ function DisciplineRulesStaffMatrixTab() {
 													type="number"
 													step="0.1"
 													value={earlyPenalty()}
-													onInput={(e) => setEarlyPenalty(parseFloat(e.currentTarget.value) || 2.0)}
+													onInput={(e) =>
+														setEarlyPenalty(
+															parseFloat(e.currentTarget.value) || 2.0,
+														)
+													}
 												/>
-												<p class="text-[10px] text-muted-foreground">Standard: 2.0x</p>
+												<p class="text-[10px] text-muted-foreground">
+													Standard: 2.0x
+												</p>
 											</div>
 											<div class="space-y-1">
 												<label class="text-xs font-semibold text-foreground">
@@ -359,9 +428,15 @@ function DisciplineRulesStaffMatrixTab() {
 													type="number"
 													step="0.1"
 													value={latePenalty()}
-													onInput={(e) => setLatePenalty(parseFloat(e.currentTarget.value) || 1.0)}
+													onInput={(e) =>
+														setLatePenalty(
+															parseFloat(e.currentTarget.value) || 1.0,
+														)
+													}
 												/>
-												<p class="text-[10px] text-muted-foreground">Standard: 1.0x</p>
+												<p class="text-[10px] text-muted-foreground">
+													Standard: 1.0x
+												</p>
 											</div>
 										</div>
 										<div class="space-y-1">
@@ -372,7 +447,11 @@ function DisciplineRulesStaffMatrixTab() {
 												type="number"
 												step="0.1"
 												value={gracePeriod()}
-												onInput={(e) => setGracePeriod(parseFloat(e.currentTarget.value) || 0.0)}
+												onInput={(e) =>
+													setGracePeriod(
+														parseFloat(e.currentTarget.value) || 0.0,
+													)
+												}
 											/>
 										</div>
 									</div>
@@ -392,9 +471,15 @@ function DisciplineRulesStaffMatrixTab() {
 													type="number"
 													step="0.000001"
 													value={yardDistance()}
-													onInput={(e) => setYardDistance(parseFloat(e.currentTarget.value) || 4.166667)}
+													onInput={(e) =>
+														setYardDistance(
+															parseFloat(e.currentTarget.value) || 4.166667,
+														)
+													}
 												/>
-												<p class="text-[10px] text-muted-foreground">Standard: 4.166667 mi</p>
+												<p class="text-[10px] text-muted-foreground">
+													Standard: 4.166667 mi
+												</p>
 											</div>
 											<div class="space-y-1">
 												<label class="text-xs font-semibold text-foreground">
@@ -403,9 +488,15 @@ function DisciplineRulesStaffMatrixTab() {
 												<Input
 													type="number"
 													value={yardTimeLimit()}
-													onInput={(e) => setYardTimeLimit(parseInt(e.currentTarget.value, 10) || 3600)}
+													onInput={(e) =>
+														setYardTimeLimit(
+															parseInt(e.currentTarget.value, 10) || 3600,
+														)
+													}
 												/>
-												<p class="text-[10px] text-muted-foreground">Standard: 3600s (60m)</p>
+												<p class="text-[10px] text-muted-foreground">
+													Standard: 3600s (60m)
+												</p>
 											</div>
 										</div>
 									</div>
@@ -435,7 +526,8 @@ function DisciplineRulesStaffMatrixTab() {
 									Staff & Station Assignment Matrix
 								</CardTitle>
 								<CardDescription>
-									Roster race staff, assign station timing points, and generate 1-tap volunteer logger links.
+									Roster race staff, assign station timing points, and generate
+									1-tap volunteer logger links.
 								</CardDescription>
 							</div>
 
@@ -457,7 +549,8 @@ function DisciplineRulesStaffMatrixTab() {
 								when={staff().length > 0}
 								fallback={
 									<div class="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground text-sm">
-										No staff rostered yet for this event group. Click "+ Roster Staff" to assign volunteers or captains.
+										No staff rostered yet for this event group. Click "+ Roster
+										Staff" to assign volunteers or captains.
 									</div>
 								}
 							>
@@ -497,7 +590,9 @@ function DisciplineRulesStaffMatrixTab() {
 																	type="button"
 																	onClick={() => {
 																		setSelectedStaffId(s.staffId);
-																		setSelectedPointId(timingPoints()[0]?.id ?? "");
+																		setSelectedPointId(
+																			timingPoints()[0]?.id ?? "",
+																		);
 																		setAssignOpen(true);
 																	}}
 																	class="text-xs font-semibold text-forest hover:underline px-2 py-1"
@@ -506,7 +601,9 @@ function DisciplineRulesStaffMatrixTab() {
 																</button>
 																<button
 																	type="button"
-																	onClick={() => handleRemoveStaff(s.staffId, fullName)}
+																	onClick={() =>
+																		handleRemoveStaff(s.staffId, fullName)
+																	}
 																	class="text-xs text-destructive hover:underline px-2 py-1"
 																>
 																	Remove
@@ -518,7 +615,8 @@ function DisciplineRulesStaffMatrixTab() {
 													{/* Station assignments list */}
 													<div class="pt-2 border-t border-border/60">
 														<div class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-															Assigned Station Checkpoints ({s.timingPoints.length})
+															Assigned Station Checkpoints (
+															{s.timingPoints.length})
 														</div>
 
 														<Show
@@ -532,7 +630,8 @@ function DisciplineRulesStaffMatrixTab() {
 															<div class="flex flex-col gap-2">
 																<For each={s.timingPoints}>
 																	{(point) => {
-																		const isCopied = () => copiedCode() === point.code;
+																		const isCopied = () =>
+																			copiedCode() === point.code;
 																		return (
 																			<div class="flex items-center justify-between gap-2 rounded-lg bg-card border border-border/80 px-3 py-1.5 text-xs">
 																				<div class="flex items-center gap-2">
@@ -547,17 +646,28 @@ function DisciplineRulesStaffMatrixTab() {
 																				<div class="flex items-center gap-2">
 																					<button
 																						type="button"
-																						onClick={() => copyLoggerLink(point.code)}
+																						onClick={() =>
+																							copyLoggerLink(point.code)
+																						}
 																						class="text-xs font-mono text-forest hover:underline inline-flex items-center gap-1 cursor-pointer"
 																						title="Copy 1-tap Station Volunteer Logger Link"
 																					>
-																						<span>{isCopied() ? "✓ Copied!" : "📋 Copy Link"}</span>
+																						<span>
+																							{isCopied()
+																								? "✓ Copied!"
+																								: "📋 Copy Link"}
+																						</span>
 																					</button>
 
 																					<Show when={access().canManageStaff}>
 																						<button
 																							type="button"
-																							onClick={() => handleRemoveStation(s.staffId, point.id)}
+																							onClick={() =>
+																								handleRemoveStation(
+																									s.staffId,
+																									point.id,
+																								)
+																							}
 																							class="text-muted-foreground hover:text-destructive text-sm px-1"
 																							title="Unassign timing point"
 																						>
@@ -589,7 +699,8 @@ function DisciplineRulesStaffMatrixTab() {
 					<DialogHeader>
 						<DialogTitle>Roster Staff Member</DialogTitle>
 						<DialogDescription>
-							Add a volunteer, timing official, or checkpoint captain to this event group.
+							Add a volunteer, timing official, or checkpoint captain to this
+							event group.
 						</DialogDescription>
 					</DialogHeader>
 
@@ -601,7 +712,9 @@ function DisciplineRulesStaffMatrixTab() {
 						</Show>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">Email Address</label>
+							<label class="text-xs font-semibold text-foreground">
+								Email Address
+							</label>
 							<Input
 								type="email"
 								value={rosterEmail()}
@@ -613,7 +726,9 @@ function DisciplineRulesStaffMatrixTab() {
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">First Name</label>
+								<label class="text-xs font-semibold text-foreground">
+									First Name
+								</label>
 								<Input
 									value={rosterFirstName()}
 									onInput={(e) => setRosterFirstName(e.currentTarget.value)}
@@ -621,7 +736,9 @@ function DisciplineRulesStaffMatrixTab() {
 								/>
 							</div>
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">Last Name</label>
+								<label class="text-xs font-semibold text-foreground">
+									Last Name
+								</label>
 								<Input
 									value={rosterLastName()}
 									onInput={(e) => setRosterLastName(e.currentTarget.value)}
@@ -631,17 +748,29 @@ function DisciplineRulesStaffMatrixTab() {
 						</div>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">Staff Role</label>
+							<label class="text-xs font-semibold text-foreground">
+								Staff Role
+							</label>
 							<select
 								value={rosterRole()}
-								onChange={(e) => setRosterRole(e.currentTarget.value as StaffRole)}
+								onChange={(e) =>
+									setRosterRole(e.currentTarget.value as StaffRole)
+								}
 								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 								required
 							>
-								<option value="volunteer">Volunteer (Aid Station Logger)</option>
-								<option value="checkpoint_captain">Checkpoint Captain (Station Lead)</option>
-								<option value="official">Official (Timing Steward / Corrections)</option>
-								<option value="medical">Medical & SAR Lead (Emergency Gated)</option>
+								<option value="volunteer">
+									Volunteer (Aid Station Logger)
+								</option>
+								<option value="checkpoint_captain">
+									Checkpoint Captain (Station Lead)
+								</option>
+								<option value="official">
+									Official (Timing Steward / Corrections)
+								</option>
+								<option value="medical">
+									Medical & SAR Lead (Emergency Gated)
+								</option>
 							</select>
 						</div>
 
@@ -656,7 +785,11 @@ function DisciplineRulesStaffMatrixTab() {
 							>
 								<option value="">No initial station assigned</option>
 								<For each={timingPoints()}>
-									{(tp) => <option value={tp.id}>{tp.name} ({tp.code})</option>}
+									{(tp) => (
+										<option value={tp.id}>
+											{tp.name} ({tp.code})
+										</option>
+									)}
 								</For>
 							</select>
 						</div>
@@ -690,7 +823,9 @@ function DisciplineRulesStaffMatrixTab() {
 
 					<form onSubmit={handleAssignStation} class="space-y-4 py-2">
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">Timing Point</label>
+							<label class="text-xs font-semibold text-foreground">
+								Timing Point
+							</label>
 							<select
 								value={selectedPointId()}
 								onChange={(e) => setSelectedPointId(e.currentTarget.value)}
@@ -698,7 +833,11 @@ function DisciplineRulesStaffMatrixTab() {
 								required
 							>
 								<For each={timingPoints()}>
-									{(tp) => <option value={tp.id}>{tp.name} ({tp.code})</option>}
+									{(tp) => (
+										<option value={tp.id}>
+											{tp.name} ({tp.code})
+										</option>
+									)}
 								</For>
 							</select>
 						</div>

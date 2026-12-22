@@ -96,7 +96,9 @@ export const editEventGroupRules = createServerFn({ method: "POST" })
 export const editPartialRulesConfig = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(partialRulesConfigInput)
-	.handler(({ context, data }) => updatePartialRulesConfig(context.viewer, data));
+	.handler(({ context, data }) =>
+		updatePartialRulesConfig(context.viewer, data),
+	);
 
 export const assignStaffStationFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
@@ -168,17 +170,23 @@ export const backyardCloseYardFn = createServerFn({ method: "POST" })
 export const tsdGenerateIntervalsFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(tsdGenerateIntervalStartsInput)
-	.handler(({ context, data }) => generateTsdIntervalStarts(context.viewer, data));
+	.handler(({ context, data }) =>
+		generateTsdIntervalStarts(context.viewer, data),
+	);
 
 export const tsdToggleSecretCheckpointsFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(tsdRevealSecretCheckpointsInput)
-	.handler(({ context, data }) => toggleTsdSecretCheckpoints(context.viewer, data));
+	.handler(({ context, data }) =>
+		toggleTsdSecretCheckpoints(context.viewer, data),
+	);
 
 export const downhillGateReleaseFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(downhillGateReleaseInput)
-	.handler(({ context, data }) => recordDownhillGateRelease(context.viewer, data));
+	.handler(({ context, data }) =>
+		recordDownhillGateRelease(context.viewer, data),
+	);
 
 export const downhillTriggerRedFlagFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
@@ -193,7 +201,9 @@ export const xcoCheckPullFn = createServerFn({ method: "POST" })
 export const fixedTimeRecordPartialLapFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(fixedTimeRecordPartialLapInput)
-	.handler(({ context, data }) => recordFixedTimePartialDistance(context.viewer, data));
+	.handler(({ context, data }) =>
+		recordFixedTimePartialDistance(context.viewer, data),
+	);
 
 // ============================================================================
 // SUB-EVENT COURSE & ENTRANTS FUNCTIONS
@@ -245,7 +255,9 @@ export const verifyExternalProfileFn = createServerFn({ method: "POST" })
 export const recalculateProjectionFn = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator(recalculateEntrantProjectionInput)
-	.handler(({ context, data }) => recalculateEntrantProjection(context.viewer, data));
+	.handler(({ context, data }) =>
+		recalculateEntrantProjection(context.viewer, data),
+	);
 
 export const getStaffPortalBridge = createServerFn({ method: "GET" })
 	.validator(z.object({ slug: z.string() }))

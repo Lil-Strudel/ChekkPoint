@@ -13,10 +13,7 @@ import {
 	verifyExternalProfileInput,
 	xcoCheckLappedPullInput,
 } from "../../race-control/race-control.shared.ts";
-import {
-	type Entrant,
-	TestDatabase,
-} from "../test-harness.ts";
+import { type Entrant, TestDatabase } from "../test-harness.ts";
 
 /**
  * Wave 2 Adversarial Challenge & Stress-Test Suite
@@ -52,20 +49,65 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 				comments?: string;
 			};
 			const field: YardEntrant[] = [
-				{ id: "e1", bib: "101", status: "in_progress", lastCompletedYard: 1, finishedYardAtSeconds: 2700 },
-				{ id: "e2", bib: "102", status: "in_progress", lastCompletedYard: 1, finishedYardAtSeconds: 3100 },
-				{ id: "e3", bib: "103", status: "in_progress", lastCompletedYard: 1, finishedYardAtSeconds: 3550 },
-				{ id: "e4", bib: "104", status: "in_progress", lastCompletedYard: 0, finishedYardAtSeconds: null }, // still out on course!
-				{ id: "e5", bib: "105", status: "in_progress", lastCompletedYard: 1, finishedYardAtSeconds: 3640 }, // finished, but over 60m (OTL)!
-				{ id: "e6", bib: "106", status: "dns", lastCompletedYard: 0, finishedYardAtSeconds: null },
-				{ id: "e7", bib: "107", status: "dnf", lastCompletedYard: 0, finishedYardAtSeconds: null },
+				{
+					id: "e1",
+					bib: "101",
+					status: "in_progress",
+					lastCompletedYard: 1,
+					finishedYardAtSeconds: 2700,
+				},
+				{
+					id: "e2",
+					bib: "102",
+					status: "in_progress",
+					lastCompletedYard: 1,
+					finishedYardAtSeconds: 3100,
+				},
+				{
+					id: "e3",
+					bib: "103",
+					status: "in_progress",
+					lastCompletedYard: 1,
+					finishedYardAtSeconds: 3550,
+				},
+				{
+					id: "e4",
+					bib: "104",
+					status: "in_progress",
+					lastCompletedYard: 0,
+					finishedYardAtSeconds: null,
+				}, // still out on course!
+				{
+					id: "e5",
+					bib: "105",
+					status: "in_progress",
+					lastCompletedYard: 1,
+					finishedYardAtSeconds: 3640,
+				}, // finished, but over 60m (OTL)!
+				{
+					id: "e6",
+					bib: "106",
+					status: "dns",
+					lastCompletedYard: 0,
+					finishedYardAtSeconds: null,
+				},
+				{
+					id: "e7",
+					bib: "107",
+					status: "dnf",
+					lastCompletedYard: 0,
+					finishedYardAtSeconds: null,
+				},
 			];
 
 			const YARD_TIME_LIMIT_SECONDS = 3600;
 			const TARGET_YARD = 1;
 
 			// Oracle sweep algorithm: Only entrants who failed to return to corral before top-of-hour are OTL
-			function sweepBackyardYardOracle(entrantsList: YardEntrant[], yardNumber: number): YardEntrant[] {
+			function sweepBackyardYardOracle(
+				entrantsList: YardEntrant[],
+				yardNumber: number,
+			): YardEntrant[] {
 				return entrantsList.map((entrant) => {
 					if (entrant.status !== "in_progress") return entrant;
 
@@ -90,8 +132,15 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 
 			// Active surviving runners should be exactly e1, e2, e3 (3 runners)
 			const activeSurviving = swept.filter((e) => e.status === "in_progress");
-			assert.equal(activeSurviving.length, 3, "Exactly 3 runners completed Yard 1 within 60 minutes");
-			assert.deepEqual(activeSurviving.map((e) => e.id), ["e1", "e2", "e3"]);
+			assert.equal(
+				activeSurviving.length,
+				3,
+				"Exactly 3 runners completed Yard 1 within 60 minutes",
+			);
+			assert.deepEqual(
+				activeSurviving.map((e) => e.id),
+				["e1", "e2", "e3"],
+			);
 
 			// e4 (still on course) and e5 (>3600s) should both be marked DNF with missed_cutoff
 			const e4 = swept.find((e) => e.id === "e4")!;
@@ -176,7 +225,9 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 
 			const startSchedule = naturalSorted.map((car, idx) => ({
 				car,
-				scheduledStart: new Date(baseTime + idx * intervalSeconds * 1000).toISOString(),
+				scheduledStart: new Date(
+					baseTime + idx * intervalSeconds * 1000,
+				).toISOString(),
 			}));
 
 			assert.equal(startSchedule[0].car, "1");
@@ -239,7 +290,11 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 			assert.equal(revealFalse.reveal, false);
 
 			// CourseSplit schema filtering
-			const splits: Array<{ id: string; name: string; isSecretCheckpoint: boolean }> = [
+			const splits: Array<{
+				id: string;
+				name: string;
+				isSecretCheckpoint: boolean;
+			}> = [
 				{ id: "s1", name: "Start Out", isSecretCheckpoint: false },
 				{ id: "s2", name: "Secret Sector A", isSecretCheckpoint: true },
 				{ id: "s3", name: "Time Control 1", isSecretCheckpoint: false },
@@ -249,7 +304,10 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 
 			const publicVisible = splits.filter((s) => !s.isSecretCheckpoint);
 			assert.equal(publicVisible.length, 3);
-			assert.deepEqual(publicVisible.map((s) => s.id), ["s1", "s3", "s5"]);
+			assert.deepEqual(
+				publicVisible.map((s) => s.id),
+				["s1", "s3", "s5"],
+			);
 
 			const stewardRevealed = splits;
 			assert.equal(stewardRevealed.length, 5);
@@ -288,7 +346,11 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 			db.entrants.push(entrantInB);
 
 			// Secure dispatcher oracle: checks entrant.eventId === eventId
-			function releaseGateOracle(eventId: string, entrantId: string, startTime: Date) {
+			function releaseGateOracle(
+				eventId: string,
+				entrantId: string,
+				startTime: Date,
+			) {
 				const entrant = db.entrants.find((e) => e.id === entrantId);
 				if (!entrant) throw new Error("Entrant not found");
 				if (entrant.eventId !== eventId) {
@@ -306,9 +368,16 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 			);
 
 			// Under eventBId, it must succeed
-			const released = releaseGateOracle(eventBId, "entrant-B-99", new Date("2026-11-05T10:00:00Z"));
+			const released = releaseGateOracle(
+				eventBId,
+				"entrant-B-99",
+				new Date("2026-11-05T10:00:00Z"),
+			);
 			assert.equal(released.status, "in_progress");
-			assert.equal(released.actualStartTime?.toISOString(), "2026-11-05T10:00:00.000Z");
+			assert.equal(
+				released.actualStartTime?.toISOString(),
+				"2026-11-05T10:00:00.000Z",
+			);
 		});
 
 		it("enforces red flag hold gating: halts subsequent rider releases when active", () => {
@@ -322,7 +391,9 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 
 			function dispatchRider(riderId: string): string {
 				if (isRedFlagActive) {
-					throw new Error("Course hold active: Gate release blocked by Race Control");
+					throw new Error(
+						"Course hold active: Gate release blocked by Race Control",
+					);
 				}
 				return `Rider ${riderId} dispatched`;
 			}
@@ -362,9 +433,21 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 				return trailingSeconds >= thresholdSec;
 			}
 
-			assert.equal(isPulled(479), false, "479s gap is within 80% window (safe)");
-			assert.equal(isPulled(480), true, "480s gap hits exact 80% threshold (pulled)");
-			assert.equal(isPulled(481), true, "481s gap exceeds 80% threshold (pulled)");
+			assert.equal(
+				isPulled(479),
+				false,
+				"479s gap is within 80% window (safe)",
+			);
+			assert.equal(
+				isPulled(480),
+				true,
+				"480s gap hits exact 80% threshold (pulled)",
+			);
+			assert.equal(
+				isPulled(481),
+				true,
+				"481s gap exceeds 80% threshold (pulled)",
+			);
 		});
 
 		it("accumulates Fixed-Time partial lap distances onto finished loops without notes loss", () => {
@@ -388,7 +471,9 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 			const initialNote = "Medical: Inhaler administered at Aid Station 1";
 			const updatedNote = creditPartialDistance(initialNote, 2850.5);
 			assert.ok(updatedNote.includes("Medical: Inhaler administered"));
-			assert.ok(updatedNote.includes("Partial final lap distance: 2850.5m credited"));
+			assert.ok(
+				updatedNote.includes("Partial final lap distance: 2850.5m credited"),
+			);
 		});
 	});
 
@@ -462,7 +547,9 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 
 				const target = siblingEventsInEg1.find((e) => e.id === targetEventId);
 				if (!target) {
-					throw new Error("Target event is not a sibling distance within the same event group");
+					throw new Error(
+						"Target event is not a sibling distance within the same event group",
+					);
 				}
 				return true;
 			}
@@ -530,7 +617,9 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 					}
 				}
 
-				const projectedFinishSeconds = Math.round(courseDistanceKm * paceSecPerKm);
+				const projectedFinishSeconds = Math.round(
+					courseDistanceKm * paceSecPerKm,
+				);
 				const expectedCutoffRisk = Boolean(
 					maxCutoffSeconds && projectedFinishSeconds > maxCutoffSeconds,
 				);
@@ -544,7 +633,11 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 					volunteersSarSafetyBadge = "EXPERIENCED FINISHER";
 				}
 
-				return { projectedFinishSeconds, expectedCutoffRisk, volunteersSarSafetyBadge };
+				return {
+					projectedFinishSeconds,
+					expectedCutoffRisk,
+					volunteersSarSafetyBadge,
+				};
 			}
 
 			// Case 1: Elite runner on 100km course (270s/km -> 27,000s = 7.5 hrs), cutoff 30 hrs
@@ -605,7 +698,10 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 	describe("Area 6: TanStack Route Tree Resolution", () => {
 		it("verifies all Wave 2 routes are registered in routeTree.gen.ts", () => {
 			const routeTreePath = path.join(process.cwd(), "src/routeTree.gen.ts");
-			assert.ok(fs.existsSync(routeTreePath), "src/routeTree.gen.ts must exist");
+			assert.ok(
+				fs.existsSync(routeTreePath),
+				"src/routeTree.gen.ts must exist",
+			);
 			const routeTreeContent = fs.readFileSync(routeTreePath, "utf-8");
 
 			const expectedRoutes = [
@@ -681,7 +777,11 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 				walkDir(path.join(process.cwd(), d));
 			}
 
-			assert.deepEqual(violations, [], `Found forbidden 'backdrop-blur' in: ${violations.join(", ")}`);
+			assert.deepEqual(
+				violations,
+				[],
+				`Found forbidden 'backdrop-blur' in: ${violations.join(", ")}`,
+			);
 		});
 
 		it("strictly asserts 0 occurrences of 'transition-all' across all files in Wave 2 paths", () => {
@@ -708,7 +808,11 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 				walkDir(path.join(process.cwd(), d));
 			}
 
-			assert.deepEqual(violations, [], `Found forbidden 'transition-all' in: ${violations.join(", ")}`);
+			assert.deepEqual(
+				violations,
+				[],
+				`Found forbidden 'transition-all' in: ${violations.join(", ")}`,
+			);
 		});
 	});
 });
