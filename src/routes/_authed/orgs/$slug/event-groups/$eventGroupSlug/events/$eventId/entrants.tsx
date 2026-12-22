@@ -23,6 +23,7 @@ import {
 import { uploadEntrants } from "~/entrants/entrants.functions";
 import { type ImportRow, importRowInput } from "~/entrants/entrants.shared";
 import { csvRecords } from "~/lib/csv";
+import { formatClock, formatStart } from "~/orgs/format";
 import {
 	checkInEntrantFn,
 	editEntrantWorkspaceFn,
@@ -724,7 +725,10 @@ function SubEventEntrantsCheckInTab() {
 								fallback={
 									<span class="text-xs font-bold text-forest">
 										Race clock running:{" "}
-										{new Date(event().actualStartIso!).toLocaleTimeString()}
+										{formatClock(
+											event().actualStartIso,
+											data().eventGroup.timeZone,
+										)}
 									</span>
 								}
 							>
@@ -907,7 +911,7 @@ function SubEventEntrantsCheckInTab() {
 					</h1>
 					<p class="text-xs">
 						Event: <strong>{event().name}</strong> · Scheduled Start:{" "}
-						{new Date(event().scheduledStartIso).toLocaleString()}
+						{formatStart(event().scheduledStartIso, data().eventGroup.timeZone)}
 					</p>
 				</div>
 

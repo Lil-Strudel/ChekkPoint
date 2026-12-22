@@ -4,6 +4,7 @@ import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
+import { formatStart } from "~/orgs/format";
 import { getWeekendHubOverview } from "~/race-control/race-control.functions";
 
 export const Route = createFileRoute(
@@ -252,12 +253,9 @@ function WeekendOverviewReadinessTab() {
 												<div class="text-xl font-bold font-mono tabular-nums text-foreground mt-0.5">
 													{hasStarted()
 														? formatElapsedSeconds(elapsed())
-														: new Date(sub.scheduledStart).toLocaleTimeString(
-																[],
-																{
-																	hour: "2-digit",
-																	minute: "2-digit",
-																},
+														: formatStart(
+																sub.scheduledStart,
+																data().eventGroup.timeZone,
 															)}
 												</div>
 											</div>

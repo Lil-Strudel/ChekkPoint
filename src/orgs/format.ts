@@ -54,6 +54,20 @@ export function formatStart(
 	}).format(d);
 }
 
+export function formatClock(
+	date: Date | string | number | null | undefined,
+	timeZone: string,
+): string {
+	const d = toValidDate(date);
+	if (!d) return "";
+	return new Intl.DateTimeFormat(LOCALE, {
+		timeZone: timeZone || "UTC",
+		hour: "numeric",
+		minute: "2-digit",
+		second: "2-digit",
+	}).format(d);
+}
+
 export function milesToMeters(milesVal: number): number {
 	return milesVal * METERS_PER_MILE;
 }

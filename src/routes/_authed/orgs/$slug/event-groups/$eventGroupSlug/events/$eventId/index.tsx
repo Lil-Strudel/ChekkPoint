@@ -12,6 +12,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { Switch, SwitchControl } from "~/components/ui/switch";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
+import { formatClock, formatStart } from "~/orgs/format";
 import {
 	backyardCloseYardFn,
 	downhillGateReleaseFn,
@@ -381,12 +382,7 @@ function SubEventOverviewGunStartTab() {
 								Scheduled Start
 							</div>
 							<div class="text-xl font-bold font-mono tabular-nums text-foreground mt-1">
-								{new Date(event().scheduledStartIso).toLocaleString([], {
-									month: "short",
-									day: "numeric",
-									hour: "2-digit",
-									minute: "2-digit",
-								})}
+								{formatStart(event().scheduledStartIso, group().timeZone)}
 							</div>
 							<div class="text-[11px] text-muted-foreground mt-0.5">
 								Zone: {group().timeZone}
@@ -399,16 +395,12 @@ function SubEventOverviewGunStartTab() {
 							</div>
 							<div class="text-xl font-bold font-mono tabular-nums text-foreground mt-1">
 								{event().actualStartIso
-									? new Date(event().actualStartIso!).toLocaleTimeString([], {
-											hour: "2-digit",
-											minute: "2-digit",
-											second: "2-digit",
-										})
+									? formatClock(event().actualStartIso, group().timeZone)
 									: "Not Started"}
 							</div>
 							<div class="text-[11px] text-muted-foreground mt-0.5">
 								{hasStarted()
-									? "Gun recorded in UTC"
+									? `Zone: ${group().timeZone}`
 									: "Waiting for start command"}
 							</div>
 						</div>
@@ -436,7 +428,7 @@ function SubEventOverviewGunStartTab() {
 										<span>●</span>
 										<span>
 											Race started at{" "}
-											{new Date(event().actualStartIso!).toLocaleTimeString()}
+											{formatClock(event().actualStartIso, group().timeZone)}
 										</span>
 									</div>
 									<Button
@@ -764,9 +756,10 @@ function SubEventOverviewGunStartTab() {
 															fallback={
 																<span class="text-forest font-mono text-[11px] font-semibold">
 																	Released:{" "}
-																	{new Date(
-																		entrant.actualStartTime!,
-																	).toLocaleTimeString()}
+																	{formatClock(
+																		entrant.actualStartTime,
+																		group().timeZone,
+																	)}
 																</span>
 															}
 														>
