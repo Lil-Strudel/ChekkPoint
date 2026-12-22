@@ -10,14 +10,14 @@ import {
 	onMount,
 	Show,
 } from "solid-js";
-import { Badge } from "../components/ui/badge";
-import { Button } from "../components/ui/button";
-import { Card } from "../components/ui/card";
-import { Input } from "../components/ui/input";
-import { getHelloDb, type HelloDb } from "../db/collections/hello";
-import type { HelloRow as HelloRowData } from "../db/hello.shared";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
+import { getHelloDb, type HelloDb } from "~/db/collections/hello";
+import type { HelloRow as HelloRowData } from "~/db/hello.shared";
 
-export const Route = createFileRoute("/hello")({
+export const Route = createFileRoute("/_admin/hello")({
 	ssr: false,
 	loader: async () => {
 		const helloDb = await getHelloDb();

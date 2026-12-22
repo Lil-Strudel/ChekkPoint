@@ -8,3 +8,12 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(
 		return next({ context: { viewer } });
 	},
 );
+
+export const adminMiddleware = createMiddleware({ type: "function" })
+	.middleware([authMiddleware])
+	.server(async ({ next, context }) => {
+		if (context.viewer.user.role !== "admin") {
+			throw new Error("Platform admin required");
+		}
+		return next();
+	});

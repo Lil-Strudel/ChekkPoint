@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { z } from "zod";
-import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
-import { Badge } from "../components/ui/badge";
-import { Button } from "../components/ui/button";
-import { Card } from "../components/ui/card";
-import { Input } from "../components/ui/input";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
 import {
 	Table,
 	TableBody,
@@ -13,12 +13,12 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "../components/ui/table";
-import { getCollectionRows } from "../db/manage-db.functions";
+} from "~/components/ui/table";
+import { getCollectionRows } from "~/db/manage-db.functions";
 import type {
 	FetchCollectionResult,
 	SerializableValue,
-} from "../db/manage-db.server";
+} from "~/db/manage-db.server";
 import {
 	COLLECTION_CATEGORIES,
 	COLLECTIONS,
@@ -27,14 +27,14 @@ import {
 	getCollectionById,
 	getCollectionsByCategory,
 	isCollectionKey,
-} from "../db/schema-metadata";
+} from "~/db/schema-metadata";
 
 const manageDbSearchSchema = z.object({
 	collection: z.string().optional(),
 	view: z.enum(["schema", "data"]).optional(),
 });
 
-export const Route = createFileRoute("/manage-db")({
+export const Route = createFileRoute("/_admin/manage-db")({
 	validateSearch: (search) => manageDbSearchSchema.parse(search),
 	loaderDeps: ({ search }) => ({
 		collection: search.collection,

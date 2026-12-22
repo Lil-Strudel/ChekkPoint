@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/solid-router";
+import { Link, useRouteContext } from "@tanstack/solid-router";
+import { Show } from "solid-js";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -11,6 +12,9 @@ import {
 import UserMenu from "./UserMenu";
 
 export default function Header() {
+	const context = useRouteContext({ from: "__root__" });
+	const isAdmin = () => context().viewer?.user.role === "admin";
+
 	return (
 		<header class="site-header px-4">
 			<nav class="page-wrap nav-shell" aria-label="Main navigation">
@@ -97,41 +101,43 @@ export default function Header() {
 						</DropdownMenuContent>
 					</DropdownMenu>
 
-					<DropdownMenu>
-						<DropdownMenuTrigger
-							as="button"
-							type="button"
-							class="nav-link gap-1 bg-transparent border-0 p-0 text-sm font-semibold cursor-pointer"
-						>
-							Dev
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 20 20"
-								fill="currentColor"
-								class="size-3.5 opacity-70"
+					<Show when={isAdmin()}>
+						<DropdownMenu>
+							<DropdownMenuTrigger
+								as="button"
+								type="button"
+								class="nav-link gap-1 bg-transparent border-0 p-0 text-sm font-semibold cursor-pointer"
 							>
-								<path
-									fill-rule="evenodd"
-									d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-									clip-rule="evenodd"
-								/>
-							</svg>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent class="w-44">
-							<DropdownMenuGroup>
-								<DropdownMenuGroupLabel>Diagnostics</DropdownMenuGroupLabel>
-								<DropdownMenuItem as={Link} to="/manage-db">
-									Manage DB
-								</DropdownMenuItem>
-								<DropdownMenuItem as={Link} to="/hello">
-									Hello DB
-								</DropdownMenuItem>
-								<DropdownMenuItem as={Link} to="/redis">
-									Redis Status
-								</DropdownMenuItem>
-							</DropdownMenuGroup>
-						</DropdownMenuContent>
-					</DropdownMenu>
+								Dev
+								<svg
+									aria-hidden="true"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									class="size-3.5 opacity-70"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+										clip-rule="evenodd"
+									/>
+								</svg>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent class="w-44">
+								<DropdownMenuGroup>
+									<DropdownMenuGroupLabel>Diagnostics</DropdownMenuGroupLabel>
+									<DropdownMenuItem as={Link} to="/manage-db">
+										Manage DB
+									</DropdownMenuItem>
+									<DropdownMenuItem as={Link} to="/hello">
+										Hello DB
+									</DropdownMenuItem>
+									<DropdownMenuItem as={Link} to="/redis">
+										Redis Status
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</Show>
 				</div>
 			</nav>
 		</header>

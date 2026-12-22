@@ -1,7 +1,11 @@
-import { Link } from "@tanstack/solid-router";
+import { Link, useRouteContext } from "@tanstack/solid-router";
+import { Show } from "solid-js";
 import { Separator } from "~/components/ui/separator";
 
 export default function Footer() {
+	const context = useRouteContext({ from: "__root__" });
+	const isAdmin = () => context().viewer?.user.role === "admin";
+
 	return (
 		<footer class="mt-16 border-t border-border bg-card">
 			<div class="page-wrap py-14">
@@ -128,14 +132,16 @@ export default function Footer() {
 									Sign In / Claim Profile
 								</Link>
 							</li>
-							<li>
-								<Link
-									to="/manage-db"
-									class="text-muted-foreground hover:text-foreground no-underline"
-								>
-									Database Inspector
-								</Link>
-							</li>
+							<Show when={isAdmin()}>
+								<li>
+									<Link
+										to="/manage-db"
+										class="text-muted-foreground hover:text-foreground no-underline"
+									>
+										Database Inspector
+									</Link>
+								</li>
+							</Show>
 						</ul>
 					</div>
 				</div>

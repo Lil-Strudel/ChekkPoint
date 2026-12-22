@@ -75,7 +75,6 @@ const timingPoint = await one(
 	[event.id],
 );
 const person = await one("select id from people limit 1");
-await client.end();
 
 const hub = `/orgs/${group.org}/event-groups/${group.slug}`;
 const sub = `${hub}/events/${event.id}`;
@@ -138,9 +137,39 @@ for (const route of routes) {
 	console.log(`${ok ? "ok  " : "FAIL"} ${res.status} ${route} ${detail}`);
 }
 
+const adminRoutes = ["/manage-db", "/hello", "/redis"];
+const statusOf = async (route) =>
+	(await fetch(base + route, { headers: { cookie }, redirect: "manual" }))
+		.status;
+const check = (ok, label) => {
+	if (!ok) failures++;
+	console.log(`${ok ? "ok  " : "FAIL"} ${label}`);
+};
+
+for (const route of adminRoutes) {
+	const status = await statusOf(route);
+	check(status === 404, `${status} ${route} hidden from non-admins`);
+}
+const anonShape = await fetch(`${base}/api/shapes/hello-world?offset=-1`);
+check(anonShape.status === 403, `${anonShape.status} shape proxy refuses anonymous`);
+
+await client.query("update users set role = 'admin' where email = $1", [email]);
+try {
+	for (const route of adminRoutes) {
+		const status = await statusOf(route);
+		check(status === 200, `${status} ${route} open to admins`);
+	}
+} finally {
+	await client.query("update users set role = 'user' where email = $1", [
+		email,
+	]);
+	await client.end();
+}
+
+const total = routes.length + adminRoutes.length * 2 + 1;
 console.log(
 	failures === 0
-		? `\nAll ${routes.length} routes rendered.`
-		: `\n${failures} of ${routes.length} routes failed.`,
+		? `\nAll ${total} checks passed.`
+		: `\n${failures} of ${total} checks failed.`,
 );
 process.exit(failures === 0 ? 0 : 1);

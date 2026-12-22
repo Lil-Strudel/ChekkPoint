@@ -1,15 +1,18 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
 import { createServerFn } from "@tanstack/solid-start";
 import { Show } from "solid-js";
-import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
-import { Badge } from "../components/ui/badge";
-import { Button } from "../components/ui/button";
-import { Card } from "../components/ui/card";
-import { getRedis } from "../redis";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { adminMiddleware } from "~/auth/middleware";
+import { getRedis } from "~/redis";
 
 const HITS_KEY = "chekkpoint:redis-check:hits";
 
-const checkRedis = createServerFn({ method: "GET" }).handler(async () => {
+const checkRedis = createServerFn({ method: "GET" })
+	.middleware([adminMiddleware])
+	.handler(async () => {
 	try {
 		const redis = await getRedis();
 		const start = performance.now();
@@ -27,7 +30,7 @@ const checkRedis = createServerFn({ method: "GET" }).handler(async () => {
 	}
 });
 
-export const Route = createFileRoute("/redis")({
+export const Route = createFileRoute("/_admin/redis")({
 	loader: () => checkRedis(),
 	component: RedisPage,
 });

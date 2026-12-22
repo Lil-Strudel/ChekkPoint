@@ -10,18 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ForAthletesRouteImport } from './routes/for-athletes'
 import { Route as ForOrganizersRouteImport } from './routes/for-organizers'
 import { Route as ForVolunteersRouteImport } from './routes/for-volunteers'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as HelloRouteImport } from './routes/hello'
-import { Route as ManageDbRouteImport } from './routes/manage-db'
-import { Route as RedisRouteImport } from './routes/redis'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
+import { Route as AdminHelloRouteImport } from './routes/_admin/hello'
+import { Route as AdminManageDbRouteImport } from './routes/_admin/manage-db'
+import { Route as AdminRedisRouteImport } from './routes/_admin/redis'
 import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
 import { Route as AthletesIndexRouteImport } from './routes/athletes/index'
 import { Route as AthletesPersonIdRouteImport } from './routes/athletes/$personId'
@@ -69,6 +70,10 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
@@ -98,21 +103,6 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HelloRoute = HelloRouteImport.update({
-  id: '/hello',
-  path: '/hello',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManageDbRoute = ManageDbRouteImport.update({
-  id: '/manage-db',
-  path: '/manage-db',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RedisRoute = RedisRouteImport.update({
-  id: '/redis',
-  path: '/redis',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -127,6 +117,21 @@ const SignUpRoute = SignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminHelloRoute = AdminHelloRouteImport.update({
+  id: '/hello',
+  path: '/hello',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminManageDbRoute = AdminManageDbRouteImport.update({
+  id: '/manage-db',
+  path: '/manage-db',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRedisRoute = AdminRedisRouteImport.update({
+  id: '/redis',
+  path: '/redis',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AuthedAccountRoute = AuthedAccountRouteImport.update({
   id: '/account',
@@ -370,13 +375,13 @@ export interface FileRoutesByFullPath {
   '/for-organizers': typeof ForOrganizersRoute
   '/for-volunteers': typeof ForVolunteersRoute
   '/forgot-password': typeof ForgotPasswordRoute
-  '/hello': typeof HelloRoute
-  '/manage-db': typeof ManageDbRoute
-  '/redis': typeof RedisRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/events/$slug': typeof EventsSlugRouteRouteWithChildren
+  '/hello': typeof AdminHelloRoute
+  '/manage-db': typeof AdminManageDbRoute
+  '/redis': typeof AdminRedisRoute
   '/account': typeof AuthedAccountRoute
   '/athletes/$personId': typeof AthletesPersonIdRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
@@ -425,12 +430,12 @@ export interface FileRoutesByTo {
   '/for-organizers': typeof ForOrganizersRoute
   '/for-volunteers': typeof ForVolunteersRoute
   '/forgot-password': typeof ForgotPasswordRoute
-  '/hello': typeof HelloRoute
-  '/manage-db': typeof ManageDbRoute
-  '/redis': typeof RedisRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/hello': typeof AdminHelloRoute
+  '/manage-db': typeof AdminManageDbRoute
+  '/redis': typeof AdminRedisRoute
   '/account': typeof AuthedAccountRoute
   '/athletes/$personId': typeof AthletesPersonIdRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
@@ -472,19 +477,20 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_admin': typeof AdminRouteWithChildren
   '/_authed': typeof AuthedRouteWithChildren
   '/about': typeof AboutRoute
   '/for-athletes': typeof ForAthletesRoute
   '/for-organizers': typeof ForOrganizersRoute
   '/for-volunteers': typeof ForVolunteersRoute
   '/forgot-password': typeof ForgotPasswordRoute
-  '/hello': typeof HelloRoute
-  '/manage-db': typeof ManageDbRoute
-  '/redis': typeof RedisRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/events/$slug': typeof EventsSlugRouteRouteWithChildren
+  '/_admin/hello': typeof AdminHelloRoute
+  '/_admin/manage-db': typeof AdminManageDbRoute
+  '/_admin/redis': typeof AdminRedisRoute
   '/_authed/account': typeof AuthedAccountRoute
   '/athletes/$personId': typeof AthletesPersonIdRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
@@ -535,13 +541,13 @@ export interface FileRouteTypes {
     | '/for-organizers'
     | '/for-volunteers'
     | '/forgot-password'
-    | '/hello'
-    | '/manage-db'
-    | '/redis'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
     | '/events/$slug'
+    | '/hello'
+    | '/manage-db'
+    | '/redis'
     | '/account'
     | '/athletes/$personId'
     | '/courses/$courseId'
@@ -590,12 +596,12 @@ export interface FileRouteTypes {
     | '/for-organizers'
     | '/for-volunteers'
     | '/forgot-password'
-    | '/hello'
-    | '/manage-db'
-    | '/redis'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/hello'
+    | '/manage-db'
+    | '/redis'
     | '/account'
     | '/athletes/$personId'
     | '/courses/$courseId'
@@ -636,19 +642,20 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_admin'
     | '/_authed'
     | '/about'
     | '/for-athletes'
     | '/for-organizers'
     | '/for-volunteers'
     | '/forgot-password'
-    | '/hello'
-    | '/manage-db'
-    | '/redis'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
     | '/events/$slug'
+    | '/_admin/hello'
+    | '/_admin/manage-db'
+    | '/_admin/redis'
     | '/_authed/account'
     | '/athletes/$personId'
     | '/courses/$courseId'
@@ -693,15 +700,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AuthedRoute: typeof AuthedRouteWithChildren
   AboutRoute: typeof AboutRoute
   ForAthletesRoute: typeof ForAthletesRoute
   ForOrganizersRoute: typeof ForOrganizersRoute
   ForVolunteersRoute: typeof ForVolunteersRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
-  HelloRoute: typeof HelloRoute
-  ManageDbRoute: typeof ManageDbRoute
-  RedisRoute: typeof RedisRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
@@ -722,6 +727,13 @@ declare module '@tanstack/solid-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_admin': {
+      id: '/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed': {
@@ -766,27 +778,6 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/hello': {
-      id: '/hello'
-      path: '/hello'
-      fullPath: '/hello'
-      preLoaderRoute: typeof HelloRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manage-db': {
-      id: '/manage-db'
-      path: '/manage-db'
-      fullPath: '/manage-db'
-      preLoaderRoute: typeof ManageDbRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/redis': {
-      id: '/redis'
-      path: '/redis'
-      fullPath: '/redis'
-      preLoaderRoute: typeof RedisRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -807,6 +798,27 @@ declare module '@tanstack/solid-router' {
       fullPath: '/sign-up'
       preLoaderRoute: typeof SignUpRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_admin/hello': {
+      id: '/_admin/hello'
+      path: '/hello'
+      fullPath: '/hello'
+      preLoaderRoute: typeof AdminHelloRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/manage-db': {
+      id: '/_admin/manage-db'
+      path: '/manage-db'
+      fullPath: '/manage-db'
+      preLoaderRoute: typeof AdminManageDbRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/redis': {
+      id: '/_admin/redis'
+      path: '/redis'
+      fullPath: '/redis'
+      preLoaderRoute: typeof AdminRedisRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/_authed/account': {
       id: '/_authed/account'
@@ -1098,6 +1110,20 @@ declare module '@tanstack/solid-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminHelloRoute: typeof AdminHelloRoute
+  AdminManageDbRoute: typeof AdminManageDbRoute
+  AdminRedisRoute: typeof AdminRedisRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminHelloRoute: AdminHelloRoute,
+  AdminManageDbRoute: AdminManageDbRoute,
+  AdminRedisRoute: AdminRedisRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdRouteRouteChildren {
   AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdAuditRoute: typeof AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdAuditRoute
   AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdCourseRoute: typeof AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdCourseRoute
@@ -1242,15 +1268,13 @@ const EventsSlugRouteRouteWithChildren = EventsSlugRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   AuthedRoute: AuthedRouteWithChildren,
   AboutRoute: AboutRoute,
   ForAthletesRoute: ForAthletesRoute,
   ForOrganizersRoute: ForOrganizersRoute,
   ForVolunteersRoute: ForVolunteersRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
-  HelloRoute: HelloRoute,
-  ManageDbRoute: ManageDbRoute,
-  RedisRoute: RedisRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
