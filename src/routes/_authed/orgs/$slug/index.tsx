@@ -144,8 +144,11 @@ function Overview() {
 											/>
 											<div class="min-w-0 flex-1">
 												<Link
-													to="/event-groups/$eventGroupId"
-													params={{ eventGroupId: group.id }}
+													to="/orgs/$slug/event-groups/$eventGroupSlug"
+													params={{
+														slug: params().slug,
+														eventGroupSlug: group.slug,
+													}}
 													class="font-display text-xl text-foreground underline-offset-4 hover:underline"
 												>
 													{group.name}

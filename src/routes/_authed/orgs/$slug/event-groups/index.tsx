@@ -49,8 +49,8 @@ type EventGroupItem = {
 	name: string;
 	slug: string;
 	discipline: Discipline;
-	startDate: string;
-	endDate: string;
+	startDate: string | Date;
+	endDate: string | Date;
 	timeZone: string;
 	location: string | null;
 	eventCount?: number;
@@ -107,7 +107,7 @@ function EventGroups() {
 				}),
 			);
 			if (!ok && removeAction.error()) {
-				setDeleteError(removeAction.error());
+				setDeleteError(removeAction.error() ?? null);
 			}
 		} catch (err) {
 			setDeleteError(err instanceof Error ? err.message : String(err));
@@ -183,8 +183,11 @@ function EventGroups() {
 												<div class="flex flex-col gap-1">
 													<div class="flex items-center gap-2">
 														<Link
-															to="/event-groups/$eventGroupId"
-															params={{ eventGroupId: group.id }}
+															to="/orgs/$slug/event-groups/$eventGroupSlug"
+															params={{
+																slug: data().organization.slug,
+																eventGroupSlug: group.slug,
+															}}
 															class="font-semibold text-foreground underline-offset-4 hover:underline"
 														>
 															{group.name}
@@ -219,7 +222,7 @@ function EventGroups() {
 											</TableCell>
 											<TableCell class="whitespace-nowrap tabular-nums text-sm">
 												<span>{formatDay(group.startDate)}</span>
-												<Show when={group.endDate !== group.startDate}>
+												<Show when={formatDay(group.endDate) !== formatDay(group.startDate)}>
 													<span class="text-muted-foreground">
 														{" "}
 														– {formatDay(group.endDate)}
@@ -234,8 +237,11 @@ function EventGroups() {
 											<TableCell class="text-right whitespace-nowrap">
 												<div class="flex items-center justify-end gap-2">
 													<Link
-														to="/event-groups/$eventGroupId"
-														params={{ eventGroupId: group.id }}
+														to="/orgs/$slug/event-groups/$eventGroupSlug"
+														params={{
+															slug: data().organization.slug,
+															eventGroupSlug: group.slug,
+														}}
 														class="text-xs font-medium text-primary hover:underline"
 													>
 														Open Workspace

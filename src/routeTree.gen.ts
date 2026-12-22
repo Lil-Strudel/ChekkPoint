@@ -30,7 +30,6 @@ import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsSlugRouteRouteImport } from './routes/events/$slug/route'
 import { Route as OrganizersSlugRouteImport } from './routes/organizers/$slug'
 import { Route as AuthedAcceptInvitationInvitationIdRouteImport } from './routes/_authed/accept-invitation/$invitationId'
-import { Route as AuthedEventGroupsEventGroupIdRouteRouteImport } from './routes/_authed/event-groups/$eventGroupId/route'
 import { Route as AuthedOrgsIndexRouteImport } from './routes/_authed/orgs/index'
 import { Route as AuthedOrgsSlugRouteRouteImport } from './routes/_authed/orgs/$slug/route'
 import { Route as AuthedOrgsNewRouteImport } from './routes/_authed/orgs/new'
@@ -41,11 +40,6 @@ import { Route as EventsSlugCourseRouteImport } from './routes/events/$slug/cour
 import { Route as EventsSlugCrewRouteImport } from './routes/events/$slug/crew'
 import { Route as EventsSlugEntrantsRouteImport } from './routes/events/$slug/entrants'
 import { Route as EventsSlugResultsRouteImport } from './routes/events/$slug/results'
-import { Route as AuthedEventGroupsEventGroupIdIndexRouteImport } from './routes/_authed/event-groups/$eventGroupId/index'
-import { Route as AuthedEventGroupsEventGroupIdEntrantsRouteImport } from './routes/_authed/event-groups/$eventGroupId/entrants'
-import { Route as AuthedEventGroupsEventGroupIdEventsRouteImport } from './routes/_authed/event-groups/$eventGroupId/events'
-import { Route as AuthedEventGroupsEventGroupIdStaffRouteImport } from './routes/_authed/event-groups/$eventGroupId/staff'
-import { Route as AuthedEventGroupsEventGroupIdTimingRouteImport } from './routes/_authed/event-groups/$eventGroupId/timing'
 import { Route as AuthedOrgsSlugIndexRouteImport } from './routes/_authed/orgs/$slug/index'
 import { Route as AuthedOrgsSlugEventsRouteImport } from './routes/_authed/orgs/$slug/events'
 import { Route as AuthedOrgsSlugMembersRouteImport } from './routes/_authed/orgs/$slug/members'
@@ -175,12 +169,6 @@ const AuthedAcceptInvitationInvitationIdRoute =
     path: '/accept-invitation/$invitationId',
     getParentRoute: () => AuthedRoute,
   } as any)
-const AuthedEventGroupsEventGroupIdRouteRoute =
-  AuthedEventGroupsEventGroupIdRouteRouteImport.update({
-    id: '/event-groups/$eventGroupId',
-    path: '/event-groups/$eventGroupId',
-    getParentRoute: () => AuthedRoute,
-  } as any)
 const AuthedOrgsIndexRoute = AuthedOrgsIndexRouteImport.update({
   id: '/orgs/',
   path: '/orgs/',
@@ -231,36 +219,6 @@ const EventsSlugResultsRoute = EventsSlugResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => EventsSlugRouteRoute,
 } as any)
-const AuthedEventGroupsEventGroupIdIndexRoute =
-  AuthedEventGroupsEventGroupIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthedEventGroupsEventGroupIdRouteRoute,
-  } as any)
-const AuthedEventGroupsEventGroupIdEntrantsRoute =
-  AuthedEventGroupsEventGroupIdEntrantsRouteImport.update({
-    id: '/entrants',
-    path: '/entrants',
-    getParentRoute: () => AuthedEventGroupsEventGroupIdRouteRoute,
-  } as any)
-const AuthedEventGroupsEventGroupIdEventsRoute =
-  AuthedEventGroupsEventGroupIdEventsRouteImport.update({
-    id: '/events',
-    path: '/events',
-    getParentRoute: () => AuthedEventGroupsEventGroupIdRouteRoute,
-  } as any)
-const AuthedEventGroupsEventGroupIdStaffRoute =
-  AuthedEventGroupsEventGroupIdStaffRouteImport.update({
-    id: '/staff',
-    path: '/staff',
-    getParentRoute: () => AuthedEventGroupsEventGroupIdRouteRoute,
-  } as any)
-const AuthedEventGroupsEventGroupIdTimingRoute =
-  AuthedEventGroupsEventGroupIdTimingRouteImport.update({
-    id: '/timing',
-    path: '/timing',
-    getParentRoute: () => AuthedEventGroupsEventGroupIdRouteRoute,
-  } as any)
 const AuthedOrgsSlugIndexRoute = AuthedOrgsSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -425,7 +383,6 @@ export interface FileRoutesByFullPath {
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/athletes/': typeof AthletesIndexRoute
   '/events/': typeof EventsIndexRoute
-  '/event-groups/$eventGroupId': typeof AuthedEventGroupsEventGroupIdRouteRouteWithChildren
   '/orgs/$slug': typeof AuthedOrgsSlugRouteRouteWithChildren
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/orgs/new': typeof AuthedOrgsNewRoute
@@ -437,16 +394,11 @@ export interface FileRoutesByFullPath {
   '/events/$slug/results': typeof EventsSlugResultsRoute
   '/orgs/': typeof AuthedOrgsIndexRoute
   '/events/$slug/': typeof EventsSlugIndexRoute
-  '/event-groups/$eventGroupId/entrants': typeof AuthedEventGroupsEventGroupIdEntrantsRoute
-  '/event-groups/$eventGroupId/events': typeof AuthedEventGroupsEventGroupIdEventsRoute
-  '/event-groups/$eventGroupId/staff': typeof AuthedEventGroupsEventGroupIdStaffRoute
-  '/event-groups/$eventGroupId/timing': typeof AuthedEventGroupsEventGroupIdTimingRoute
   '/orgs/$slug/events': typeof AuthedOrgsSlugEventsRoute
   '/orgs/$slug/members': typeof AuthedOrgsSlugMembersRoute
   '/orgs/$slug/settings': typeof AuthedOrgsSlugSettingsRoute
   '/orgs/$slug/timing-points': typeof AuthedOrgsSlugTimingPointsRoute
   '/events/$slug/entrants/$entrantId': typeof EventsSlugEntrantsEntrantIdRoute
-  '/event-groups/$eventGroupId/': typeof AuthedEventGroupsEventGroupIdIndexRoute
   '/orgs/$slug/': typeof AuthedOrgsSlugIndexRoute
   '/orgs/$slug/event-groups/$eventGroupSlug': typeof AuthedOrgsSlugEventGroupsEventGroupSlugRouteRouteWithChildren
   '/orgs/$slug/courses/$courseId': typeof AuthedOrgsSlugCoursesCourseIdRoute
@@ -495,16 +447,11 @@ export interface FileRoutesByTo {
   '/events/$slug/results': typeof EventsSlugResultsRoute
   '/orgs': typeof AuthedOrgsIndexRoute
   '/events/$slug': typeof EventsSlugIndexRoute
-  '/event-groups/$eventGroupId/entrants': typeof AuthedEventGroupsEventGroupIdEntrantsRoute
-  '/event-groups/$eventGroupId/events': typeof AuthedEventGroupsEventGroupIdEventsRoute
-  '/event-groups/$eventGroupId/staff': typeof AuthedEventGroupsEventGroupIdStaffRoute
-  '/event-groups/$eventGroupId/timing': typeof AuthedEventGroupsEventGroupIdTimingRoute
   '/orgs/$slug/events': typeof AuthedOrgsSlugEventsRoute
   '/orgs/$slug/members': typeof AuthedOrgsSlugMembersRoute
   '/orgs/$slug/settings': typeof AuthedOrgsSlugSettingsRoute
   '/orgs/$slug/timing-points': typeof AuthedOrgsSlugTimingPointsRoute
   '/events/$slug/entrants/$entrantId': typeof EventsSlugEntrantsEntrantIdRoute
-  '/event-groups/$eventGroupId': typeof AuthedEventGroupsEventGroupIdIndexRoute
   '/orgs/$slug': typeof AuthedOrgsSlugIndexRoute
   '/orgs/$slug/courses/$courseId': typeof AuthedOrgsSlugCoursesCourseIdRoute
   '/orgs/$slug/courses': typeof AuthedOrgsSlugCoursesIndexRoute
@@ -544,7 +491,6 @@ export interface FileRoutesById {
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/athletes/': typeof AthletesIndexRoute
   '/events/': typeof EventsIndexRoute
-  '/_authed/event-groups/$eventGroupId': typeof AuthedEventGroupsEventGroupIdRouteRouteWithChildren
   '/_authed/orgs/$slug': typeof AuthedOrgsSlugRouteRouteWithChildren
   '/_authed/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/_authed/orgs/new': typeof AuthedOrgsNewRoute
@@ -556,16 +502,11 @@ export interface FileRoutesById {
   '/events/$slug/results': typeof EventsSlugResultsRoute
   '/_authed/orgs/': typeof AuthedOrgsIndexRoute
   '/events/$slug/': typeof EventsSlugIndexRoute
-  '/_authed/event-groups/$eventGroupId/entrants': typeof AuthedEventGroupsEventGroupIdEntrantsRoute
-  '/_authed/event-groups/$eventGroupId/events': typeof AuthedEventGroupsEventGroupIdEventsRoute
-  '/_authed/event-groups/$eventGroupId/staff': typeof AuthedEventGroupsEventGroupIdStaffRoute
-  '/_authed/event-groups/$eventGroupId/timing': typeof AuthedEventGroupsEventGroupIdTimingRoute
   '/_authed/orgs/$slug/events': typeof AuthedOrgsSlugEventsRoute
   '/_authed/orgs/$slug/members': typeof AuthedOrgsSlugMembersRoute
   '/_authed/orgs/$slug/settings': typeof AuthedOrgsSlugSettingsRoute
   '/_authed/orgs/$slug/timing-points': typeof AuthedOrgsSlugTimingPointsRoute
   '/events/$slug/entrants/$entrantId': typeof EventsSlugEntrantsEntrantIdRoute
-  '/_authed/event-groups/$eventGroupId/': typeof AuthedEventGroupsEventGroupIdIndexRoute
   '/_authed/orgs/$slug/': typeof AuthedOrgsSlugIndexRoute
   '/_authed/orgs/$slug/event-groups/$eventGroupSlug': typeof AuthedOrgsSlugEventGroupsEventGroupSlugRouteRouteWithChildren
   '/_authed/orgs/$slug/courses/$courseId': typeof AuthedOrgsSlugCoursesCourseIdRoute
@@ -607,7 +548,6 @@ export interface FileRouteTypes {
     | '/organizers/$slug'
     | '/athletes/'
     | '/events/'
-    | '/event-groups/$eventGroupId'
     | '/orgs/$slug'
     | '/accept-invitation/$invitationId'
     | '/orgs/new'
@@ -619,16 +559,11 @@ export interface FileRouteTypes {
     | '/events/$slug/results'
     | '/orgs/'
     | '/events/$slug/'
-    | '/event-groups/$eventGroupId/entrants'
-    | '/event-groups/$eventGroupId/events'
-    | '/event-groups/$eventGroupId/staff'
-    | '/event-groups/$eventGroupId/timing'
     | '/orgs/$slug/events'
     | '/orgs/$slug/members'
     | '/orgs/$slug/settings'
     | '/orgs/$slug/timing-points'
     | '/events/$slug/entrants/$entrantId'
-    | '/event-groups/$eventGroupId/'
     | '/orgs/$slug/'
     | '/orgs/$slug/event-groups/$eventGroupSlug'
     | '/orgs/$slug/courses/$courseId'
@@ -677,16 +612,11 @@ export interface FileRouteTypes {
     | '/events/$slug/results'
     | '/orgs'
     | '/events/$slug'
-    | '/event-groups/$eventGroupId/entrants'
-    | '/event-groups/$eventGroupId/events'
-    | '/event-groups/$eventGroupId/staff'
-    | '/event-groups/$eventGroupId/timing'
     | '/orgs/$slug/events'
     | '/orgs/$slug/members'
     | '/orgs/$slug/settings'
     | '/orgs/$slug/timing-points'
     | '/events/$slug/entrants/$entrantId'
-    | '/event-groups/$eventGroupId'
     | '/orgs/$slug'
     | '/orgs/$slug/courses/$courseId'
     | '/orgs/$slug/courses'
@@ -725,7 +655,6 @@ export interface FileRouteTypes {
     | '/organizers/$slug'
     | '/athletes/'
     | '/events/'
-    | '/_authed/event-groups/$eventGroupId'
     | '/_authed/orgs/$slug'
     | '/_authed/accept-invitation/$invitationId'
     | '/_authed/orgs/new'
@@ -737,16 +666,11 @@ export interface FileRouteTypes {
     | '/events/$slug/results'
     | '/_authed/orgs/'
     | '/events/$slug/'
-    | '/_authed/event-groups/$eventGroupId/entrants'
-    | '/_authed/event-groups/$eventGroupId/events'
-    | '/_authed/event-groups/$eventGroupId/staff'
-    | '/_authed/event-groups/$eventGroupId/timing'
     | '/_authed/orgs/$slug/events'
     | '/_authed/orgs/$slug/members'
     | '/_authed/orgs/$slug/settings'
     | '/_authed/orgs/$slug/timing-points'
     | '/events/$slug/entrants/$entrantId'
-    | '/_authed/event-groups/$eventGroupId/'
     | '/_authed/orgs/$slug/'
     | '/_authed/orgs/$slug/event-groups/$eventGroupSlug'
     | '/_authed/orgs/$slug/courses/$courseId'
@@ -940,13 +864,6 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof AuthedAcceptInvitationInvitationIdRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/event-groups/$eventGroupId': {
-      id: '/_authed/event-groups/$eventGroupId'
-      path: '/event-groups/$eventGroupId'
-      fullPath: '/event-groups/$eventGroupId'
-      preLoaderRoute: typeof AuthedEventGroupsEventGroupIdRouteRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/orgs/': {
       id: '/_authed/orgs/'
       path: '/orgs'
@@ -1016,41 +933,6 @@ declare module '@tanstack/solid-router' {
       fullPath: '/events/$slug/results'
       preLoaderRoute: typeof EventsSlugResultsRouteImport
       parentRoute: typeof EventsSlugRouteRoute
-    }
-    '/_authed/event-groups/$eventGroupId/': {
-      id: '/_authed/event-groups/$eventGroupId/'
-      path: '/'
-      fullPath: '/event-groups/$eventGroupId/'
-      preLoaderRoute: typeof AuthedEventGroupsEventGroupIdIndexRouteImport
-      parentRoute: typeof AuthedEventGroupsEventGroupIdRouteRoute
-    }
-    '/_authed/event-groups/$eventGroupId/entrants': {
-      id: '/_authed/event-groups/$eventGroupId/entrants'
-      path: '/entrants'
-      fullPath: '/event-groups/$eventGroupId/entrants'
-      preLoaderRoute: typeof AuthedEventGroupsEventGroupIdEntrantsRouteImport
-      parentRoute: typeof AuthedEventGroupsEventGroupIdRouteRoute
-    }
-    '/_authed/event-groups/$eventGroupId/events': {
-      id: '/_authed/event-groups/$eventGroupId/events'
-      path: '/events'
-      fullPath: '/event-groups/$eventGroupId/events'
-      preLoaderRoute: typeof AuthedEventGroupsEventGroupIdEventsRouteImport
-      parentRoute: typeof AuthedEventGroupsEventGroupIdRouteRoute
-    }
-    '/_authed/event-groups/$eventGroupId/staff': {
-      id: '/_authed/event-groups/$eventGroupId/staff'
-      path: '/staff'
-      fullPath: '/event-groups/$eventGroupId/staff'
-      preLoaderRoute: typeof AuthedEventGroupsEventGroupIdStaffRouteImport
-      parentRoute: typeof AuthedEventGroupsEventGroupIdRouteRoute
-    }
-    '/_authed/event-groups/$eventGroupId/timing': {
-      id: '/_authed/event-groups/$eventGroupId/timing'
-      path: '/timing'
-      fullPath: '/event-groups/$eventGroupId/timing'
-      preLoaderRoute: typeof AuthedEventGroupsEventGroupIdTimingRouteImport
-      parentRoute: typeof AuthedEventGroupsEventGroupIdRouteRoute
     }
     '/_authed/orgs/$slug/': {
       id: '/_authed/orgs/$slug/'
@@ -1216,33 +1098,6 @@ declare module '@tanstack/solid-router' {
   }
 }
 
-interface AuthedEventGroupsEventGroupIdRouteRouteChildren {
-  AuthedEventGroupsEventGroupIdEntrantsRoute: typeof AuthedEventGroupsEventGroupIdEntrantsRoute
-  AuthedEventGroupsEventGroupIdEventsRoute: typeof AuthedEventGroupsEventGroupIdEventsRoute
-  AuthedEventGroupsEventGroupIdStaffRoute: typeof AuthedEventGroupsEventGroupIdStaffRoute
-  AuthedEventGroupsEventGroupIdTimingRoute: typeof AuthedEventGroupsEventGroupIdTimingRoute
-  AuthedEventGroupsEventGroupIdIndexRoute: typeof AuthedEventGroupsEventGroupIdIndexRoute
-}
-
-const AuthedEventGroupsEventGroupIdRouteRouteChildren: AuthedEventGroupsEventGroupIdRouteRouteChildren =
-  {
-    AuthedEventGroupsEventGroupIdEntrantsRoute:
-      AuthedEventGroupsEventGroupIdEntrantsRoute,
-    AuthedEventGroupsEventGroupIdEventsRoute:
-      AuthedEventGroupsEventGroupIdEventsRoute,
-    AuthedEventGroupsEventGroupIdStaffRoute:
-      AuthedEventGroupsEventGroupIdStaffRoute,
-    AuthedEventGroupsEventGroupIdTimingRoute:
-      AuthedEventGroupsEventGroupIdTimingRoute,
-    AuthedEventGroupsEventGroupIdIndexRoute:
-      AuthedEventGroupsEventGroupIdIndexRoute,
-  }
-
-const AuthedEventGroupsEventGroupIdRouteRouteWithChildren =
-  AuthedEventGroupsEventGroupIdRouteRoute._addFileChildren(
-    AuthedEventGroupsEventGroupIdRouteRouteChildren,
-  )
-
 interface AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdRouteRouteChildren {
   AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdAuditRoute: typeof AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdAuditRoute
   AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdCourseRoute: typeof AuthedOrgsSlugEventGroupsEventGroupSlugEventsEventIdCourseRoute
@@ -1336,7 +1191,6 @@ const AuthedOrgsSlugRouteRouteWithChildren =
 
 interface AuthedRouteChildren {
   AuthedAccountRoute: typeof AuthedAccountRoute
-  AuthedEventGroupsEventGroupIdRouteRoute: typeof AuthedEventGroupsEventGroupIdRouteRouteWithChildren
   AuthedOrgsSlugRouteRoute: typeof AuthedOrgsSlugRouteRouteWithChildren
   AuthedAcceptInvitationInvitationIdRoute: typeof AuthedAcceptInvitationInvitationIdRoute
   AuthedOrgsNewRoute: typeof AuthedOrgsNewRoute
@@ -1345,8 +1199,6 @@ interface AuthedRouteChildren {
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAccountRoute: AuthedAccountRoute,
-  AuthedEventGroupsEventGroupIdRouteRoute:
-    AuthedEventGroupsEventGroupIdRouteRouteWithChildren,
   AuthedOrgsSlugRouteRoute: AuthedOrgsSlugRouteRouteWithChildren,
   AuthedAcceptInvitationInvitationIdRoute:
     AuthedAcceptInvitationInvitationIdRoute,

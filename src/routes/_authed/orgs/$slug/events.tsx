@@ -52,8 +52,12 @@ function Events() {
 									<TableCell class="font-semibold">{event.name}</TableCell>
 									<TableCell>
 										<Link
-											to="/event-groups/$eventGroupId"
-											params={{ eventGroupId: event.eventGroupId }}
+											to="/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId"
+											params={{
+												slug: data().organization.slug,
+												eventGroupSlug: event.eventGroupSlug,
+												eventId: event.id,
+											}}
 											class="text-foreground underline-offset-4 hover:underline"
 										>
 											{event.eventGroupName}

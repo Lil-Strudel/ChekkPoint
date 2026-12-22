@@ -619,45 +619,7 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 	// ===========================================================================
 	// AREA 6: LEGACY ROUTE REDIRECTS & ROUTE TREE REGISTRATION
 	// ===========================================================================
-	describe("Area 6: Legacy Route Redirects & TanStack Route Tree Resolution", () => {
-		it("validates legacy route redirect parameter resolution", () => {
-			// Legacy redirect input validation
-			const validId = "a0000000-0000-4000-8000-000000000001";
-			const legacyInput = z.object({ eventGroupId: z.string().uuid() }).parse({
-				eventGroupId: validId,
-			});
-			assert.equal(legacyInput.eventGroupId, validId);
-
-			// Invalid UUID must fail safeParse
-			assert.ok(
-				!z.object({ eventGroupId: z.string().uuid() }).safeParse({
-					eventGroupId: "non-uuid-string",
-				}).success,
-			);
-
-			// Simulates redirect resolution
-			function resolveLegacyRedirect(data: {
-				eventGroup?: { organizationSlug: string; slug: string } | null;
-			}) {
-				if (!data || !data.eventGroup) {
-					return { status: 404, redirectUrl: null };
-				}
-				return {
-					status: 307,
-					redirectUrl: `/orgs/${data.eventGroup.organizationSlug}/event-groups/${data.eventGroup.slug}`,
-				};
-			}
-
-			const redirected = resolveLegacyRedirect({
-				eventGroup: { organizationSlug: "trail-series", slug: "summer-50k" },
-			});
-			assert.equal(redirected.status, 307);
-			assert.equal(redirected.redirectUrl, "/orgs/trail-series/event-groups/summer-50k");
-
-			const notFoundRes = resolveLegacyRedirect({ eventGroup: null });
-			assert.equal(notFoundRes.status, 404);
-		});
-
+	describe("Area 6: TanStack Route Tree Resolution", () => {
 		it("verifies all Wave 2 routes are registered in routeTree.gen.ts", () => {
 			const routeTreePath = path.join(process.cwd(), "src/routeTree.gen.ts");
 			assert.ok(fs.existsSync(routeTreePath), "src/routeTree.gen.ts must exist");
@@ -669,7 +631,6 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 				"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId",
 				"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId/course",
 				"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId/entrants",
-				"/_authed/event-groups/$eventGroupId",
 			];
 
 			for (const r of expectedRoutes) {

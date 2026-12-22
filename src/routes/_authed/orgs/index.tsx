@@ -93,8 +93,11 @@ function Organizations() {
 								{(staff) => (
 									<li>
 										<Link
-											to="/event-groups/$eventGroupId"
-											params={{ eventGroupId: staff.eventGroupId }}
+											to="/orgs/$slug/event-groups/$eventGroupSlug"
+											params={{
+												slug: staff.organizationSlug,
+												eventGroupSlug: staff.eventGroupSlug,
+											}}
 											class={cardLink}
 										>
 											<Card class="p-6 group-hover:border-forest/40">

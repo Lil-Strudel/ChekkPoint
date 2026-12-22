@@ -292,8 +292,11 @@ function OrgLayout() {
 												</button>
 
 												<Link
-													to="/event-groups/$eventGroupId"
-													params={{ eventGroupId: group.id }}
+													to="/orgs/$slug/event-groups/$eventGroupSlug"
+													params={{
+														slug: params().slug,
+														eventGroupSlug: group.slug,
+													}}
 													class="truncate font-medium text-foreground hover:underline flex-1"
 													title={group.name}
 												>
@@ -313,8 +316,12 @@ function OrgLayout() {
 														{(event) => (
 															<div class="flex items-center justify-between text-[11px] py-0.5 px-1 rounded hover:bg-muted/30">
 																<Link
-																	to="/event-groups/$eventGroupId"
-																	params={{ eventGroupId: group.id }}
+																	to="/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId"
+																	params={{
+																		slug: params().slug,
+																		eventGroupSlug: group.slug,
+																		eventId: event.id,
+																	}}
 																	class="truncate text-muted-foreground hover:text-foreground"
 																	title={event.name}
 																>
@@ -332,8 +339,11 @@ function OrgLayout() {
 
 													<div class="pt-1">
 														<Link
-															to="/event-groups/$eventGroupId"
-															params={{ eventGroupId: group.id }}
+															to="/orgs/$slug/event-groups/$eventGroupSlug"
+															params={{
+																slug: params().slug,
+																eventGroupSlug: group.slug,
+															}}
 															class="text-[10px] font-semibold text-primary hover:underline px-1 block"
 														>
 															Open Workspace →
