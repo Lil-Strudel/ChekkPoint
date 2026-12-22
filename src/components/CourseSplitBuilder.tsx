@@ -1,7 +1,6 @@
 import { createEffect, createSignal, For, Show } from "solid-js";
 import ActionError from "~/components/ActionError";
 import ConfirmButton from "~/components/ConfirmButton";
-import EmptyState from "~/components/EmptyState";
 import FormField from "~/components/FormField";
 import FormSelect from "~/components/FormSelect";
 import { Badge } from "~/components/ui/badge";
@@ -38,7 +37,6 @@ import {
 	formatDuration,
 	formatMiles,
 	inputValue,
-	metersToFeet,
 	metersToMiles,
 	milesToMeters,
 	numberOrNull,

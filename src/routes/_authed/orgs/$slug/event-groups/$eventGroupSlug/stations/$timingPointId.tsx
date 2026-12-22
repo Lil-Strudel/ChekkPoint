@@ -61,8 +61,6 @@ function StationCrossCheckBoardPage() {
 	// View Mode: 'grid' vs 'table'
 	const [viewMode, setViewMode] = createSignal<"grid" | "table">("grid");
 
-	// Active quick action state
-	const [activeActionId, setActiveActionId] = createSignal<string | null>(null);
 	const [isSubmitting, setIsSubmitting] = createSignal(false);
 
 	// Live ticker for dwell timer
@@ -84,7 +82,6 @@ function StationCrossCheckBoardPage() {
 					action,
 				},
 			});
-			setActiveActionId(null);
 			await router.invalidate();
 		} catch (err: unknown) {
 			console.error("Quick action failed:", err);

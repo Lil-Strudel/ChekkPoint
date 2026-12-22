@@ -43,15 +43,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, it } from "node:test";
 import {
-	canAuditResults,
-	canManageRaceControl,
 	createTimeAllowanceInput,
 	deleteScoredSplitInput,
-	deleteTimeAllowanceInput,
 	editScoredSplitInput,
 	escapeCsvField,
-	establishDropsInput,
-	exportResultsInput,
 	formatElapsedHms,
 	formatItraCsv,
 	formatStandardCsv,
@@ -59,26 +54,20 @@ import {
 	insertScoredSplitInput,
 	reassignRawTimingEventInput,
 	rebuildSplitsInput,
-	updateTimeAllowanceInput,
 	type OfficialExportRunner,
 } from "../../audit/audit.shared.ts";
 import {
-	calculateDwellSeconds,
-	calculateSegmentPaceSecondsPerKm,
 	redactPublicEntrantData,
 } from "../domain-algorithms.ts";
 import {
 	type CourseSplit,
 	type Entrant,
-	type EventGroup,
-	type SubEvent,
 	TestDatabase,
 	type TimingPoint,
 } from "../test-harness.ts";
 
 const testUuid1 = "10000000-0000-4000-8000-000000000001";
 const testUuid2 = "10000000-0000-4000-8000-000000000002";
-const testUuid3 = "10000000-0000-4000-8000-000000000003";
 
 describe("Wave 4 Adversarial Challenger Stress Suite", () => {
 	// ==========================================================================

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/solid-router";
+import { createFileRoute, } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
@@ -15,8 +15,6 @@ import {
 } from "~/field-ops/field-ops.functions";
 import type {
 	EntrantEmergencyDossier,
-	SarStage1Alert,
-	SarStage2Alert,
 } from "~/field-ops/field-ops.shared";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
@@ -45,7 +43,6 @@ function formatDurationHms(seconds: number): string {
 function SubEventLiveProgressSarPage() {
 	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
-	const params = Route.useParams();
 
 	const group = () => data().eventGroup;
 	const funnel = () => data().funnel;

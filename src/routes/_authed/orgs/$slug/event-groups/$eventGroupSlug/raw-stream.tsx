@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Button, buttonVariants } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { Button, } from "~/components/ui/button";
+import { Card, CardContent, } from "~/components/ui/card";
 import {
 	Dialog,
 	DialogContent,

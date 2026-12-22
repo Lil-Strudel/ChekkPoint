@@ -4,7 +4,6 @@ import ActionError from "~/components/ActionError";
 import EmptyState from "~/components/EmptyState";
 import EventGroupForm, {
 	dayInputValue,
-	type EventGroupFields,
 } from "~/components/EventGroupForm";
 import OrgSection from "~/components/OrgSection";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";

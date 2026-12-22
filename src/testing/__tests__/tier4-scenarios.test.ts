@@ -2,25 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
 	calculateTsdPenalty,
-	formatUltraSignupCsv,
 	redactPublicEntrantData,
 } from "../domain-algorithms.ts";
 import {
 	type CourseSplit,
-	type Entrant,
-	type EventGroup,
-	type SubEvent,
 	TestDatabase,
 	type TimingPoint,
 } from "../test-harness.ts";
-
-// Helper for formatting duration
-function formatHms(seconds: number): string {
-	const h = Math.floor(seconds / 3600);
-	const m = Math.floor((seconds % 3600) / 60);
-	const s = Math.floor(seconds % 60);
-	return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
 
 describe("Tier 4: Real-World Application Scenarios (Full-Stack Simulations)", () => {
 	// ==========================================================================

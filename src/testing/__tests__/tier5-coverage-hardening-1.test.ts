@@ -36,49 +36,22 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import {
-	canAuditResults,
-	certifyOfficialResultsInput,
 	createTimeAllowanceInput,
-	deleteScoredSplitInput,
-	deleteTimeAllowanceInput,
-	editScoredSplitInput,
-	establishDropsInput,
-	formatElapsedHms,
-	formatItraCsv,
-	formatStandardCsv,
-	formatUltraSignupCsv,
-	insertScoredSplitInput,
-	reassignRawTimingEventInput,
-	rebuildSplitsInput,
-	updateTimeAllowanceInput,
-	type OfficialExportRunner,
 } from "../../audit/audit.shared.ts";
 import {
-	calculateDwellSeconds,
-	calculateSegmentPaceSecondsPerKm,
-	calculateTsdPenalty,
-	damerauLevenshtein,
 	DecoupledFifoChuteQueue,
-	getTypoRecommendation,
 	KeypadInputBuffer,
 	parseMt63Block,
-	type ParsedMt63Punch,
 } from "../domain-algorithms.ts";
 import {
 	type CourseSplit,
 	type Entrant,
-	type EventGroup,
-	type RawTimingEvent,
-	type ScoredSplitTime,
-	type SubEvent,
 	TestDatabase,
-	type TimeAllowance,
 	type TimingPoint,
 } from "../test-harness.ts";
 
 const testUuid1 = "10000000-0000-4000-8000-000000000001";
 const testUuid2 = "10000000-0000-4000-8000-000000000002";
-const testUuid3 = "10000000-0000-4000-8000-000000000003";
 
 describe("Tier 5 Adversarial Coverage Hardening — Audit CQRS & Field Operations", () => {
 	// ==========================================================================

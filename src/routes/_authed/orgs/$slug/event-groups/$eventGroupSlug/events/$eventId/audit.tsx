@@ -1,7 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/solid-router";
+import { createFileRoute, } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Button, buttonVariants } from "~/components/ui/button";
+import { Button, } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import {
 	Dialog,
@@ -52,7 +52,6 @@ export const Route = createFileRoute(
 function ForensicAuditPage() {
 	const initialData = Route.useLoaderData();
 	const params = Route.useParams();
-	const navigate = useNavigate();
 
 	const [data, setData] = createSignal(initialData());
 	const [activeTab, setActiveTab] = createSignal<"forensic" | "closeout">("forensic");

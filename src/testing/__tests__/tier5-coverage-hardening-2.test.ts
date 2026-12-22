@@ -19,33 +19,25 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
-	backyardCloseYardInput,
 	calculateBackyardWhistleAlert,
 	calculatePacingProjection,
 	calculateTsdScore,
-	canManageRaceControl,
 	canViewMedicalData,
-	computeCombinedCustody,
 	downhillGateReleaseInput,
 	downhillRedFlagHoldInput,
 	evaluateSarBadge,
-	fixedTimeRecordPartialLapInput,
 	isSubjectTo80PercentPull,
 	naturalCompareCompetitorNumbers,
-	RulesConfigSchema,
 	tsdGenerateIntervalStartsInput,
-	updateEntrantWorkspaceInput,
 	xcoCheckLappedPullInput,
 } from "../../race-control/race-control.shared.ts";
 import {
 	redactPublicEntrantData,
 	type EntrantWithPrivateData,
 } from "../domain-algorithms.ts";
-import { TestDatabase } from "../test-harness.ts";
 
 const testUuid1 = "11111111-1111-4111-8111-111111111111";
 const testUuid2 = "22222222-2222-4222-8222-222222222222";
-const testUuid3 = "33333333-3333-4333-8333-333333333333";
 
 describe("Tier 5 Adversarial Coverage Hardening — Suite 2", () => {
 	// ===========================================================================

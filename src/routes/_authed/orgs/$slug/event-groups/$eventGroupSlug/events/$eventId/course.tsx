@@ -1,9 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
-import { createSignal, For, Show } from "solid-js";
+import { Show } from "solid-js";
 import { CourseSplitBuilder } from "~/components/CourseSplitBuilder";
 import { Badge } from "~/components/ui/badge";
-import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { formatFeet, formatMiles } from "~/orgs/format";
 import { getSubEventCourse } from "~/race-control/race-control.functions";
 

@@ -277,7 +277,7 @@ class TimingPointDeletionOracle {
 	 * where(eq(rawTimingEvents.timingPointId, data.timingPointId))
 	 * which references non-existent property rawTimingEvents.timingPointId.
 	 */
-	deleteTimingPointWithFlawedServerQuery(timingPointId: string): void {
+	deleteTimingPointWithFlawedServerQuery(_timingPointId: string): void {
 		const rawRecord = this.rawTimingEvents[0] as unknown as Record<string, unknown>;
 		// In the actual schema, rawTimingEvents does not have timingPointId
 		if (rawRecord && !("timingPointId" in rawRecord)) {

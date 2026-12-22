@@ -24,7 +24,6 @@ import {
 	tsdGenerateIntervalStartsInput,
 	tsdRevealSecretCheckpointsInput,
 	updateEntrantWorkspaceInput,
-	updateEventGroupRulesInput,
 	updateStaffRolesInput,
 	verifyExternalProfileInput,
 	xcoCheckLappedPullInput,
@@ -95,7 +94,6 @@ describe("Wave 2: Multi-Discipline Race Control & Sub-Event Workspaces", () => {
 				updateStaffRolesInput.parse({
 					eventGroupId: testUuid1,
 					staffId: testUuid2,
-					// @ts-expect-error invalid role
 					roles: ["super_admin_invalid"],
 				});
 			});
@@ -376,7 +374,6 @@ describe("Wave 2: Multi-Discipline Race Control & Sub-Event Workspaces", () => {
 			assert.throws(() => {
 				verifyExternalProfileInput.parse({
 					externalProfileId: testUuid1,
-					// @ts-expect-error invalid status
 					status: "invalid_status",
 				});
 			});

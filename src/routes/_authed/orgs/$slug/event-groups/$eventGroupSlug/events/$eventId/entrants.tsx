@@ -1,8 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Button, buttonVariants } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
+import { Button, } from "~/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -123,7 +122,6 @@ function previewRows(text: string): Preview[] {
 
 function SubEventEntrantsCheckInTab() {
 	const data = Route.useLoaderData();
-	const params = Route.useParams();
 	const router = useRouter();
 
 	const event = () => data().event;
@@ -715,7 +713,6 @@ function SubEventEntrantsCheckInTab() {
 									{(entrant) => {
 										const isCheckedIn = () =>
 											entrant.status === "checked_in" || entrant.status === "in_progress";
-										const isDns = () => entrant.status === "dns";
 
 										return (
 											<TableRow class="hover:bg-muted/20">

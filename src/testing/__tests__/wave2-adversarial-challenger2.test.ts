@@ -16,27 +16,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
-	backyardCloseYardInput,
-	calculateBackyardWhistleAlert,
-	calculatePacingProjection,
-	calculateTsdScore,
 	canManageRaceControl,
-	canViewMedicalData,
-	downhillGateReleaseInput,
-	fixedTimeRecordPartialLapInput,
-	isSubjectTo80PercentPull,
 	naturalCompareCompetitorNumbers,
-	recalculateEntrantProjectionInput,
-	tsdGenerateIntervalStartsInput,
-	updateEntrantWorkspaceInput,
-	verifyExternalProfileInput,
 } from "../../race-control/race-control.shared.ts";
-import { TestDatabase } from "../test-harness.ts";
 
-const testUuid1 = "11111111-1111-4111-8111-111111111111";
-const testUuid2 = "22222222-2222-4222-8222-222222222222";
-const testUuid3 = "33333333-3333-4333-8333-333333333333";
-const testUuid4 = "44444444-4444-4444-8444-444444444444";
 
 describe("Wave 2 Remediation Challenger 2 Suite", () => {
 	// ===========================================================================
@@ -310,10 +293,6 @@ describe("Wave 2 Remediation Challenger 2 Suite", () => {
 	// TARGET 4: DISTANCE TRANSFER EVENT GROUP BOUNDARY ENFORCEMENT
 	// ===========================================================================
 	describe("Target 4: Distance Transfer Event Group Boundary Enforcement", () => {
-		const eventGroups = [
-			{ id: "eg-rainier", name: "Rainier Ring of Fire" },
-			{ id: "eg-cascade", name: "Cascade Crest Classics" },
-		];
 
 		const events = [
 			{ id: "event-rainier-100m", eventGroupId: "eg-rainier", name: "100 Mile" },

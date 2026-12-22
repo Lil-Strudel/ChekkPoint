@@ -2,38 +2,20 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { z } from "zod";
 import {
-	assignStaffTimingPointInput,
 	backyardCloseYardInput,
 	checkInEntrantInput,
 	downhillGateReleaseInput,
 	downhillRedFlagHoldInput,
-	eventGroupSlugParams,
 	fixedTimeRecordPartialLapInput,
-	partialRulesConfigInput,
 	ParticipantDataSchema,
-	recalculateEntrantProjectionInput,
-	resetEventGunInput,
-	rosterStaffMemberInput,
-	RulesConfigSchema,
-	startEventGunInput,
-	subEventParams,
-	tsdGenerateIntervalStartsInput,
 	tsdRevealSecretCheckpointsInput,
-	updateEntrantWorkspaceInput,
-	updateEventGroupRulesInput,
-	updateStaffRolesInput,
 	verifyExternalProfileInput,
 	xcoCheckLappedPullInput,
 } from "../../race-control/race-control.shared.ts";
 import {
-	type CourseSplit,
 	type Entrant,
-	type EventGroup,
-	type SubEvent,
 	TestDatabase,
-	type TimingPoint,
 } from "../test-harness.ts";
 
 /**
@@ -53,8 +35,6 @@ import {
 
 const testUuid1 = "10000000-0000-4000-8000-000000000001";
 const testUuid2 = "10000000-0000-4000-8000-000000000002";
-const testUuid3 = "10000000-0000-4000-8000-000000000003";
-const testUuid4 = "10000000-0000-4000-8000-000000000004";
 
 describe("Wave 2 Adversarial Stress Suite", () => {
 	// ===========================================================================
@@ -62,8 +42,16 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 	// ===========================================================================
 	describe("Area 1: Backyard Ultra Yard Close, Whistle Countdown & OTL Transitions", () => {
 		it("oracle stress-test: closeBackyardYard must distinguish corral finishers from non-finishers", () => {
-			// Setup simulated entrants
-			const field = [
+			type YardEntrant = {
+				id: string;
+				bib: string;
+				status: string;
+				lastCompletedYard: number;
+				finishedYardAtSeconds: number | null;
+				dropReason?: string;
+				comments?: string;
+			};
+			const field: YardEntrant[] = [
 				{ id: "e1", bib: "101", status: "in_progress", lastCompletedYard: 1, finishedYardAtSeconds: 2700 },
 				{ id: "e2", bib: "102", status: "in_progress", lastCompletedYard: 1, finishedYardAtSeconds: 3100 },
 				{ id: "e3", bib: "103", status: "in_progress", lastCompletedYard: 1, finishedYardAtSeconds: 3550 },
@@ -77,7 +65,7 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 			const TARGET_YARD = 1;
 
 			// Oracle sweep algorithm: Only entrants who failed to return to corral before top-of-hour are OTL
-			function sweepBackyardYardOracle(entrantsList: typeof field, yardNumber: number) {
+			function sweepBackyardYardOracle(entrantsList: YardEntrant[], yardNumber: number): YardEntrant[] {
 				return entrantsList.map((entrant) => {
 					if (entrant.status !== "in_progress") return entrant;
 
@@ -459,14 +447,10 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 
 		it("guarantees distance transfer must remain scoped to sibling events in the same event group", () => {
 			const eg1Id = "event-group-1";
-			const eg2Id = "event-group-2";
 
 			const siblingEventsInEg1 = [
 				{ id: "event-100m", eventGroupId: eg1Id, name: "100 Mile" },
 				{ id: "event-50k", eventGroupId: eg1Id, name: "50K" },
-			];
-			const eventsInEg2 = [
-				{ id: "event-rogue", eventGroupId: eg2Id, name: "Rogue Event in Other Org" },
 			];
 
 			function validateDistanceTransfer(
@@ -510,7 +494,6 @@ describe("Wave 2 Adversarial Stress Suite", () => {
 			assert.throws(() => {
 				verifyExternalProfileInput.parse({
 					externalProfileId: testUuid1,
-					// @ts-expect-error invalid status
 					status: "auto_matched",
 				});
 			});

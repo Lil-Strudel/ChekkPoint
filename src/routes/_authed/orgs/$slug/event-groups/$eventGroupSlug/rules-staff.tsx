@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
-import { Button, buttonVariants } from "~/components/ui/button";
+import { Button, } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import {
 	Dialog,
@@ -12,7 +12,7 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
-import { Switch, SwitchControl, SwitchLabel } from "~/components/ui/switch";
+import { Switch, SwitchControl, } from "~/components/ui/switch";
 import {
 	assignStaffStationFn,
 	editPartialRulesConfig,

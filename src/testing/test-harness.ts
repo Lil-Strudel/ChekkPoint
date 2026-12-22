@@ -626,7 +626,7 @@ export class TestDatabase {
 	 * and asOfTime exceeds the projected arrival upper bound.
 	 */
 	queryStage1Overdue(
-		eventGroupId: string,
+		_eventGroupId: string,
 		asOfTime: Date,
 	): Array<{ entrant: Entrant; lastSplit: ScoredSplitTime; overdueSeconds: number }> {
 		const overdueList: Array<{
@@ -683,7 +683,7 @@ export class TestDatabase {
 	 * 2. Entrants whose status is 'retired' (withdrew between checkpoints).
 	 */
 	queryStage2LingeringOrRetired(
-		eventGroupId: string,
+		_eventGroupId: string,
 		asOfTime: Date,
 		maxSafeDwellSeconds = 45 * 60, // 45 minutes
 	): Array<{
@@ -781,7 +781,7 @@ export class TestDatabase {
 	getOrganizationOverviewRoleAdaptive(
 		userId: string,
 		personId: string | null,
-		orgSlug: string,
+		_orgSlug: string,
 	): {
 		canAccessOrgWorkspace: boolean;
 		isStaffOnly: boolean;

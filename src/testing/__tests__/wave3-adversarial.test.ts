@@ -39,19 +39,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
-	calculateDwellSeconds,
-	calculateSegmentPaceSecondsPerKm,
-	calculateTsdPenalty,
 	damerauLevenshtein,
 	getTypoRecommendation,
 	parseMt63Block,
-	quickActionSplitInput,
 	recordStationSplitInput,
 	reportRunnerDropInput,
-	simulateTestPulseInput,
 } from "../../field-ops/field-ops.shared.ts";
 import {
-	canManageRaceControl,
 	canViewMedicalData,
 } from "../../race-control/race-control.shared.ts";
 import { TestDatabase } from "../test-harness.ts";
@@ -59,7 +53,6 @@ import { TestDatabase } from "../test-harness.ts";
 const testUuid1 = "a0000000-0000-4000-8000-000000000001";
 const testUuid2 = "a0000000-0000-4000-8000-000000000002";
 const testUuid3 = "a0000000-0000-4000-8000-000000000003";
-const testUuid4 = "a0000000-0000-4000-8000-000000000004";
 
 describe("Wave 3 Adversarial & Empirical Stress Suite", () => {
 	// ===========================================================================

@@ -1,6 +1,6 @@
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as PopoverPrimitive from "@kobalte/core/popover";
-import type { ComponentProps, JSX, ValidComponent } from "solid-js";
+import type { JSX, ValidComponent } from "solid-js";
 import { splitProps } from "solid-js";
 import { cn } from "~/lib/utils";
 

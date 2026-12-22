@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
+import { createFileRoute, Link, } from "@tanstack/solid-router";
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
@@ -30,7 +30,6 @@ import {
 	trimPunches,
 } from "~/field-ops/punch-outbox";
 import {
-	damerauLevenshtein,
 	getTypoRecommendation,
 	type SubSplitKind,
 	type TypoRecommendation,
@@ -68,7 +67,6 @@ function FullScreenVolunteerLoggerPage() {
 
 	const params = Route.useParams();
 	const search = Route.useSearch();
-	const router = useRouter();
 
 	// Active Station Selection
 	const initialStation = () => {

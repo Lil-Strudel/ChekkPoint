@@ -1,68 +1,49 @@
 import "@tanstack/solid-start/server-only";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { orgRolesCan, parseOrgRoles, type OrgRole } from "../auth/access";
 import {
 	ForbiddenError,
 	getEventGroupAccess,
-	requireOrgPermission,
-	type EventGroupAccess,
 } from "../auth/permissions.server";
 import type { Viewer } from "../auth/session.server";
 import { db } from "../db";
 import {
 	courseSplits,
-	courses,
 	entrantHistoricalProjections,
 	entrants,
-	eventGroupStaff,
-	eventGroupStaffTimingPoints,
 	eventGroups,
 	events,
-	organizationMembers,
 	organizations,
 	people,
 	personHistoricalSummaries,
 	rawTimingEvents,
 	scoredSplitTimes,
 	timingPoints,
-	type EntrantStatus,
-	type RawTimingEvent,
 	type RawTimingStatus,
-	type ScoredSplitTime,
-	type SubSplitKind,
 	type TimingSource,
 } from "../db/schema";
 import {
 	canViewMedicalData,
-	canManageRaceControl,
-	type EventGroupAccessCheck,
 } from "../race-control/race-control.shared";
 import {
 	calculateDwellSeconds,
 	calculateSegmentPaceSecondsPerKm,
 	calculateTsdPenalty,
 	parseMt63Block,
-	type BatchIngestSplitsInput,
 	type CourseSegmentFunnel,
-	type EmergencyDossierInput,
 	type EntrantEmergencyDossier,
-	type EventGroupSlugParams,
 	type FieldLoggerData,
 	type IngestMt63RadioBlockInput,
 	type NetControlSarData,
 	type QuickActionSplitInput,
-	type RawStreamParams,
 	type RecordStationSplitInput,
 	type ReportRunnerDropInput,
-	type SarParams,
 	type SarStage1Alert,
 	type SarStage2Alert,
 	type SimulateTestPulseInput,
 	type StationCrossCheckData,
 	type StationCustodyOverview,
 	type StationEntrantCard,
-	type StationParams,
 } from "./field-ops.shared";
 
 const emergencyContacts = alias(people, "emergency_contacts");

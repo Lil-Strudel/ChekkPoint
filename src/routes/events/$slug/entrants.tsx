@@ -1,4 +1,4 @@
-import { createFileRoute, getRouteApi, Link } from "@tanstack/solid-router";
+import { createFileRoute, getRouteApi, } from "@tanstack/solid-router";
 import { createSignal, For, onCleanup, onMount } from "solid-js";
 import {
 	getFollowedBibs,

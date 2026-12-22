@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import { createSignal, onCleanup, For, Show } from "solid-js";
+import { createSignal, onCleanup, For, } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { formatDay } from "~/orgs/format";
 import { getWeekendHubOverview } from "~/race-control/race-control.functions";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 
@@ -29,7 +28,6 @@ function WeekendOverviewReadinessTab() {
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
 
-	const group = () => data().eventGroup;
 	const custody = () => data().combinedCustody;
 	const readiness = () => data().readiness;
 	const subEvents = () => data().subEvents;

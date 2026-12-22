@@ -13,14 +13,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { mergeOrganizationMetadata } from "../../orgs/format.ts";
-import {
-	createSplitInput,
-	reorderCourseSplitInput,
-} from "../../courses/courses.shared.ts";
-import {
-	createTimingPointInput,
-	updateOrganizationDetailsInput,
-} from "../../orgs/orgs.shared.ts";
 import { TestDatabase } from "../test-harness.ts";
 
 // ============================================================================

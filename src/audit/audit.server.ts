@@ -1,6 +1,6 @@
 import "@tanstack/solid-start/server-only";
 import { notFound } from "@tanstack/solid-router";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { ensurePersonForUser } from "../auth/people.server";
 import {
@@ -208,13 +208,6 @@ export async function getForensicWorkstationData(
 	// 2. Permission check
 	await assertAuditPermission(viewer, groupRow.id);
 
-	// 3. Load Course & Course Splits with Timing Points
-	const [courseRow] = await db
-		.select()
-		.from(courses)
-		.where(eq(courses.id, eventRow.courseId))
-		.limit(1);
-
 	const splitsRows = await db
 		.select({
 			id: courseSplits.id,
@@ -259,7 +252,6 @@ export async function getForensicWorkstationData(
 
 	const entrantIds = entrantsRows.map((e) => e.id);
 	const entrantMap = new Map(entrantsRows.map((e) => [e.id, e]));
-	const entrantByBib = new Map(entrantsRows.map((e) => [e.competitorNumber, e]));
 
 	// 5. Load Scored Splits for all entrants in this event
 	const allScoredSplits =

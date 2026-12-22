@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import { ORG_ROLE_LABELS } from "~/auth/access";
 import { Badge } from "~/components/ui/badge";
-import { Button, buttonVariants } from "~/components/ui/button";
+import { buttonVariants } from "~/components/ui/button";
 import { getOrganization } from "~/orgs/orgs.functions";
 
 export const Route = createFileRoute("/_authed/orgs/$slug")({

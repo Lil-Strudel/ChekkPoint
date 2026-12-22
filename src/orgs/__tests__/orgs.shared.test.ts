@@ -19,7 +19,6 @@ import {
 import {
 	createEventGroupInput,
 	createTimingPointInput,
-	DISCIPLINES,
 	slugify,
 	updateOrganizationDetailsInput,
 } from "../orgs.shared.ts";
