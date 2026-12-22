@@ -206,7 +206,7 @@ function EventGroupWorkspaceLayout() {
 						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
 						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
 						class={buttonVariants({
-							variant: "forest",
+							variant: "default",
 							size: "sm",
 							class: "gap-1.5 font-semibold text-xs",
 						})}
@@ -300,7 +300,7 @@ function EventGroupWorkspaceLayout() {
 							>
 								Cancel
 							</Button>
-							<Button type="submit" variant="forest" disabled={isSubmitting()}>
+							<Button type="submit" variant="default" disabled={isSubmitting()}>
 								{isSubmitting() ? "Creating..." : "Create Sub-Event"}
 							</Button>
 						</DialogFooter>

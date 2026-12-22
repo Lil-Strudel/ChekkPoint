@@ -38,7 +38,7 @@ export async function loadAccountOverview(viewer: Viewer) {
 		id: string;
 		competitorNumber: string;
 		status: string;
-		checkedInAt: Date | null;
+		checkedIn: boolean;
 		eventId: string;
 		eventName: string;
 		scheduledStart: Date | null;
@@ -93,7 +93,6 @@ export async function loadAccountOverview(viewer: Viewer) {
 				id: entrants.id,
 				competitorNumber: entrants.competitorNumber,
 				status: entrants.status,
-				checkedInAt: entrants.checkedInAt,
 				eventId: events.id,
 				eventName: events.name,
 				scheduledStart: events.scheduledStart,
@@ -117,7 +116,7 @@ export async function loadAccountOverview(viewer: Viewer) {
 				id: r.id,
 				competitorNumber: r.competitorNumber,
 				status: r.status,
-				checkedInAt: r.checkedInAt,
+				checkedIn: r.status !== "registered" && r.status !== "dns",
 				eventId: r.eventId,
 				eventName: r.eventName,
 				scheduledStart: r.scheduledStart,
@@ -244,7 +243,6 @@ export async function athleteSelfCheckIn(viewer: Viewer, entrantId: string) {
 		.update(entrants)
 		.set({
 			status: "checked_in",
-			checkedInAt: new Date(),
 		})
 		.where(eq(entrants.id, entrantId));
 }

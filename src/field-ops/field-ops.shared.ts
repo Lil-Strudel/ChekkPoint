@@ -39,6 +39,7 @@ export const timingSourceSchema = z.enum([
 	"mt63_ham_radio",
 	"api_webhook",
 ]);
+export type TimingSource = z.infer<typeof timingSourceSchema>;
 
 export const rawTimingStatusSchema = z.enum([
 	"unprocessed",
@@ -180,8 +181,8 @@ export interface StationCustodyOverview {
 		code: string;
 		name: string;
 		elevationMeters: number | null;
-		latitude: number;
-		longitude: number;
+		latitude: number | null;
+		longitude: number | null;
 	};
 	counts: {
 		expectedNext: number;
@@ -223,8 +224,8 @@ export interface StationCrossCheckData {
 		code: string;
 		name: string;
 		elevationMeters: number | null;
-		latitude: number;
-		longitude: number;
+		latitude: number | null;
+		longitude: number | null;
 	};
 	eventGroup: {
 		id: string;

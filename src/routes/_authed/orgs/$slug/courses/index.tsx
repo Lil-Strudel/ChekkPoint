@@ -97,7 +97,7 @@ function Courses() {
 				}),
 			);
 			if (!ok && deleteAction.error()) {
-				setDeleteError(deleteAction.error());
+				setDeleteError(deleteAction.error() ?? null);
 			}
 		} catch (err) {
 			setDeleteError(err instanceof Error ? err.message : String(err));

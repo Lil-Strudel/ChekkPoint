@@ -22,6 +22,15 @@ import { users } from "./auth-schema";
 
 export * from "./auth-schema";
 
+export type JsonValue =
+	| string
+	| number
+	| boolean
+	| null
+	| JsonValue[]
+	| { [key: string]: JsonValue };
+export type JsonObject = { [key: string]: JsonValue };
+
 // ============================================================================
 // 1. DOMAIN ENUMS
 // ============================================================================
@@ -655,7 +664,7 @@ export const rawTimingEvents = pgTable(
 		syncBatchId: uuid("sync_batch_id"), // Identifies batch import operations from offline caches
 
 		withPacer: boolean("with_pacer").default(false).notNull(),
-		rawPayload: jsonb("raw_payload").$type<Record<string, unknown>>(),
+		rawPayload: jsonb("raw_payload").$type<JsonObject>(),
 
 		// Single validation status: Replaces redundant boolean flags like isDisassociated.
 		// If an official marks an entry invalid, status becomes 'rejected_invalid' with an audit note.
@@ -782,8 +791,8 @@ export const splitTimeAudits = pgTable(
 			.references(() => scoredSplitTimes.id, { onDelete: "cascade" })
 			.notNull(),
 		action: text("action").notNull(), // 'CREATED', 'UPDATED', 'DELETED', 'REBUILT', 'CONFIRMED'
-		previousState: jsonb("previous_state").$type<Record<string, unknown>>(),
-		newState: jsonb("new_state").$type<Record<string, unknown>>(),
+		previousState: jsonb("previous_state").$type<JsonObject>(),
+		newState: jsonb("new_state").$type<JsonObject>(),
 		changedByPersonId: uuid("changed_by_person_id")
 			.references(() => people.id, { onDelete: "restrict" })
 			.notNull(),
@@ -816,7 +825,7 @@ export const personExternalProfiles = pgTable(
 			.default("unverified")
 			.notNull(),
 		matchConfidence: doublePrecision("match_confidence"),
-		matchMetadata: jsonb("match_metadata"),
+		matchMetadata: jsonb("match_metadata").$type<JsonObject>(),
 		scrapeStatus: scrapeStatusEnum("scrape_status")
 			.default("pending")
 			.notNull(),
@@ -824,7 +833,7 @@ export const personExternalProfiles = pgTable(
 			withTimezone: true,
 			mode: "date",
 		}),
-		rawPayload: jsonb("raw_payload"),
+		rawPayload: jsonb("raw_payload").$type<JsonObject>(),
 		errorMessage: text("error_message"),
 		createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
 			.defaultNow()
@@ -871,7 +880,7 @@ export const personRaceHistory = pgTable(
 		totalFinishers: integer("total_finishers"),
 		status: raceHistoryStatusEnum("status").default("finished").notNull(),
 		sourceUrl: text("source_url"),
-		metadata: jsonb("metadata"),
+		metadata: jsonb("metadata").$type<JsonObject>(),
 		createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
 			.defaultNow()
 			.notNull(),
@@ -1324,6 +1333,10 @@ export type NewEntrantHistoricalProjection = InferInsertModel<
 	typeof entrantHistoricalProjections
 >;
 
+export type EntrantStatus = (typeof entrantStatusEnum.enumValues)[number];
+export type RawTimingStatus = (typeof rawTimingStatusEnum.enumValues)[number];
+export type SubSplitKind = (typeof subSplitKindEnum.enumValues)[number];
+export type TimingSource = (typeof timingSourceEnum.enumValues)[number];
 export type RawTimingEvent = InferSelectModel<typeof rawTimingEvents>;
 export type NewRawTimingEvent = InferInsertModel<typeof rawTimingEvents>;
 

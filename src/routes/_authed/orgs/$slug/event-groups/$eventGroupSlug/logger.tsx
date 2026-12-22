@@ -586,7 +586,7 @@ function FullScreenVolunteerLoggerPage() {
 							{/* Commit Punch Button */}
 							<Button
 								type="button"
-								variant="forest"
+								variant="default"
 								class="h-14 font-bold text-sm tracking-wide shadow-md flex items-center justify-center cursor-pointer"
 								disabled={!bibInput().trim()}
 								onClick={handleCommitPunch}
@@ -877,7 +877,7 @@ function FullScreenVolunteerLoggerPage() {
 							</Button>
 							<Button
 								type="submit"
-								variant={dropKind() === "retired" ? "destructive" : "forest"}
+								variant={dropKind() === "retired" ? "destructive" : "default"}
 								disabled={isSubmittingDrop()}
 							>
 								{isSubmittingDrop() ? "Recording..." : "Confirm Drop"}
@@ -915,7 +915,7 @@ function FullScreenVolunteerLoggerPage() {
 
 							<Button
 								type="button"
-								variant="forest"
+								variant="default"
 								size="sm"
 								class="gap-1.5"
 								onClick={handleCopyMt63}

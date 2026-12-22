@@ -523,7 +523,7 @@ function Account() {
 															variant={
 																race.status === "finished"
 																	? "forest"
-																	: race.status === "started"
+																	: race.status === "in_progress"
 																		? "clay"
 																		: "secondary"
 															}
@@ -534,7 +534,7 @@ function Account() {
 													</TableCell>
 													<TableCell class="text-right whitespace-nowrap">
 														<Show
-															when={race.checkedInAt}
+															when={race.checkedIn}
 															fallback={
 																<Show
 																	when={

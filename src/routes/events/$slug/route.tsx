@@ -155,7 +155,7 @@ function EventGroupLayout() {
 								eventGroupSlug: staffBridge()!.eventGroupSlug!,
 							}}
 							class={buttonVariants({
-								variant: "forest",
+								variant: "default",
 								size: "sm",
 								class: "text-xs font-semibold gap-1",
 							})}

@@ -299,7 +299,7 @@ export async function getFieldLoggerData(
 		const rows = await db
 			.select({
 				id: entrants.id,
-				bibNumber: entrants.bibNumber,
+				bibNumber: entrants.competitorNumber,
 				status: entrants.status,
 				eventId: entrants.eventId,
 				firstName: people.firstName,
@@ -460,7 +460,7 @@ export async function getStationCrossCheckData(
 		const isStoppedHere =
 			atStation.some((s) => s.splitTime.stoppedHere) ||
 			(ent.status === "dnf" && atStation.some((s) => s.splitTime.courseSplitId === ent.droppedSplitId)) ||
-			(ent.status === "dnf" && ent.droppedSplitId && atStation.length > 0);
+			(ent.status === "dnf" && Boolean(ent.droppedSplitId) && atStation.length > 0);
 
 		// Extract pacer info from participantData
 		const pData = ent.participantData as Record<string, unknown> | null;
@@ -1146,7 +1146,7 @@ export async function recordStationSplit(
 
 	// Match competitorNumber to an entrant in this event group
 	const subEvents = await db
-		.select({ id: events.id, courseId: events.courseId, gunStartTime: events.gunStartTime })
+		.select({ id: events.id, courseId: events.courseId, actualStart: events.actualStart, scheduledStart: events.scheduledStart })
 		.from(events)
 		.where(eq(events.eventGroupId, input.eventGroupId));
 
@@ -1207,7 +1207,8 @@ export async function recordStationSplit(
 	}
 
 	// Calculate elapsedSeconds
-	const startTime = entrant.actualStartTime ?? subEvent.gunStartTime;
+	const startTime =
+		entrant.actualStartTime ?? subEvent.actualStart ?? subEvent.scheduledStart;
 	let elapsedSeconds = 0;
 	if (startTime) {
 		elapsedSeconds = Math.max(
@@ -1432,7 +1433,7 @@ export async function reportRunnerDrop(
 				.where(
 					and(
 						inArray(entrants.eventId, subEventIds),
-						eq(entrants.bibNumber, input.competitorNumber),
+						eq(entrants.competitorNumber, input.competitorNumber),
 					),
 				)
 				.limit(1);

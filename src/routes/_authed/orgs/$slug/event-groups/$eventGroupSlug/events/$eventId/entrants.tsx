@@ -158,7 +158,7 @@ function SubEventEntrantsCheckInTab() {
 		try {
 			await uploadEntrants({
 				data: {
-					eventId: subEvent().id,
+					eventId: event().id,
 					rows,
 				},
 			});
@@ -663,7 +663,7 @@ function SubEventEntrantsCheckInTab() {
 								}
 							>
 								<Button
-									variant="forest"
+									variant="default"
 									size="sm"
 									onClick={() => startGunFn({ data: { eventId: event().id } }).then(() => router.invalidate())}
 									disabled={!access().canManageRaceControl}
@@ -782,7 +782,7 @@ function SubEventEntrantsCheckInTab() {
 															}
 														>
 															<Button
-																variant="forest"
+																variant="default"
 																size="sm"
 																onClick={() => handleCheckInToggle(entrant.id, "checked_in")}
 																class="h-7 text-xs font-bold px-3 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
@@ -1155,7 +1155,7 @@ function SubEventEntrantsCheckInTab() {
 																<Show when={profile.verificationStatus !== "manual_verified"}>
 																	<Button
 																		type="button"
-																		variant="forest"
+																		variant="default"
 																		size="sm"
 																		class="h-6 text-[10px] px-2 font-bold cursor-pointer"
 																		onClick={() => handleVerifyProfile(profile.id, "manual_verified")}
@@ -1195,8 +1195,8 @@ function SubEventEntrantsCheckInTab() {
 										<div class="rounded-lg bg-card border border-border/80 p-2">
 											<div class="text-[10px] text-muted-foreground uppercase">UltraSignup Rank</div>
 											<div class="font-bold font-mono tabular-nums text-foreground mt-0.5">
-												{entrant().summary?.ultrasignupRank
-													? `${entrant().summary!.ultrasignupRank.toFixed(1)}%`
+												{entrant().summary?.ultrasignupRank != null
+													? `${entrant().summary?.ultrasignupRank?.toFixed(1)}%`
 													: "N/A"}
 											</div>
 										</div>
@@ -1219,7 +1219,7 @@ function SubEventEntrantsCheckInTab() {
 									>
 										Cancel
 									</Button>
-									<Button type="submit" variant="forest" disabled={isSavingEntrant()}>
+									<Button type="submit" variant="default" disabled={isSavingEntrant()}>
 										{isSavingEntrant() ? "Saving..." : "Save Entrant Dossier"}
 									</Button>
 								</DialogFooter>
@@ -1355,7 +1355,7 @@ function SubEventEntrantsCheckInTab() {
 						</Button>
 						<Button
 							type="button"
-							variant="forest"
+							variant="default"
 							onClick={handleUploadCsv}
 							disabled={validCsvRows().length === 0 || invalidCsvRows().length > 0 || isUploadingCsv()}
 						>

@@ -187,7 +187,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 
 						<div class="flex items-center gap-2">
 							<Button
-								variant={isStarred() ? "forest" : "outline"}
+								variant={isStarred() ? "default" : "outline"}
 								size="sm"
 								onClick={handleStarToggle}
 								class="text-xs font-semibold gap-1.5"

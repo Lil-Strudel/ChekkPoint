@@ -83,12 +83,12 @@ export async function updatePersonProfile(
 			.from(people)
 			.where(eq(people.userId, userId));
 
-		const existingAddr = (existing?.address as Record<string, unknown>) ?? {};
+		const existingAddr = existing?.address;
 		const updatedAddr = {
 			...existingAddr,
-			city: data.city ?? existingAddr.city ?? undefined,
-			state: data.state ?? existingAddr.state ?? undefined,
-			country: data.country ?? existingAddr.country ?? undefined,
+			city: data.city ?? existingAddr?.city,
+			state: data.state ?? existingAddr?.state,
+			country: data.country ?? existingAddr?.country ?? "US",
 		};
 
 		await tx

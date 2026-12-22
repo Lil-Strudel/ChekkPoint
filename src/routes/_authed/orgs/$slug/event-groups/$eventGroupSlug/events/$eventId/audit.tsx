@@ -736,7 +736,7 @@ function ForensicAuditPage() {
 									</Button>
 									<Button
 										size="sm"
-										variant="forest"
+										variant="default"
 										onClick={() => openRebuildModal("runner")}
 										class="text-xs font-semibold"
 									>
@@ -855,7 +855,7 @@ function ForensicAuditPage() {
 																<Show when={sp.dataStatus !== "confirmed"}>
 																	<Button
 																		size="sm"
-																		variant="forest"
+																		variant="default"
 																		onClick={() => handleConfirmSplit(sp.id)}
 																		class="h-7 px-2 text-[11px]"
 																	>
@@ -1141,7 +1141,7 @@ function ForensicAuditPage() {
 							</Button>
 
 							<Button
-								variant="forest"
+								variant="default"
 								onClick={handleCertifyResults}
 								disabled={isSubmitting() || !data().readiness.readyToCertify}
 								class="text-xs font-semibold w-full"
@@ -1275,7 +1275,7 @@ function ForensicAuditPage() {
 							Cancel
 						</Button>
 						<Button
-							variant="forest"
+							variant="default"
 							onClick={handleSaveSplitEdit}
 							disabled={isSubmitting()}
 							class="text-xs font-semibold"
@@ -1363,7 +1363,7 @@ function ForensicAuditPage() {
 							Cancel
 						</Button>
 						<Button
-							variant="forest"
+							variant="default"
 							onClick={handleSaveInsertSplit}
 							disabled={isSubmitting()}
 							class="text-xs font-semibold"
@@ -1449,7 +1449,7 @@ function ForensicAuditPage() {
 							Cancel
 						</Button>
 						<Button
-							variant="forest"
+							variant="default"
 							onClick={handleSaveGrantAllowance}
 							disabled={isSubmitting()}
 							class="text-xs font-semibold"
@@ -1506,7 +1506,7 @@ function ForensicAuditPage() {
 							Cancel
 						</Button>
 						<Button
-							variant="forest"
+							variant="default"
 							onClick={handleExecuteRebuild}
 							disabled={isSubmitting()}
 							class="text-xs font-semibold"

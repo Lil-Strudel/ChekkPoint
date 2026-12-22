@@ -86,7 +86,7 @@ function AllStationsCustodyPage() {
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
 						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
-						class={buttonVariants({ variant: "forest", size: "sm" })}
+						class={buttonVariants({ variant: "default", size: "sm" })}
 					>
 						⏱️ Open Volunteer Logger
 					</Link>
@@ -248,7 +248,7 @@ function AllStationsCustodyPage() {
 														}}
 														search={{ station: st.timingPoint.code }}
 														class={buttonVariants({
-															variant: "sage",
+															variant: "secondary",
 															size: "sm",
 															class: "text-xs h-7 px-2",
 														})}

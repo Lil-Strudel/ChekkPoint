@@ -56,12 +56,12 @@ import type {
 	updateStaffRolesInput,
 	verifyExternalProfileInput,
 	xcoCheckLappedPullInput,
-	naturalCompareCompetitorNumbers,
+} from "./race-control.shared";
+import {
 	canManageRaceControl,
 	canViewMedicalData,
+	naturalCompareCompetitorNumbers,
 } from "./race-control.shared";
-
-export { canManageRaceControl, canViewMedicalData };
 
 const emergencyContacts = alias(people, "emergency_contacts");
 
@@ -611,12 +611,14 @@ export async function rosterStaffMember(
 
 	let personId = input.personId;
 	if (!personId && input.email) {
-		const person = await findOrCreatePerson(db, {
-			email: input.email,
-			firstName: input.firstName ?? input.email.split("@")[0] ?? "Volunteer",
-			lastName: input.lastName ?? "Staff",
-		});
-		personId = person.id;
+		const email = input.email;
+		personId = await db.transaction((tx) =>
+			findOrCreatePerson(tx, {
+				email,
+				firstName: input.firstName ?? email.split("@")[0] ?? "Volunteer",
+				lastName: input.lastName ?? "Staff",
+			}),
+		);
 	}
 
 	if (!personId) throw new ForbiddenError("Person identity is required");
@@ -1368,6 +1370,7 @@ export async function getSubEventEntrantsData(
 			orgRoles: access.orgRoles,
 			staffRoles: access.staffRoles,
 			canManageEntrants: orgRolesCan(access.orgRoles, "entrant", "update"),
+			canManageRaceControl: canManageRaceControl(access),
 			canViewMedicalData: canViewMedicalData(access),
 		},
 	};
@@ -1436,12 +1439,13 @@ export async function updateEntrantWorkspace(
 
 	let emergencyContactPersonId = input.emergencyContactPersonId;
 	if (!emergencyContactPersonId && (input.emergencyContactFirstName || input.emergencyContactPhone)) {
-		const ecPerson = await findOrCreatePerson(db, {
-			firstName: input.emergencyContactFirstName ?? "Emergency",
-			lastName: input.emergencyContactLastName ?? "Contact",
-			phone: input.emergencyContactPhone ?? undefined,
-		});
-		emergencyContactPersonId = ecPerson.id;
+		emergencyContactPersonId = await db.transaction((tx) =>
+			findOrCreatePerson(tx, {
+				firstName: input.emergencyContactFirstName ?? "Emergency",
+				lastName: input.emergencyContactLastName ?? "Contact",
+				phone: input.emergencyContactPhone ?? undefined,
+			}),
+		);
 	}
 
 	const updatePayload: Partial<typeof entrants.$inferInsert> = {
@@ -1477,10 +1481,15 @@ export async function updateEntrantWorkspace(
 	}
 
 	await withConstraintMessages(
-		db.update(entrants).set(updatePayload).where(eq(entrants.id, input.entrantId)),
 		{
-			entrants_event_competitor_idx: "That bib number is already taken in the target sub-event.",
+			entrants_event_competitor_idx:
+				"That bib number is already taken in the target sub-event.",
 		},
+		() =>
+			db
+				.update(entrants)
+				.set(updatePayload)
+				.where(eq(entrants.id, input.entrantId)),
 	);
 
 	return { success: true };

@@ -67,7 +67,9 @@ export async function listMyOrganizations(viewer: Viewer) {
 				.select({
 					eventGroupId: eventGroups.id,
 					eventGroupName: eventGroups.name,
+					eventGroupSlug: eventGroups.slug,
 					organizationName: organizations.name,
+					organizationSlug: organizations.slug,
 					roles: eventGroupStaff.roles,
 				})
 				.from(eventGroupStaff)
@@ -276,6 +278,7 @@ export async function getOrganizationOverview(viewer: Viewer, slug: string) {
 					name: events.name,
 					eventGroupId: eventGroups.id,
 					eventGroupName: eventGroups.name,
+					eventGroupSlug: eventGroups.slug,
 					timeZone: eventGroups.timeZone,
 					courseId: events.courseId,
 					courseName: courses.name,
@@ -362,7 +365,11 @@ export async function updateEventGroup(
 	data: z.infer<typeof updateEventGroupInput>,
 ) {
 	const access = await getEventGroupAccess(viewer, data.eventGroupId);
-	if (!access || !access.can.editEventGroup) {
+	if (
+		!access ||
+		(viewer.user.role !== "admin" &&
+			!orgRolesCan(access.orgRoles, "eventGroup", "update"))
+	) {
 		throw new ForbiddenError();
 	}
 
@@ -414,7 +421,11 @@ export async function deleteEventGroup(
 	data: z.infer<typeof deleteEventGroupInput>,
 ) {
 	const access = await getEventGroupAccess(viewer, data.eventGroupId);
-	if (!access || !access.can.editEventGroup) {
+	if (
+		!access ||
+		(viewer.user.role !== "admin" &&
+			!orgRolesCan(access.orgRoles, "eventGroup", "delete"))
+	) {
 		throw new ForbiddenError();
 	}
 

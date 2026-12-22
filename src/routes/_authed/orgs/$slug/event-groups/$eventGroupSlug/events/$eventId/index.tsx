@@ -165,7 +165,7 @@ function SubEventOverviewGunStartTab() {
 		setIsGeneratingTsd(true);
 		setTsdFeedback(null);
 		try {
-			const res = await tsdGenerateIntervalStartsFn({
+			const res = await tsdGenerateIntervalsFn({
 				data: {
 					eventId: event().id,
 					baseStartTimeUtc: new Date(tsdBaseStart()).toISOString(),
@@ -329,7 +329,7 @@ function SubEventOverviewGunStartTab() {
 						</div>
 
 						<Badge
-							variant={hasStarted() ? "primary" : "secondary"}
+							variant={hasStarted() ? "forest" : "secondary"}
 							class="text-xs px-2.5 py-1"
 						>
 							{hasStarted() ? "Race In Progress" : "Awaiting Gun Start"}
@@ -417,7 +417,7 @@ function SubEventOverviewGunStartTab() {
 							}
 						>
 							<Button
-								variant="forest"
+								variant="default"
 								size="lg"
 								onClick={handleStartGun}
 								disabled={isStartingGun() || !access().canManageRaceControl}
@@ -515,7 +515,7 @@ function SubEventOverviewGunStartTab() {
 
 							<div class="pt-2 flex items-center justify-between">
 								<Button
-									variant="clay"
+									variant="destructive"
 									onClick={handleCloseYard}
 									disabled={isClosingYard() || !hasStarted() || !access().canManageRaceControl}
 									class="gap-1.5 font-bold text-xs"
@@ -600,7 +600,7 @@ function SubEventOverviewGunStartTab() {
 
 								<Button
 									type="submit"
-									variant="forest"
+									variant="default"
 									size="sm"
 									disabled={isGeneratingTsd() || !access().canManageRaceControl}
 									class="text-xs font-semibold"
@@ -698,7 +698,7 @@ function SubEventOverviewGunStartTab() {
 														>
 															<Button
 																size="sm"
-																variant="forest"
+																variant="default"
 																class="h-7 text-xs font-bold px-3"
 																onClick={() => handleReleaseGate(entrant.id)}
 																disabled={
@@ -838,7 +838,7 @@ function SubEventOverviewGunStartTab() {
 
 								<Button
 									type="submit"
-									variant="forest"
+									variant="default"
 									size="sm"
 									disabled={!access().canManageRaceControl}
 									class="text-xs font-semibold"

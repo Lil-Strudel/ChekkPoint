@@ -209,7 +209,7 @@ function WeekendOverviewReadinessTab() {
 												{sub.name}
 											</CardTitle>
 											<Badge
-												variant={hasStarted() ? "primary" : "secondary"}
+												variant={hasStarted() ? "forest" : "secondary"}
 												class="text-[10px]"
 											>
 												{hasStarted() ? "Racing Now" : "Pre-Race"}

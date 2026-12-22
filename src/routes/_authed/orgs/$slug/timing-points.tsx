@@ -81,7 +81,7 @@ function TimingPoints() {
 				}),
 			);
 			if (!ok && removeAction.error()) {
-				setDeleteError(removeAction.error());
+				setDeleteError(removeAction.error() ?? null);
 			}
 		} catch (err) {
 			setDeleteError(err instanceof Error ? err.message : String(err));

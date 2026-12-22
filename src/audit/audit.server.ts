@@ -26,6 +26,7 @@ import {
 	splitTimeAudits,
 	timeAllowances,
 	timingPoints,
+	type JsonObject,
 } from "../db/schema";
 import {
 	canAuditResults,
@@ -65,6 +66,99 @@ async function assertAuditPermission(
 		throw new ForbiddenError("Insufficient permissions to audit race results");
 	}
 	return access;
+}
+
+type EntrantPlaces = {
+	overallPlace: number | null;
+	genderPlace: number | null;
+	divisionPlace: number | null;
+};
+
+const NO_PLACE: EntrantPlaces = {
+	overallPlace: null,
+	genderPlace: null,
+	divisionPlace: null,
+};
+
+/** Places are derived from scored splits on demand; entrants carry no stored place. */
+async function rankEventFinishers(
+	eventId: string,
+	scoreByPenalties: boolean,
+): Promise<Map<string, EntrantPlaces>> {
+	const finishers = await db
+		.select({
+			id: entrants.id,
+			division: entrants.division,
+			gender: people.gender,
+		})
+		.from(entrants)
+		.innerJoin(people, eq(people.id, entrants.personId))
+		.where(and(eq(entrants.eventId, eventId), eq(entrants.status, "finished")));
+
+	if (finishers.length === 0) return new Map();
+
+	const totals = await db
+		.select({
+			entrantId: scoredSplitTimes.entrantId,
+			finishSeconds: sql<number>`max(${scoredSplitTimes.elapsedSeconds})`,
+			penaltyPoints: sql<number>`coalesce(sum(${scoredSplitTimes.penaltyPoints}), 0)`,
+		})
+		.from(scoredSplitTimes)
+		.where(
+			inArray(
+				scoredSplitTimes.entrantId,
+				finishers.map((f) => f.id),
+			),
+		)
+		.groupBy(scoredSplitTimes.entrantId);
+	const totalByEntrant = new Map(totals.map((t) => [t.entrantId, t]));
+
+	const score = (id: string) => {
+		const total = totalByEntrant.get(id);
+		if (!total) return Number.POSITIVE_INFINITY;
+		return Number(scoreByPenalties ? total.penaltyPoints : total.finishSeconds);
+	};
+	const ranked = [...finishers].sort((a, b) => score(a.id) - score(b.id));
+
+	const places = new Map<string, EntrantPlaces>();
+	const genderCounts = new Map<string, number>();
+	const divisionCounts = new Map<string, number>();
+	ranked.forEach((f, index) => {
+		const genderPlace = f.gender
+			? (genderCounts.get(f.gender) ?? 0) + 1
+			: null;
+		if (f.gender && genderPlace) genderCounts.set(f.gender, genderPlace);
+		const divisionPlace = (divisionCounts.get(f.division) ?? 0) + 1;
+		divisionCounts.set(f.division, divisionPlace);
+		places.set(f.id, { overallPlace: index + 1, genderPlace, divisionPlace });
+	});
+	return places;
+}
+
+function toAuditState(row: object): JsonObject {
+	return JSON.parse(JSON.stringify(row));
+}
+
+function ageOn(birthdate: string | null, on: Date): number | null {
+	if (!birthdate) return null;
+	const born = new Date(birthdate);
+	if (Number.isNaN(born.getTime())) return null;
+	let age = on.getUTCFullYear() - born.getUTCFullYear();
+	const birthdayPassed =
+		on.getUTCMonth() > born.getUTCMonth() ||
+		(on.getUTCMonth() === born.getUTCMonth() &&
+			on.getUTCDate() >= born.getUTCDate());
+	if (!birthdayPassed) age--;
+	return age;
+}
+
+function formatDistanceLabel(meters: number | null | undefined): string | null {
+	if (!meters) return null;
+	const miles = meters / 1609.344;
+	if (Math.abs(miles - Math.round(miles)) < 0.05 && miles >= 20) {
+		return `${Math.round(miles)}M`;
+	}
+	return `${Math.round(meters / 100) / 10}K`;
 }
 
 // ============================================================================
@@ -151,13 +245,10 @@ export async function getForensicWorkstationData(
 			eventId: entrants.eventId,
 			personId: entrants.personId,
 			competitorNumber: entrants.competitorNumber,
-			gender: entrants.gender,
-			age: entrants.age,
+			gender: people.gender,
 			division: entrants.division,
 			status: entrants.status,
 			actualStartTime: entrants.actualStartTime,
-			overallPlace: entrants.overallPlace,
-			genderPlace: entrants.genderPlace,
 			firstName: people.firstName,
 			lastName: people.lastName,
 		})
@@ -390,7 +481,7 @@ export async function getForensicWorkstationData(
 			id: eventRow.id,
 			name: eventRow.name,
 			scheduledStart: eventRow.scheduledStart.toISOString(),
-			actualStartIso: eventRow.actualStartTime?.toISOString() ?? null,
+			actualStartIso: eventRow.actualStart?.toISOString() ?? null,
 		},
 		eventGroup: {
 			id: groupRow.id,
@@ -494,17 +585,12 @@ export async function getPublicEntrantTelemetry(
 			eventId: entrants.eventId,
 			personId: entrants.personId,
 			competitorNumber: entrants.competitorNumber,
-			gender: entrants.gender,
-			age: entrants.age,
+			gender: people.gender,
+			birthdate: people.birthdate,
+			address: people.address,
 			division: entrants.division,
 			status: entrants.status,
 			actualStartTime: entrants.actualStartTime,
-			overallPlace: entrants.overallPlace,
-			genderPlace: entrants.genderPlace,
-			divisionPlace: entrants.divisionPlace,
-			city: entrants.city,
-			state: entrants.state,
-			country: entrants.country,
 			firstName: people.firstName,
 			lastName: people.lastName,
 		})
@@ -734,9 +820,19 @@ export async function getPublicEntrantTelemetry(
 	});
 
 	// City / State string without exact street address
-	const cityState = [entrantRow.city, entrantRow.state].filter(Boolean).join(", ") ||
-		entrantRow.country ||
-		"Mountain West, US";
+	const cityState =
+		[entrantRow.address?.city, entrantRow.address?.state]
+			.filter(Boolean)
+			.join(", ") ||
+		entrantRow.address?.country ||
+		"—";
+	const places =
+		(
+			await rankEventFinishers(
+				eventRow.id,
+				groupRow.discipline === "tsd_regularity",
+			)
+		).get(entrantRow.id) ?? NO_PLACE;
 
 	// Latest split info
 	const lastCompleted = timeline.filter((t) => t.status === "completed").pop();
@@ -748,13 +844,13 @@ export async function getPublicEntrantTelemetry(
 			bibNumber: entrantRow.competitorNumber,
 			displayName: `${entrantRow.firstName} ${entrantRow.lastName || ""}`.trim(),
 			gender: entrantRow.gender,
-			age: entrantRow.age,
+			age: ageOn(entrantRow.birthdate, eventRow.scheduledStart),
 			division: entrantRow.division,
 			status: entrantRow.status,
 			cityState,
-			overallPlace: entrantRow.overallPlace,
-			genderPlace: entrantRow.genderPlace,
-			divisionPlace: entrantRow.divisionPlace,
+			overallPlace: places.overallPlace,
+			genderPlace: places.genderPlace,
+			divisionPlace: places.divisionPlace,
 			actualStartTime: entrantRow.actualStartTime?.toISOString() ?? null,
 		},
 		eventGroup: {
@@ -767,14 +863,13 @@ export async function getPublicEntrantTelemetry(
 		event: {
 			id: eventRow.id,
 			name: eventRow.name,
-			distanceLabel: eventRow.distanceLabel,
+			distanceLabel: formatDistanceLabel(courseRow?.distanceMeters),
 			scheduledStart: eventRow.scheduledStart.toISOString(),
 		},
 		course: {
 			name: courseRow?.name ?? "Course",
 			distanceMeters: courseRow?.distanceMeters ?? 0,
 			elevationGainMeters: courseRow?.elevationGainMeters ?? 0,
-			elevationLossMeters: courseRow?.elevationLossMeters ?? 0,
 		},
 		timeline,
 		elevationProfile,
@@ -784,7 +879,7 @@ export async function getPublicEntrantTelemetry(
 			adjustedElapsedSeconds: lastCompleted?.adjustedElapsedSeconds ?? null,
 			adjustedElapsedFormatted: lastCompleted?.adjustedElapsedFormatted ?? "—",
 			totalAllowanceSeconds,
-			overallPlace: entrantRow.overallPlace,
+			overallPlace: places.overallPlace,
 			status: entrantRow.status,
 			projectedFinishFormatted: projectionRow?.projectedFinishSeconds
 				? formatElapsedHms(projectionRow.projectedFinishSeconds)
@@ -857,8 +952,8 @@ export async function editScoredSplit(
 	await db.insert(splitTimeAudits).values({
 		splitTimeId: existing.id,
 		action: "UPDATED",
-		previousState: existing as unknown as Record<string, unknown>,
-		newState: updated as unknown as Record<string, unknown>,
+		previousState: toAuditState(existing),
+		newState: toAuditState(updated),
 		changedByPersonId: personId,
 		changeReason: input.changeReason.trim(),
 	});
@@ -911,7 +1006,7 @@ export async function insertScoredSplit(
 		splitTimeId: inserted.id,
 		action: "CREATED",
 		previousState: null,
-		newState: inserted as unknown as Record<string, unknown>,
+		newState: toAuditState(inserted),
 		changedByPersonId: personId,
 		changeReason: input.changeReason.trim(),
 	});
@@ -957,7 +1052,7 @@ export async function deleteScoredSplit(
 	await db.insert(splitTimeAudits).values({
 		splitTimeId: existing.id,
 		action: "DELETED",
-		previousState: existing as unknown as Record<string, unknown>,
+		previousState: toAuditState(existing),
 		newState: null,
 		changedByPersonId: personId,
 		changeReason: input.changeReason.trim(),
@@ -1253,7 +1348,7 @@ export async function rebuildSplits(
 			)
 			.orderBy(asc(rawTimingEvents.recordedTimeUtc));
 
-		const startTime = ent.actualStartTime ?? eventRow.gunStartTime ?? eventRow.scheduledStart;
+		const startTime = ent.actualStartTime ?? eventRow.actualStart ?? eventRow.scheduledStart;
 		const newlyInserted: Array<typeof scoredSplitTimes.$inferSelect> = [];
 
 		let lastDistance = 0;
@@ -1373,7 +1468,7 @@ export async function establishDrops(
 	const candidateIds = candidates.map((c) => c.id);
 	await db
 		.update(entrants)
-		.set({ status: input.defaultStatus, updatedAt: new Date() })
+		.set({ status: input.defaultStatus })
 		.where(inArray(entrants.id, candidateIds));
 
 	return { sweptCount: candidateIds.length };
@@ -1456,6 +1551,10 @@ export async function certifyOfficialResults(
 
 		// 3. Write finishes and DNFs into person_race_history & refresh historical summaries
 		const raceName = `${groupRow.name} - ${eventRow.name}`;
+		const places = await rankEventFinishers(
+			eventRow.id,
+			groupRow.discipline === "tsd_regularity",
+		);
 		const raceDate = groupRow.startDate.toISOString().substring(0, 10);
 
 		for (const ent of entrantsRows) {
@@ -1491,13 +1590,13 @@ export async function certifyOfficialResults(
 						raceName,
 						raceDate,
 						distanceMeters: courseRow?.distanceMeters ?? null,
-						distanceLabel: eventRow.distanceLabel ?? null,
+						distanceLabel: formatDistanceLabel(courseRow?.distanceMeters),
 						elevationGainMeters: courseRow?.elevationGainMeters ?? null,
 						elapsedSeconds: elapsedSec ? Math.floor(elapsedSec) : null,
 						finishTimeFormatted: formatElapsedHms(elapsedSec),
-						overallPlace: ent.overallPlace,
-						genderPlace: ent.genderPlace,
-						divisionPlace: ent.divisionPlace,
+						overallPlace: places.get(ent.id)?.overallPlace ?? null,
+						genderPlace: places.get(ent.id)?.genderPlace ?? null,
+						categoryPlace: places.get(ent.id)?.divisionPlace ?? null,
 						status: raceStatus,
 					});
 				}
@@ -1582,22 +1681,25 @@ export async function exportResultsData(
 		.select({
 			id: entrants.id,
 			competitorNumber: entrants.competitorNumber,
-			gender: entrants.gender,
-			age: entrants.age,
+			gender: people.gender,
+			birthdate: people.birthdate,
+			address: people.address,
 			division: entrants.division,
 			status: entrants.status,
-			overallPlace: entrants.overallPlace,
-			city: entrants.city,
-			state: entrants.state,
-			country: entrants.country,
 			firstName: people.firstName,
 			lastName: people.lastName,
-			birthDate: people.birthDate,
 		})
 		.from(entrants)
 		.innerJoin(people, eq(people.id, entrants.personId))
 		.where(eq(entrants.eventId, input.eventId))
-		.orderBy(asc(entrants.overallPlace), asc(entrants.competitorNumber));
+		.orderBy(asc(entrants.competitorNumber));
+	const places = await rankEventFinishers(
+		input.eventId,
+		groupRow.discipline === "tsd_regularity",
+	);
+	const placeOf = (id: string) =>
+		places.get(id)?.overallPlace ?? Number.POSITIVE_INFINITY;
+	entrantsRows.sort((a, b) => placeOf(a.id) - placeOf(b.id));
 
 	const entrantIds = entrantsRows.map((e) => e.id);
 
@@ -1624,16 +1726,16 @@ export async function exportResultsData(
 		const penaltyPoints = runnerSplits.reduce((sum, s) => sum + s.penaltyPoints, 0);
 
 		return {
-			place: ent.overallPlace,
+			place: places.get(ent.id)?.overallPlace ?? null,
 			bib: ent.competitorNumber,
 			firstName: ent.firstName,
 			lastName: ent.lastName ?? "",
-			age: ent.age,
+			age: ageOn(ent.birthdate, eventRow.scheduledStart),
 			gender: ent.gender,
-			birthDate: ent.birthDate ? ent.birthDate.toISOString().substring(0, 10) : null,
-			nationality: ent.country || "USA",
-			city: ent.city,
-			state: ent.state,
+			birthDate: ent.birthdate,
+			nationality: ent.address?.country || "USA",
+			city: ent.address?.city ?? null,
+			state: ent.address?.state ?? null,
 			totalElapsedSeconds: lastSplit?.elapsedSeconds ?? null,
 			status: ent.status,
 			division: ent.division,

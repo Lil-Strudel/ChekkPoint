@@ -132,7 +132,7 @@ function StationCrossCheckBoardPage() {
 						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
 						params={{ slug: params().slug, eventGroupSlug: params().eventGroupSlug }}
 						search={{ station: station().code }}
-						class={buttonVariants({ variant: "forest", size: "sm" })}
+						class={buttonVariants({ variant: "default", size: "sm" })}
 					>
 						⏱️ Open Station Logger
 					</Link>
@@ -148,7 +148,9 @@ function StationCrossCheckBoardPage() {
 					<p class="text-xs text-muted-foreground mt-0.5">
 						Station Code: <span class="font-mono font-bold text-foreground">{station().code}</span>
 						{station().elevationMeters && ` · Elevation: ${station().elevationMeters}m`}
-						{` · GPS: ${station().latitude.toFixed(4)}, ${station().longitude.toFixed(4)}`}
+						<Show when={station().latitude !== null && station().longitude !== null}>
+							{` · GPS: ${station().latitude?.toFixed(4)}, ${station().longitude?.toFixed(4)}`}
+						</Show>
 					</p>
 				</div>
 
@@ -499,7 +501,9 @@ function StationCrossCheckBoardPage() {
 						Event Group: <strong>{eventGroup().name}</strong> · Station:{" "}
 						<strong>{station().name}</strong> ({station().code})
 						{station().elevationMeters && ` · Elevation: ${station().elevationMeters}m`}
-						{` · GPS: ${station().latitude.toFixed(4)}, ${station().longitude.toFixed(4)}`}
+						<Show when={station().latitude !== null && station().longitude !== null}>
+							{` · GPS: ${station().latitude?.toFixed(4)}, ${station().longitude?.toFixed(4)}`}
+						</Show>
 					</p>
 					<div class="flex gap-4 mt-2 text-xs font-mono">
 						<span>Expected: {zones().expectedNext.length}</span>
@@ -694,7 +698,7 @@ function BibGridCard(props: {
 					<div class="grid grid-cols-2 gap-1.5">
 						<Button
 							type="button"
-							variant="forest"
+							variant="default"
 							size="sm"
 							class="text-xs h-8"
 							disabled={props.isSubmitting}

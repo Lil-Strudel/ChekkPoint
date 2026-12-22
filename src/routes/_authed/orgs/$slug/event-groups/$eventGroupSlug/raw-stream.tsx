@@ -195,7 +195,7 @@ function RawTimingStreamPage() {
 
 					<Button
 						type="button"
-						variant="forest"
+						variant="default"
 						size="sm"
 						class="gap-1.5"
 						onClick={() => setSimModalOpen(true)}
@@ -397,7 +397,7 @@ function RawTimingStreamPage() {
 							>
 								Cancel
 							</Button>
-							<Button type="submit" variant="forest" disabled={isSubmittingMt63()}>
+							<Button type="submit" variant="default" disabled={isSubmittingMt63()}>
 								{isSubmittingMt63() ? "Ingesting..." : "Batch Ingest Radio Block"}
 							</Button>
 						</DialogFooter>
@@ -482,7 +482,7 @@ function RawTimingStreamPage() {
 							>
 								Cancel
 							</Button>
-							<Button type="submit" variant="forest" disabled={isSimulating()}>
+							<Button type="submit" variant="default" disabled={isSimulating()}>
 								{isSimulating() ? "Firing..." : "Fire Test Pulse"}
 							</Button>
 						</DialogFooter>

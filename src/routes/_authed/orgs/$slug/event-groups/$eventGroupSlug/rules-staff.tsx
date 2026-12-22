@@ -178,7 +178,7 @@ function DisciplineRulesStaffMatrixTab() {
 	const handleRemoveStation = async (staffId: string, pointId: string) => {
 		if (!confirm("Remove this station assignment?")) return;
 		try {
-			await removeStaffTimingPointFn({
+			await removeStaffStationFn({
 				data: {
 					eventGroupId: group().id,
 					staffId,
@@ -414,7 +414,7 @@ function DisciplineRulesStaffMatrixTab() {
 								<div class="pt-2">
 									<Button
 										type="submit"
-										variant="forest"
+										variant="default"
 										class="w-full text-xs font-semibold"
 										disabled={isSavingRules() || !access().canManageStaff}
 									>
@@ -441,7 +441,7 @@ function DisciplineRulesStaffMatrixTab() {
 
 							<Show when={access().canManageStaff}>
 								<Button
-									variant="forest"
+									variant="default"
 									size="sm"
 									onClick={() => setRosterOpen(true)}
 									class="gap-1 text-xs font-semibold cursor-pointer"
@@ -670,7 +670,7 @@ function DisciplineRulesStaffMatrixTab() {
 							>
 								Cancel
 							</Button>
-							<Button type="submit" variant="forest" disabled={isRostering()}>
+							<Button type="submit" variant="default" disabled={isRostering()}>
 								{isRostering() ? "Rostering..." : "Roster Staff"}
 							</Button>
 						</DialogFooter>
@@ -711,7 +711,7 @@ function DisciplineRulesStaffMatrixTab() {
 							>
 								Cancel
 							</Button>
-							<Button type="submit" variant="forest">
+							<Button type="submit" variant="default">
 								Assign Station
 							</Button>
 						</DialogFooter>
