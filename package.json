@@ -7,7 +7,7 @@
     "dev": "pnpm services:up && vite dev --port 3000",
     "generate-routes": "tsr generate",
     "build": "tsc --noEmit && vite build",
-    "start": "node .output/server/index.mjs",
+    "start": "NODE_ENV=production node .output/server/index.mjs",
     "preview": "vite preview",
     "format": "biome format",
     "lint": "biome lint",
