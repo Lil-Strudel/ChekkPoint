@@ -2299,7 +2299,7 @@ export const COLLECTIONS: readonly CollectionMetadata[] = [
 				defaultValue: "'unprocessed'",
 				constraints: ["Enum"],
 				description:
-					"Pulse validation lifecycle: 'unprocessed', 'matched', 'duplicate_subordinate', 'rejected_invalid', 'flagged_discrepancy'.",
+					"Pulse validation lifecycle: 'unprocessed', 'matched', 'duplicate_subordinate', 'rejected_invalid', 'flagged_discrepancy', 'pending_review'.",
 			},
 			{
 				name: "auditNote",
@@ -2400,6 +2400,12 @@ export const COLLECTIONS: readonly CollectionMetadata[] = [
 						value: "flagged_discrepancy",
 						label: "Flagged Discrepancy",
 						description: "Variance with primary hardware exceeds threshold.",
+					},
+					{
+						value: "pending_review",
+						label: "Pending Review",
+						description:
+							"Recorded in an offline logbook without verified access; an official accepts or rejects it.",
 					},
 				],
 			},

@@ -1,8 +1,10 @@
 import * as z from "zod";
+import { isoInstant } from "../lib/time-schemas.ts";
 import {
 	recordStationSplitInput,
 	reportRunnerDropInput,
-} from "./field-ops.shared";
+	subSplitKindSchema,
+} from "./field-ops.shared.ts";
 
 /** Marks a write the server will never accept, so the device stops retrying it. */
 export const FIELD_REJECTED_PREFIX = "Rejected: ";
@@ -74,4 +76,43 @@ export interface EventPack {
 	events: PackEvent[];
 	entrants: PackEntrant[];
 	staff: Array<{ personId: string; name: string }>;
+}
+
+export const logbookEntry = z.object({
+	id: z.uuid(),
+	stationCode: z.string().trim().min(1).max(40),
+	competitorNumber: z.string().trim().min(1).max(20),
+	subSplitKind: subSplitKindSchema,
+	recordedTimeUtc: isoInstant,
+	operator: z.string().trim().min(1).max(100),
+});
+export type LogbookEntry = z.infer<typeof logbookEntry>;
+
+export const uploadLogbookInput = z.object({
+	eventGroupId: z.uuid(),
+	entries: z.array(logbookEntry).min(1).max(500),
+});
+
+export const reviewLogbookInput = z.object({
+	rawEventId: z.uuid(),
+	decision: z.enum(["accept", "reject"]),
+});
+
+const normalize = (text: string) =>
+	text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/** A volunteer types the station from memory; use the real code when only one fits. */
+export function resolveTypedStation(
+	typed: string,
+	stations: Array<{ code: string; name: string }>,
+) {
+	const wanted = normalize(typed);
+	if (!wanted) return null;
+	const exact = stations.find((s) => normalize(s.code) === wanted);
+	if (exact) return exact.code;
+	const candidates = stations.filter(
+		(s) =>
+			normalize(s.code).includes(wanted) || normalize(s.name).includes(wanted),
+	);
+	return candidates.length === 1 ? candidates[0].code : null;
 }

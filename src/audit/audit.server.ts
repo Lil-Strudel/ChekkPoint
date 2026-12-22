@@ -28,6 +28,7 @@ import {
 	timeAllowances,
 	timingPoints,
 } from "../db/schema";
+import type { reviewLogbookInput } from "../field-ops/field-data.shared";
 import {
 	canAuditResults,
 	type certifyOfficialResultsInput,
@@ -1375,7 +1376,7 @@ export async function rebuildEntrantSplits(
 			and(
 				eq(rawTimingEvents.eventGroupId, eventRow.eventGroupId),
 				eq(rawTimingEvents.competitorNumber, ent.competitorNumber),
-				sql`${rawTimingEvents.status} not in ('rejected_invalid', 'duplicate_subordinate')`,
+				sql`${rawTimingEvents.status} not in ('rejected_invalid', 'duplicate_subordinate', 'pending_review')`,
 			),
 		)
 		.orderBy(asc(rawTimingEvents.recordedTimeUtc));
@@ -1855,4 +1856,77 @@ export async function exportResultsData(
 		filename,
 		rowCount: exportRunners.length,
 	};
+}
+
+/**
+ * An official's verdict on a time from an offline logbook. Accepting scores it
+ * like any other punch; rejecting keeps it on record, void.
+ */
+export async function reviewLogbookPunch(
+	viewer: Viewer,
+	input: z.infer<typeof reviewLogbookInput>,
+) {
+	const [raw] = await db
+		.select()
+		.from(rawTimingEvents)
+		.where(eq(rawTimingEvents.id, input.rawEventId))
+		.limit(1);
+	if (!raw) throw notFound();
+	await assertAuditPermission(viewer, raw.eventGroupId);
+	if (raw.status !== "pending_review") {
+		throw new Error("This time has already been reviewed");
+	}
+	const personId =
+		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
+	const reviewer = viewer.user.name || viewer.user.email;
+	const note = (verdict: string) =>
+		`${raw.auditNote ? `${raw.auditNote}; ` : ""}${verdict} by ${reviewer}`;
+
+	if (input.decision === "reject") {
+		await db
+			.update(rawTimingEvents)
+			.set({
+				status: "rejected_invalid",
+				auditNote: note("Logbook time rejected"),
+			})
+			.where(eq(rawTimingEvents.id, raw.id));
+		return { status: "rejected_invalid" as const };
+	}
+
+	const [row] = await db
+		.select({ entrant: entrants, event: events })
+		.from(entrants)
+		.innerJoin(events, eq(events.id, entrants.eventId))
+		.where(
+			and(
+				eq(events.eventGroupId, raw.eventGroupId),
+				eq(entrants.competitorNumber, raw.competitorNumber),
+			),
+		)
+		.limit(1);
+	if (!row) {
+		throw new Error(
+			`No runner has bib ${raw.competitorNumber}, so it can't be accepted. Reject it and add the right bib's time by hand.`,
+		);
+	}
+	const splitByCode = await loadSplitsByCode(row.event.courseId);
+	if (!splitByCode.has(raw.timingPointCode.toUpperCase())) {
+		throw new Error(
+			`${raw.timingPointCode} isn't a station on ${row.event.name}, so it can't be accepted. Reject it and add the time by hand.`,
+		);
+	}
+	await db.transaction(async (tx) => {
+		await tx
+			.update(rawTimingEvents)
+			.set({ status: "matched", auditNote: note("Logbook time accepted") })
+			.where(eq(rawTimingEvents.id, raw.id));
+		await rebuildEntrantSplits(tx, {
+			eventRow: row.event,
+			entrant: row.entrant,
+			splitByCode,
+			personId,
+			changeReason: `Accepted logbook time ${raw.timingPointCode} ${raw.subSplitKind}`,
+		});
+	});
+	return { status: "matched" as const };
 }

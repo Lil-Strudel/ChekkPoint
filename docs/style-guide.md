@@ -241,6 +241,7 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<FieldRecentPunches>`, `<FieldPunchDialog>` | `FieldRecentPunches.tsx`, `FieldPunchDialog.tsx` | `Button`, `Dialog` | The latest times with sync state; undo, fix bib/time/kind or record another. |
 | `<FieldDropDialog>`, `<FieldPaperEntryDialog>` | `FieldDropDialog.tsx`, `FieldPaperEntryDialog.tsx` | `Dialog`, `ToggleGroup`, `FormField` | Report a drop (stopped here or withdrew on course); copy times from a paper log in the race's time zone. |
 | `<FieldCrossCheck>` | `FieldCrossCheck.tsx` | `StatTile` | The station tally: counts, who's in the station, overdue, missed and dropped. |
+| `<FieldLogbookStart>`, `<FieldLogbookScreen>` | `FieldLogbook.tsx` | `Card`, `FormField`, `ToggleGroup`, `FieldKeypad` | Offline logbook for a device that was never set up: station and name, then bib + In/Out saved on the device until it can upload for review. |
 
 ### Nav Link Design Rationale
 Header navigation in `Header.tsx` preserves `.nav-link` with its sliding 1.5px forest underline transition (`::after`, `scaleX` 0→1) rather than stock button pills. This directly matches the starlink.com editorial design ethos established in ChekkPoint's foundations.

@@ -19,6 +19,8 @@ import {
 import {
 	type EventPack,
 	FIELD_REJECTED_PREFIX,
+	type LogbookEntry,
+	resolveTypedStation,
 	type VoidPunchInput,
 } from "./field-data.shared";
 import {
@@ -271,4 +273,51 @@ export async function fieldShapeScope(actor: FieldActor, eventGroupId: string) {
 		.from(events)
 		.where(eq(events.eventGroupId, eventGroupId));
 	return rows.map((row) => row.id);
+}
+
+/**
+ * Takes times from an offline logbook, recorded before this device had any
+ * access. They wait as pending_review for an official, so an unverified
+ * device can never change results on its own.
+ */
+export async function uploadLogbook(
+	actor: FieldActor,
+	input: { eventGroupId: string; entries: LogbookEntry[] },
+) {
+	await requireAccess(actor, input.eventGroupId);
+	const stations = await listEventGroupStations(input.eventGroupId);
+	const uploadedBy =
+		actor.kind === "grant"
+			? `device ${actor.grant.label}`
+			: "a signed-in volunteer";
+	const inserted = await db
+		.insert(rawTimingEvents)
+		.values(
+			input.entries.map((entry) => ({
+				eventGroupId: input.eventGroupId,
+				competitorNumber: entry.competitorNumber,
+				timingPointCode:
+					resolveTypedStation(entry.stationCode, stations) ??
+					entry.stationCode.toUpperCase(),
+				subSplitKind: entry.subSplitKind,
+				recordedTimeUtc: new Date(entry.recordedTimeUtc),
+				source: "mobile_offline_app" as const,
+				sourceDeviceId: actor.kind === "grant" ? actor.grant.id : null,
+				recordedByPersonId: null,
+				sourceOperator: entry.operator,
+				clientPunchId: entry.id,
+				rawPayload: {
+					unverifiedLogbook: true,
+					uploadedBy,
+					typedStation: entry.stationCode,
+				},
+				status: "pending_review" as const,
+				auditNote: `Offline logbook kept by ${entry.operator}; needs review`,
+			})),
+		)
+		.onConflictDoNothing({
+			target: [rawTimingEvents.eventGroupId, rawTimingEvents.clientPunchId],
+		})
+		.returning({ id: rawTimingEvents.id });
+	return { received: input.entries.length, added: inserted.length };
 }

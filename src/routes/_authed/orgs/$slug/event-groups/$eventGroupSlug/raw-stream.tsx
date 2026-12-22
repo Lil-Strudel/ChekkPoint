@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
 import * as z from "zod";
+import ActionError from "~/components/ActionError";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -15,6 +16,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { NativeSelect } from "~/components/ui/native-select";
+import { reviewLogbookPunchFn } from "~/field-ops/field-data.functions";
 import {
 	getRawTimingStream,
 	ingestMt63Block,
@@ -56,6 +58,7 @@ const STATUS_BADGE_VARIANTS: Record<
 	duplicate_subordinate: "clay",
 	rejected_invalid: "destructive",
 	flagged_discrepancy: "destructive",
+	pending_review: "clay",
 };
 
 function RawTimingStreamPage() {
@@ -67,6 +70,21 @@ function RawTimingStreamPage() {
 	const group = () => data().eventGroup;
 	const items = () => data().items;
 	const counts = () => data().counts;
+
+	const [reviewing, setReviewing] = createSignal<string | null>(null);
+	const [reviewError, setReviewError] = createSignal<string>();
+	const review = async (rawEventId: string, decision: "accept" | "reject") => {
+		setReviewing(rawEventId);
+		setReviewError(undefined);
+		try {
+			await reviewLogbookPunchFn({ data: { rawEventId, decision } });
+			await router.invalidate();
+		} catch (err) {
+			setReviewError(err instanceof Error ? err.message : String(err));
+		} finally {
+			setReviewing(null);
+		}
+	};
 
 	// MT63 Paste Modal
 	const [mt63ModalOpen, setMt63ModalOpen] = createSignal(false);
@@ -310,7 +328,24 @@ function RawTimingStreamPage() {
 						{counts().flagged_discrepancy}
 					</span>
 				</Link>
+
+				<Link
+					to="/orgs/$slug/event-groups/$eventGroupSlug/raw-stream"
+					params={{
+						slug: params().slug,
+						eventGroupSlug: params().eventGroupSlug,
+					}}
+					search={{ status: "pending_review" }}
+					class="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[status=active]:bg-clay data-[status=active]:text-primary-foreground data-[status=active]:font-bold data-[status=active]:shadow-xs"
+				>
+					<span>Logbook to review</span>
+					<span class="rounded-full bg-clay/20 px-1.5 py-0.2 text-2xs tabular-nums">
+						{counts().pending_review}
+					</span>
+				</Link>
 			</div>
+
+			<ActionError error={reviewError()} />
 
 			{/* Raw Pulses Table */}
 			<Card class="border-border">
@@ -375,8 +410,33 @@ function RawTimingStreamPage() {
 														{item.status}
 													</Badge>
 												</td>
-												<td class="py-2.5 px-4 text-muted-foreground font-sans text-2xs truncate max-w-xs">
-													{item.recordedByPersonName || item.auditNote || "—"}
+												<td class="py-2.5 px-4 text-muted-foreground font-sans text-2xs max-w-xs">
+													<span class="block truncate">
+														{item.recordedByPersonName ||
+															item.sourceOperator ||
+															item.auditNote ||
+															"—"}
+													</span>
+													<Show when={item.status === "pending_review"}>
+														<span class="mt-1 flex gap-1.5">
+															<Button
+																size="xs"
+																variant="outline"
+																disabled={reviewing() === item.id}
+																onClick={() => void review(item.id, "accept")}
+															>
+																Accept
+															</Button>
+															<Button
+																size="xs"
+																variant="destructive-ghost"
+																disabled={reviewing() === item.id}
+																onClick={() => void review(item.id, "reject")}
+															>
+																Reject
+															</Button>
+														</span>
+													</Show>
 												</td>
 											</tr>
 										)}

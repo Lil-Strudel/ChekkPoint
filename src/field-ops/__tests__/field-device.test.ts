@@ -52,3 +52,27 @@ describe("field device access", () => {
 		}
 	});
 });
+
+describe("offline logbook stations", () => {
+	const stations = [
+		{ code: "BRIGHTON_LODGE", name: "Brighton Alpine Lodge" },
+		{ code: "LAMBS_CANYON", name: "Lambs Canyon Aid" },
+		{ code: "LAMBS_EXIT", name: "Lambs Canyon Exit" },
+	];
+
+	it("matches what a volunteer types to the station's real code", async () => {
+		const { resolveTypedStation } = await import("../field-data.shared.ts");
+		assert.equal(resolveTypedStation("brighton", stations), "BRIGHTON_LODGE");
+		assert.equal(
+			resolveTypedStation("Brighton Lodge", stations),
+			"BRIGHTON_LODGE",
+		);
+		assert.equal(resolveTypedStation("lambs-canyon", stations), "LAMBS_CANYON");
+	});
+
+	it("leaves ambiguous or unknown names for an official to sort out", async () => {
+		const { resolveTypedStation } = await import("../field-data.shared.ts");
+		assert.equal(resolveTypedStation("lambs", stations), null);
+		assert.equal(resolveTypedStation("summit", stations), null);
+	});
+});

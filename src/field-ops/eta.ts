@@ -98,7 +98,11 @@ interface Matched {
 }
 
 const DROPPED = new Set(["dnf", "retired", "dns", "dq", "otl"]);
-const IGNORED_PUNCHES = new Set(["rejected_invalid", "duplicate_subordinate"]);
+const IGNORED_PUNCHES = new Set([
+	"rejected_invalid",
+	"duplicate_subordinate",
+	"pending_review",
+]);
 
 export function kindsForSplit(split: PackSplit): PunchKind[] {
 	const kinds: PunchKind[] = [];

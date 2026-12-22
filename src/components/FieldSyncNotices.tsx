@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 import { Button } from "~/components/ui/button";
+import { device } from "~/field-ops/device-state";
 import {
 	authProblem,
 	dismissWriteProblem,
@@ -7,6 +8,7 @@ import {
 	pendingWrites,
 	writeProblems,
 } from "~/field-ops/field-db";
+import { logbook, logbookUploadError } from "~/field-ops/logbook";
 
 /**
  * Problems that put recorded times at risk, kept above the entry screen so a
@@ -32,6 +34,17 @@ export function FieldSyncNotices() {
 					{pendingWrites()} {pendingWrites() === 1 ? "change" : "changes"} can't
 					send: {authProblem()}. They're safe on this device. Ask the organizer
 					for a new station link, or sign in.
+				</div>
+			</Show>
+			<Show when={device() && logbook()?.entries.length}>
+				<div
+					role="status"
+					class="border-b border-border bg-warning px-4 py-2 text-sm text-warning-foreground"
+				>
+					{logbook()?.entries.length} offline logbook{" "}
+					{logbook()?.entries.length === 1 ? "time is" : "times are"} waiting to
+					send for review.
+					<Show when={logbookUploadError()}>{(error) => <> {error()}</>}</Show>
 				</div>
 			</Show>
 			<For each={writeProblems()}>

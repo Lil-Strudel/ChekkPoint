@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/solid-router";
-import { Match, Show, Switch } from "solid-js";
+import { createSignal, Match, Show, Switch } from "solid-js";
 import * as z from "zod";
 import { FieldStationPicker } from "~/components/FieldDeviceDetails";
 import {
@@ -8,9 +8,13 @@ import {
 	StationLinkHelp,
 } from "~/components/FieldDeviceSetup";
 import { FieldInstallHelp } from "~/components/FieldInstallHelp";
+import {
+	FieldLogbookScreen,
+	FieldLogbookStart,
+} from "~/components/FieldLogbook";
 import { ReadinessList, useFieldReadiness } from "~/components/FieldReadiness";
 import { FieldStationScreen } from "~/components/FieldStationScreen";
-import { buttonVariants } from "~/components/ui/button";
+import { Button, buttonVariants } from "~/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -19,6 +23,7 @@ import {
 	CardTitle,
 } from "~/components/ui/card";
 import { device, deviceLoaded } from "~/field-ops/device-state";
+import { logbook } from "~/field-ops/logbook";
 
 export const Route = createFileRoute("/field/")({
 	validateSearch: z.object({
@@ -36,6 +41,7 @@ function FieldHome() {
 	const clearJoin = () =>
 		void navigate({ to: "/field", search: {}, replace: true });
 
+	const [settingUp, setSettingUp] = createSignal(false);
 	const recording = () => deviceLoaded() && !search().join && station();
 
 	return (
@@ -69,6 +75,12 @@ function FieldHome() {
 								</CardContent>
 							</Card>
 						</Match>
+						<Match when={!device() && logbook() && !settingUp()}>
+							<FieldLogbookScreen />
+							<Button variant="outline" onClick={() => setSettingUp(true)}>
+								I have signal: set up this device
+							</Button>
+						</Match>
 						<Match when={!device()}>
 							<Card>
 								<CardHeader>
@@ -90,6 +102,11 @@ function FieldHome() {
 							</Card>
 							<PersonalDeviceSetup />
 							<StationLinkHelp />
+							<Show when={logbook()} fallback={<FieldLogbookStart />}>
+								<Button variant="outline" onClick={() => setSettingUp(false)}>
+									Back to the offline logbook
+								</Button>
+							</Show>
 							<FieldInstallHelp />
 						</Match>
 						<Match when={!station()}>

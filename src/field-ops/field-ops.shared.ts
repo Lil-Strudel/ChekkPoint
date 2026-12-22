@@ -49,6 +49,7 @@ export const rawTimingStatusSchema = z.enum([
 	"duplicate_subordinate",
 	"rejected_invalid",
 	"flagged_discrepancy",
+	"pending_review",
 ]);
 
 export const recordStationSplitInput = z.object({

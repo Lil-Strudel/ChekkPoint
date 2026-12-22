@@ -1148,6 +1148,8 @@ export async function getRawTimingStreamData(
 		flagged_discrepancy: allEvents.filter(
 			(e) => e.status === "flagged_discrepancy",
 		).length,
+		pending_review: allEvents.filter((e) => e.status === "pending_review")
+			.length,
 	};
 
 	return {

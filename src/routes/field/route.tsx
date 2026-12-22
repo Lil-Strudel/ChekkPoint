@@ -6,7 +6,7 @@ import { ReadinessPill, useFieldReadiness } from "~/components/FieldReadiness";
 import { FieldSyncNotices } from "~/components/FieldSyncNotices";
 import { FieldUpdateBanner } from "~/components/FieldUpdateBanner";
 import { Button } from "~/components/ui/button";
-import { Toaster } from "~/components/ui/toast";
+import { showToast, Toaster } from "~/components/ui/toast";
 import {
 	device,
 	loadDevice,
@@ -14,6 +14,11 @@ import {
 } from "~/field-ops/device-state";
 import { eventPack, startEventPackSync } from "~/field-ops/event-pack";
 import { getFieldDb, pendingWrites } from "~/field-ops/field-db";
+import {
+	loadLogbook,
+	logbook,
+	uploadLogbookIfReady,
+} from "~/field-ops/logbook";
 import { startPwa } from "~/pwa/pwa";
 
 export const Route = createFileRoute("/field")({
@@ -29,9 +34,26 @@ function FieldLayout() {
 	onMount(() => {
 		startPwa();
 		void loadDevice().then(refreshDeviceGrant);
-		const onOnline = () => void refreshDeviceGrant();
+		void loadLogbook();
+		const onOnline = () => {
+			void refreshDeviceGrant();
+			void uploadLogbookIfReady();
+		};
 		window.addEventListener("online", onOnline);
 		onCleanup(() => window.removeEventListener("online", onOnline));
+	});
+
+	createEffect(() => {
+		if (!device() || !logbook()?.entries.length) return;
+		void uploadLogbookIfReady().then((sent) => {
+			if (sent) {
+				showToast({
+					title: `Sent ${sent} logbook ${sent === 1 ? "time" : "times"}`,
+					description: "Race control checks them before they count.",
+					variant: "success",
+				});
+			}
+		});
 	});
 
 	createEffect(() => {

@@ -78,6 +78,7 @@ export const rawTimingStatusEnum = pgEnum("raw_timing_status", [
 	"duplicate_subordinate", // Subordinate hit within the cluster window (e.g. backup device)
 	"rejected_invalid", // Flagged as invalid by timer (e.g. false trigger, typo)
 	"flagged_discrepancy", // Variance with another hardware source exceeding threshold
+	"pending_review", // Recorded without verified access (offline logbook); kept out of results until accepted
 ]);
 
 export const externalPlatformEnum = pgEnum("external_platform", [

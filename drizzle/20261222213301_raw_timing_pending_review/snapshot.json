@@ -1,0 +1,41 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b7cdeab8-9c16-49a4-8ad6-0eaa9b39e750",
+  "prevIds": [
+    "73a9eb23-43a6-404f-9a00-6a3b4f90fd78"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "raw_timing_status"
+      ],
+      "writes": [
+        "s|enum|public.raw_timing_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"raw_timing_status\"]",
+      "set": {
+        "values": [
+          "unprocessed",
+          "matched",
+          "duplicate_subordinate",
+          "rejected_invalid",
+          "flagged_discrepancy",
+          "pending_review"
+        ]
+      }
+    }
+  ]
+}
