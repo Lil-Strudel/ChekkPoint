@@ -1,5 +1,5 @@
 import ebGaramondFont from "@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url";
-import manropeFont from "@fontsource/manrope/files/manrope-latin-500-normal.woff2?url";
+import manropeFont from "@fontsource/manrope/files/manrope-latin-400-normal.woff2?url";
 import {
 	createRootRoute,
 	HeadContent,

@@ -3,6 +3,7 @@ import { For } from "solid-js";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { StatTile } from "~/components/ui/stat-tile";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 import { useNow } from "~/lib/use-now";
 import { formatStart } from "~/orgs/format";
@@ -99,7 +100,7 @@ function WeekendOverviewReadinessTab() {
 			<div class="space-y-3">
 				<div class="flex items-center justify-between">
 					<div>
-						<h2 class="text-lg font-bold font-serif text-foreground">
+						<h2 class="text-lg font-display font-normal text-foreground">
 							Combined Field Custody
 						</h2>
 						<p class="text-xs text-muted-foreground">
@@ -110,7 +111,7 @@ function WeekendOverviewReadinessTab() {
 
 					<div class="text-xs text-muted-foreground">
 						Total Field:{" "}
-						<span class="font-bold text-foreground tabular-nums font-mono text-sm">
+						<span class="font-bold text-foreground tabular-nums text-sm">
 							{custody().total}
 						</span>{" "}
 						Entrants
@@ -118,79 +119,51 @@ function WeekendOverviewReadinessTab() {
 				</div>
 
 				<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-					<div class="rounded-xl border border-border bg-card p-3 shadow-xs">
-						<div class="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-							Registered
-						</div>
-						<div class="text-2xl font-bold font-mono tabular-nums text-foreground mt-1">
-							{custody().registered}
-						</div>
-						<div class="text-[10px] text-muted-foreground mt-1">
-							{custody().total > 0
+					<StatTile
+						tone="neutral"
+						label="Registered"
+						value={custody().registered}
+						hint={
+							custody().total > 0
 								? `${Math.round((custody().registered / custody().total) * 100)}% of field`
-								: "0%"}
-						</div>
-					</div>
+								: "0%"
+						}
+					/>
 
-					<div class="rounded-xl border border-forest/30 bg-forest/5 p-3 shadow-xs">
-						<div class="text-[11px] font-medium text-forest uppercase tracking-wider">
-							Checked In
-						</div>
-						<div class="text-2xl font-bold font-mono tabular-nums text-forest mt-1">
-							{custody().checkedIn}
-						</div>
-						<div class="text-[10px] text-muted-foreground mt-1">
-							Packet pickup confirmed
-						</div>
-					</div>
+					<StatTile
+						tone="forest"
+						label="Checked In"
+						value={custody().checkedIn}
+						hint="Packet pickup confirmed"
+					/>
 
-					<div class="rounded-xl border border-primary/30 bg-primary/5 p-3 shadow-xs">
-						<div class="text-[11px] font-medium text-primary uppercase tracking-wider">
-							On Course
-						</div>
-						<div class="text-2xl font-bold font-mono tabular-nums text-primary mt-1">
-							{custody().inProgress}
-						</div>
-						<div class="text-[10px] text-muted-foreground mt-1">
-							Currently racing
-						</div>
-					</div>
+					<StatTile
+						tone="forest"
+						label="On Course"
+						value={custody().inProgress}
+						hint="Currently racing"
+					/>
 
-					<div class="rounded-xl border border-emerald-600/30 bg-emerald-500/5 p-3 shadow-xs">
-						<div class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-							Finished
-						</div>
-						<div class="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
-							{custody().finished}
-						</div>
-						<div class="text-[10px] text-muted-foreground mt-1">
-							Official finishes
-						</div>
-					</div>
+					<StatTile
+						tone="forest"
+						label="Finished"
+						value={custody().finished}
+						hint="Official finishes"
+					/>
 
-					<div class="rounded-xl border border-rose-600/30 bg-rose-500/5 p-3 shadow-xs">
-						<div class="text-[11px] font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wider">
-							DNF / Swept
-						</div>
-						<div class="text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 mt-1">
-							{custody().dnf}
-						</div>
-						<div class="text-[10px] text-muted-foreground mt-1">
-							Station drops & cutoffs
-						</div>
-					</div>
+					<StatTile
+						tone="destructive"
+						label="DNF / Swept"
+						value={custody().dnf}
+						hint="Station drops & cutoffs"
+					/>
 
-					<div class="rounded-xl border border-amber-600/30 bg-amber-500/5 p-3 shadow-xs">
-						<div class="text-[11px] font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-							Retired / DNS
-						</div>
-						<div class="text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1">
-							{custody().retired + custody().dns}
-						</div>
-						<div class="text-[10px] text-muted-foreground mt-1">
-							{custody().dns} DNS · {custody().retired} Retired
-						</div>
-					</div>
+					<StatTile
+						tone="clay"
+						label="Retired / DNS"
+						value={custody().retired + custody().dns}
+						hint={`${custody().dns} DNS · ${custody().retired} Retired`}
+					/>
 				</div>
 			</div>
 
@@ -198,7 +171,7 @@ function WeekendOverviewReadinessTab() {
 			<div class="space-y-3">
 				<div class="flex items-center justify-between">
 					<div>
-						<h2 class="text-lg font-bold font-serif text-foreground">
+						<h2 class="text-lg font-display font-normal text-foreground">
 							Multi-Distance Wave & Gun Clocks
 						</h2>
 						<p class="text-xs text-muted-foreground">
@@ -224,12 +197,12 @@ function WeekendOverviewReadinessTab() {
 								<Card class="flex flex-col justify-between">
 									<CardHeader class="pb-2">
 										<div class="flex items-center justify-between gap-2">
-											<CardTitle class="text-base font-bold font-serif">
+											<CardTitle class="text-base font-display font-normal">
 												{sub.name}
 											</CardTitle>
 											<Badge
 												variant={hasStarted() ? "forest" : "secondary"}
-												class="text-[10px]"
+												class="text-2xs"
 											>
 												{hasStarted() ? "Racing Now" : "Pre-Race"}
 											</Badge>
@@ -244,12 +217,12 @@ function WeekendOverviewReadinessTab() {
 										{/* Clock display */}
 										<div class="rounded-lg bg-surface border border-border/80 p-3 flex items-center justify-between">
 											<div>
-												<div class="text-[10px] uppercase font-semibold text-muted-foreground">
+												<div class="text-2xs uppercase font-semibold text-muted-foreground">
 													{hasStarted()
 														? "Elapsed Gun Clock"
 														: "Scheduled Start"}
 												</div>
-												<div class="text-xl font-bold font-mono tabular-nums text-foreground mt-0.5">
+												<div class="text-xl font-bold tabular-nums text-foreground mt-0.5">
 													{hasStarted()
 														? formatElapsedSeconds(elapsed())
 														: formatStart(
@@ -260,10 +233,10 @@ function WeekendOverviewReadinessTab() {
 											</div>
 
 											<div class="text-right">
-												<div class="text-[10px] uppercase font-semibold text-muted-foreground">
+												<div class="text-2xs uppercase font-semibold text-muted-foreground">
 													Field
 												</div>
-												<div class="text-sm font-semibold font-mono tabular-nums text-foreground mt-0.5">
+												<div class="text-sm font-semibold tabular-nums text-foreground mt-0.5">
 													{sub.custody.checkedIn + sub.custody.inProgress} /{" "}
 													{sub.custody.total}
 												</div>
@@ -271,7 +244,7 @@ function WeekendOverviewReadinessTab() {
 										</div>
 
 										{/* Custody summary chips */}
-										<div class="flex flex-wrap gap-1.5 text-[11px] font-mono tabular-nums">
+										<div class="flex flex-wrap gap-1.5 text-2xs tabular-nums">
 											<span class="rounded bg-muted px-2 py-0.5 text-muted-foreground">
 												Reg: {sub.custody.registered}
 											</span>
@@ -281,7 +254,7 @@ function WeekendOverviewReadinessTab() {
 											<span class="rounded bg-primary/10 text-primary px-2 py-0.5">
 												On Course: {sub.custody.inProgress}
 											</span>
-											<span class="rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5">
+											<span class="rounded bg-forest/10 text-forest px-2 py-0.5">
 												Fin: {sub.custody.finished}
 											</span>
 										</div>
@@ -312,7 +285,7 @@ function WeekendOverviewReadinessTab() {
 			{/* Section 3: Pre-Race Readiness Checklist */}
 			<div class="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
 				<div>
-					<h2 class="text-lg font-bold font-serif text-foreground">
+					<h2 class="text-lg font-display font-normal text-foreground">
 						Pre-Race Readiness Checklist
 					</h2>
 					<p class="text-xs text-muted-foreground">
@@ -330,10 +303,10 @@ function WeekendOverviewReadinessTab() {
 							<span class="text-base">📍</span>
 						</div>
 						<div class="mt-2">
-							<div class="text-2xl font-bold font-mono tabular-nums text-foreground">
+							<div class="text-2xl font-bold tabular-nums text-foreground">
 								{readiness().totalStaff}
 							</div>
-							<p class="text-[11px] text-muted-foreground mt-0.5">
+							<p class="text-2xs text-muted-foreground mt-0.5">
 								Staff rostered across {readiness().totalTimingPoints} physical
 								timing points
 							</p>
@@ -358,10 +331,10 @@ function WeekendOverviewReadinessTab() {
 							<span class="text-base">🗺️</span>
 						</div>
 						<div class="mt-2">
-							<div class="text-2xl font-bold font-mono tabular-nums text-foreground">
+							<div class="text-2xl font-bold tabular-nums text-foreground">
 								{readiness().totalSplits}
 							</div>
-							<p class="text-[11px] text-muted-foreground mt-0.5">
+							<p class="text-2xs text-muted-foreground mt-0.5">
 								Total milestones and cutoff splits configured
 							</p>
 						</div>
@@ -378,10 +351,10 @@ function WeekendOverviewReadinessTab() {
 							<span class="text-base">📋</span>
 						</div>
 						<div class="mt-2">
-							<div class="text-2xl font-bold font-mono tabular-nums text-foreground">
+							<div class="text-2xl font-bold tabular-nums text-foreground">
 								{readiness().checkInRatePct}%
 							</div>
-							<p class="text-[11px] text-muted-foreground mt-0.5">
+							<p class="text-2xs text-muted-foreground mt-0.5">
 								{custody().checkedIn + custody().inProgress} / {custody().total}{" "}
 								competitors checked in
 							</p>
@@ -399,10 +372,10 @@ function WeekendOverviewReadinessTab() {
 							<span class="text-base">⛑️</span>
 						</div>
 						<div class="mt-2">
-							<div class="text-2xl font-bold font-mono tabular-nums text-foreground">
+							<div class="text-2xl font-bold tabular-nums text-foreground">
 								{readiness().emergencyContactsOnSiteCount}
 							</div>
-							<p class="text-[11px] text-muted-foreground mt-0.5">
+							<p class="text-2xs text-muted-foreground mt-0.5">
 								{readiness().emergencyContactsCount} emergency contacts on file
 								({readiness().emergencyContactsOnSiteCount} on-site)
 							</p>

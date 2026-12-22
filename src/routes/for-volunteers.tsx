@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { For } from "solid-js";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { AlertDescription, AlertTitle, Callout } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -81,7 +81,7 @@ function ForVolunteersPage() {
 				</Link>
 			</div>
 
-			<Alert variant="info" class="mb-14">
+			<Callout variant="info" class="mb-14">
 				<AlertTitle>Pre-Rostered by Your Race Director?</AlertTitle>
 				<AlertDescription>
 					Race directors assign checkpoint volunteers and captains by email
@@ -89,7 +89,7 @@ function ForVolunteersPage() {
 					your assigned timing point and live entry permissions unlock
 					automatically.
 				</AlertDescription>
-			</Alert>
+			</Callout>
 
 			<section class="mb-16">
 				<p class="page-label mb-1">Field-Proven Ergonomics</p>

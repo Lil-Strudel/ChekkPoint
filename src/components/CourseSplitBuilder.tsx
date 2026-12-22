@@ -151,7 +151,7 @@ export function CourseSplitBuilder(props: CourseSplitBuilderProps) {
 					<div class="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-forest/10 text-forest text-2xl">
 						⚡
 					</div>
-					<h3 class="font-serif text-lg font-bold text-foreground">
+					<h3 class="font-display font-normal text-lg text-foreground">
 						Quick Start: Generate Start + Finish
 					</h3>
 					<p class="mt-1 max-w-md text-sm text-muted-foreground">
@@ -220,7 +220,7 @@ export function CourseSplitBuilder(props: CourseSplitBuilderProps) {
 						<For each={props.splits}>
 							{(split, index) => (
 								<TableRow>
-									<TableCell class="text-right tabular-nums text-muted-foreground font-mono">
+									<TableCell class="text-right tabular-nums text-muted-foreground">
 										{index() + 1}
 									</TableCell>
 									<TableCell class="font-semibold text-foreground">

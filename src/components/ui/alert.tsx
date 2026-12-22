@@ -43,13 +43,34 @@ export const Alert = <T extends ValidComponent = "div">(
 	);
 };
 
-export type AlertTitleProps = ComponentProps<"h5">;
+/**
+ * Static guidance styled like an Alert. Alert is role="alert", which screen
+ * readers announce immediately, so keep it for feedback that appears at runtime.
+ */
+export type CalloutProps = ComponentProps<"div"> &
+	VariantProps<typeof alertVariants>;
+
+export const Callout = (props: CalloutProps) => {
+	const [local, others] = splitProps(props, ["class", "variant"]);
+
+	return (
+		<div
+			role="note"
+			data-slot="callout"
+			class={cn(alertVariants({ variant: local.variant }), local.class)}
+			{...others}
+		/>
+	);
+};
+
+// Not a heading element: alerts and callouts sit inside arbitrary heading levels.
+export type AlertTitleProps = ComponentProps<"div">;
 
 export const AlertTitle = (props: AlertTitleProps) => {
 	const [local, others] = splitProps(props, ["class"]);
 
 	return (
-		<h5
+		<div
 			data-slot="alert-title"
 			class={cn(
 				"mb-1 font-bold leading-tight tracking-tight text-foreground",

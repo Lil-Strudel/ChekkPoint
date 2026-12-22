@@ -147,7 +147,7 @@ function Settings() {
 											placeholder="rainshadow-running"
 											required
 										/>
-										<p class="text-[11px] text-muted-foreground">
+										<p class="text-2xs text-muted-foreground">
 											Public storefront at /organizers/{slug() || "slug"}
 										</p>
 									</div>
@@ -162,7 +162,7 @@ function Settings() {
 										onInput={(e) => setLogo(e.currentTarget.value)}
 										placeholder="https://example.com/logo.png"
 									/>
-									<p class="text-[11px] text-muted-foreground">
+									<p class="text-2xs text-muted-foreground">
 										Direct link to an image file (PNG, SVG, or WEBP).
 									</p>
 								</div>

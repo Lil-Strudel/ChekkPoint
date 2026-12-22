@@ -29,6 +29,7 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import {
 	Table,
 	TableBody,
@@ -347,7 +348,7 @@ function Account() {
 									<p class="text-xs text-muted-foreground mb-1">
 										Verified Identifier
 									</p>
-									<p class="font-mono text-xs font-semibold text-foreground truncate">
+									<p class="text-xs font-semibold text-foreground truncate tabular-nums">
 										{viewer().person?.id ?? "No athlete ID"}
 									</p>
 								</div>
@@ -412,7 +413,7 @@ function Account() {
 													<TableCell class="font-semibold capitalize">
 														<Badge variant="outline">{ext.platform}</Badge>
 													</TableCell>
-													<TableCell class="font-mono text-sm">
+													<TableCell class="text-sm tabular-nums">
 														<Show
 															when={httpUrlOrNull(ext.profileUrl)}
 															fallback={ext.externalIdentifier}
@@ -443,9 +444,8 @@ function Account() {
 													</TableCell>
 													<TableCell class="text-right">
 														<Button
-															variant="ghost"
-															size="sm"
-															class="text-destructive hover:bg-destructive/10 text-xs h-7 px-2"
+															variant="destructive-ghost"
+															size="xs"
 															onClick={() =>
 																act(
 																	() =>
@@ -505,7 +505,7 @@ function Account() {
 										<For each={data().myRaces}>
 											{(race) => (
 												<TableRow>
-													<TableCell class="font-mono font-bold text-base tabular-nums">
+													<TableCell class="font-bold text-base tabular-nums">
 														{race.competitorNumber
 															? `#${race.competitorNumber}`
 															: "—"}
@@ -549,8 +549,7 @@ function Account() {
 																	}
 																>
 																	<Button
-																		size="sm"
-																		class="h-7 px-3 text-xs"
+																		size="xs"
 																		disabled={checkingInId() === race.id}
 																		onClick={() => handleSelfCheckIn(race.id)}
 																	>
@@ -623,7 +622,7 @@ function Account() {
 																{(tp) => (
 																	<Badge
 																		variant="chip"
-																		class="text-xs font-mono"
+																		class="text-xs tabular-nums"
 																	>
 																		{tp.name} ({tp.code})
 																	</Badge>
@@ -713,9 +712,8 @@ function Account() {
 												</span>
 											</span>
 											<Button
-												size="sm"
-												variant="ghost"
-												class="h-7 px-2 text-xs text-destructive hover:bg-destructive/10"
+												size="xs"
+												variant="destructive-ghost"
 												onClick={() =>
 													act(() =>
 														unwrap(
@@ -761,9 +759,8 @@ function Account() {
 											</Badge>
 											<Show when={account.providerId !== "credential"}>
 												<Button
-													size="sm"
-													variant="ghost"
-													class="h-7 px-2 text-xs text-destructive hover:bg-destructive/10"
+													size="xs"
+													variant="destructive-ghost"
 													onClick={() =>
 														act(() =>
 															unwrap(
@@ -807,13 +804,12 @@ function Account() {
 								<For each={data().sessions}>
 									{(session) => (
 										<div class="flex items-center justify-between gap-3 text-sm border-b border-border/40 pb-2">
-											<span class="min-w-0 truncate text-muted-foreground font-mono text-xs">
+											<span class="min-w-0 truncate text-muted-foreground text-xs tabular-nums">
 												{session.userAgent ?? "Web Client"}
 											</span>
 											<Button
-												size="sm"
+												size="xs"
 												variant="ghost"
-												class="h-7 px-2 text-xs"
 												onClick={() =>
 													act(() =>
 														unwrap(
@@ -858,18 +854,17 @@ function Account() {
 					<form onSubmit={handleAddExternalProfile} class="space-y-4 py-3">
 						<div class="space-y-1.5">
 							<Label for="linkPlatformSelect">Platform</Label>
-							<select
+							<NativeSelect
 								id="linkPlatformSelect"
 								value={linkPlatform()}
 								onChange={(e) =>
 									setLinkPlatform(e.currentTarget.value as ExternalPlatform)
 								}
-								class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
 							>
 								<For each={EXTERNAL_PLATFORMS}>
 									{(plat) => <option value={plat.value}>{plat.label}</option>}
 								</For>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="space-y-1.5">

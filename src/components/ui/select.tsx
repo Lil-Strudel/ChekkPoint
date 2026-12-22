@@ -3,6 +3,7 @@ import * as SelectPrimitive from "@kobalte/core/select";
 import type { JSX, ValidComponent } from "solid-js";
 import { splitProps } from "solid-js";
 import { cn } from "~/lib/utils";
+import { fieldBase } from "./field-styles";
 
 export const Select = SelectPrimitive.Root;
 export const SelectValue = SelectPrimitive.Value;
@@ -29,7 +30,8 @@ export const SelectTrigger = <T extends ValidComponent = "button">(
 		<SelectPrimitive.Trigger
 			data-slot="select-trigger"
 			class={cn(
-				"border-input bg-surface text-foreground flex h-9 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm shadow-xs transition-colors outline-hidden focus-visible:border-ring focus-visible:ring-ring/40 focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50",
+				fieldBase,
+				"flex h-9 items-center justify-between gap-2 px-3 py-2",
 				local.class,
 			)}
 			{...others}

@@ -1,6 +1,6 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { AlertDescription, AlertTitle, Callout } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import {
@@ -20,7 +20,7 @@ function EventGroupCrewPage() {
 
 	return (
 		<div class="flex flex-col gap-8">
-			<Alert variant="info">
+			<Callout variant="info">
 				<AlertTitle>
 					Crew Access Gating Protocol — Congestion &amp; Permit Protection
 				</AlertTitle>
@@ -30,7 +30,7 @@ function EventGroupCrewPage() {
 					an aid station lot only after their runner has recorded a verified
 					split at the designated <strong>Upstream Gate Checkpoint</strong>.
 				</AlertDescription>
-			</Alert>
+			</Callout>
 
 			<Show
 				when={data().crewStations.length > 0}

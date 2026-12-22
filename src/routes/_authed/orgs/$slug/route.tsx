@@ -3,6 +3,11 @@ import { createSignal, For, Show } from "solid-js";
 import { ORG_ROLE_LABELS } from "~/auth/access";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "~/components/ui/collapsible";
 import { httpUrlOrNull } from "~/lib/safe-url";
 import { getOrganization } from "~/orgs/orgs.functions";
 
@@ -79,6 +84,7 @@ function OrgLayout() {
 							type="button"
 							onClick={() => setCollapsed(!collapsed())}
 							class="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+							aria-expanded={!collapsed()}
 							title={collapsed() ? "Expand sidebar" : "Collapse sidebar"}
 							aria-label={collapsed() ? "Expand sidebar" : "Collapse sidebar"}
 						>
@@ -107,7 +113,7 @@ function OrgLayout() {
 						<Show when={!collapsed()}>
 							<div class="flex min-w-0 flex-1 flex-col overflow-hidden">
 								<span
-									class="truncate font-serif text-base font-semibold leading-tight text-foreground"
+									class="truncate font-display font-normal text-base leading-tight text-foreground"
 									title={org().name}
 								>
 									{org().name}
@@ -116,14 +122,14 @@ function OrgLayout() {
 									<Show
 										when={!isStaffOnly()}
 										fallback={
-											<Badge variant="sage" class="text-[10px] py-0 px-1.5">
+											<Badge variant="sage" class="text-2xs py-0 px-1.5">
 												Event Staff
 											</Badge>
 										}
 									>
 										<For each={data().myRoles}>
 											{(role) => (
-												<Badge variant="forest" class="text-[10px] py-0 px-1.5">
+												<Badge variant="forest" class="text-2xs py-0 px-1.5">
 													{ORG_ROLE_LABELS[role]}
 												</Badge>
 											)}
@@ -140,7 +146,7 @@ function OrgLayout() {
 								to="/organizers/$slug"
 								params={{ slug: params().slug }}
 								target="_blank"
-								class="text-[11px] text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+								class="text-2xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
 							>
 								<span>Public Storefront</span>
 								<span>↗</span>
@@ -243,7 +249,7 @@ function OrgLayout() {
 							<Show
 								when={!collapsed()}
 								fallback={
-									<span class="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mx-auto">
+									<span class="text-2xs font-semibold text-muted-foreground uppercase tracking-wider mx-auto">
 										EG
 									</span>
 								}
@@ -251,7 +257,7 @@ function OrgLayout() {
 								<Link
 									to="/orgs/$slug/event-groups"
 									params={{ slug: params().slug }}
-									class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors"
+									class="text-2xs font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors"
 								>
 									Event Groups
 								</Link>
@@ -276,12 +282,14 @@ function OrgLayout() {
 									const subs = () => subEventsForGroup(group.id);
 
 									return (
-										<div class="flex flex-col">
+										<Collapsible
+											class="flex flex-col"
+											open={isExpanded() && !collapsed()}
+											onOpenChange={() => toggleGroupExpanded(group.id)}
+										>
 											<div class="flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-muted/40 transition-colors text-xs">
-												<button
-													type="button"
-													onClick={() => toggleGroupExpanded(group.id)}
-													class="p-1 text-muted-foreground hover:text-foreground text-[10px]"
+												<CollapsibleTrigger
+													class="p-1 text-muted-foreground hover:text-foreground text-2xs"
 													aria-label={
 														isExpanded()
 															? `Collapse ${group.name}`
@@ -289,7 +297,7 @@ function OrgLayout() {
 													}
 												>
 													{isExpanded() ? "▼" : "▶"}
-												</button>
+												</CollapsibleTrigger>
 
 												<Link
 													to="/orgs/$slug/event-groups/$eventGroupSlug"
@@ -310,11 +318,11 @@ function OrgLayout() {
 											</div>
 
 											{/* Expanded Sub-Events */}
-											<Show when={isExpanded() && !collapsed()}>
+											<CollapsibleContent>
 												<div class="ml-4 pl-2 border-l border-border/60 space-y-0.5 py-1">
 													<For each={subs()}>
 														{(event) => (
-															<div class="flex items-center justify-between text-[11px] py-0.5 px-1 rounded hover:bg-muted/30">
+															<div class="flex items-center justify-between text-2xs py-0.5 px-1 rounded hover:bg-muted/30">
 																<Link
 																	to="/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId"
 																	params={{
@@ -332,7 +340,7 @@ function OrgLayout() {
 													</For>
 
 													<Show when={subs().length === 0}>
-														<span class="text-[10px] text-muted-foreground/60 italic px-1">
+														<span class="text-2xs text-muted-foreground/60 italic px-1">
 															No sub-events yet
 														</span>
 													</Show>
@@ -344,14 +352,14 @@ function OrgLayout() {
 																slug: params().slug,
 																eventGroupSlug: group.slug,
 															}}
-															class="text-[10px] font-semibold text-primary hover:underline px-1 block"
+															class="text-2xs font-semibold text-primary hover:underline px-1 block"
 														>
 															Open Workspace →
 														</Link>
 													</div>
 												</div>
-											</Show>
-										</div>
+											</CollapsibleContent>
+										</Collapsible>
 									);
 								}}
 							</For>

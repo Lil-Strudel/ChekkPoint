@@ -8,6 +8,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { formatStartsIn } from "~/lib/events";
 import { pageHead } from "~/lib/head";
@@ -191,12 +192,9 @@ function EventsDirectoryPage() {
 				<Card class="mb-8 p-5 sm:p-6">
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_240px] md:items-end">
 						<div class="grid gap-2">
-							<label
-								for="events-search-input"
-								class="text-sm font-medium text-foreground"
-							>
+							<Label for="events-search-input">
 								Search events, locations, or organizers
-							</label>
+							</Label>
 							<Input
 								id="events-search-input"
 								type="search"

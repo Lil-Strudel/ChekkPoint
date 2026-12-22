@@ -96,7 +96,7 @@ function AllStationsCustodyPage() {
 			{/* Overview Header */}
 			<div class="flex flex-wrap items-center justify-between gap-4">
 				<div>
-					<h1 class="text-2xl font-bold font-serif text-foreground tracking-tight">
+					<h1 class="text-2xl font-display font-normal text-foreground tracking-tight">
 						Combined Aid Stations Cross-Check
 					</h1>
 					<p class="text-sm text-muted-foreground mt-0.5">
@@ -126,7 +126,7 @@ function AllStationsCustodyPage() {
 						<div class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
 							Expected Next
 						</div>
-						<div class="text-2xl font-bold text-foreground font-mono tabular-nums mt-1">
+						<div class="text-2xl font-bold text-foreground tabular-nums mt-1">
 							{totalExpected()}
 						</div>
 					</CardContent>
@@ -136,7 +136,7 @@ function AllStationsCustodyPage() {
 						<div class="text-xs font-semibold text-forest uppercase tracking-wider">
 							In Station Now
 						</div>
-						<div class="text-2xl font-bold text-forest font-mono tabular-nums mt-1">
+						<div class="text-2xl font-bold text-forest tabular-nums mt-1">
 							{totalInStation()}
 						</div>
 					</CardContent>
@@ -146,7 +146,7 @@ function AllStationsCustodyPage() {
 						<div class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
 							Departed
 						</div>
-						<div class="text-2xl font-bold text-muted-foreground font-mono tabular-nums mt-1">
+						<div class="text-2xl font-bold text-muted-foreground tabular-nums mt-1">
 							{totalDeparted()}
 						</div>
 					</CardContent>
@@ -156,7 +156,7 @@ function AllStationsCustodyPage() {
 						<div class="text-xs font-semibold text-destructive uppercase tracking-wider">
 							Stopped / DNF
 						</div>
-						<div class="text-2xl font-bold text-destructive font-mono tabular-nums mt-1">
+						<div class="text-2xl font-bold text-destructive tabular-nums mt-1">
 							{totalStopped()}
 						</div>
 					</CardContent>
@@ -166,7 +166,7 @@ function AllStationsCustodyPage() {
 			{/* Custody Matrix Table */}
 			<Card class="border-border">
 				<CardHeader class="pb-3 border-b border-border/80">
-					<CardTitle class="text-base font-bold font-serif">
+					<CardTitle class="text-base font-display font-normal">
 						Checkpoints Accountability Matrix
 					</CardTitle>
 					<CardDescription class="text-xs">
@@ -207,7 +207,7 @@ function AllStationsCustodyPage() {
 									<For each={stations()}>
 										{(st) => (
 											<tr class="hover:bg-muted/20 transition-colors">
-												<td class="py-3 px-4 font-mono font-bold text-forest">
+												<td class="py-3 px-4 font-bold text-forest tabular-nums">
 													{st.timingPoint.code}
 												</td>
 												<td class="py-3 px-4">
@@ -215,22 +215,22 @@ function AllStationsCustodyPage() {
 														{st.timingPoint.name}
 													</div>
 													<Show when={st.timingPoint.elevationMeters}>
-														<div class="text-[11px] text-muted-foreground tabular-nums">
+														<div class="text-2xs text-muted-foreground tabular-nums">
 															Elev: {st.timingPoint.elevationMeters}m
 														</div>
 													</Show>
 												</td>
-												<td class="py-3 px-4 text-right font-mono tabular-nums text-muted-foreground">
+												<td class="py-3 px-4 text-right tabular-nums text-muted-foreground">
 													{st.distanceKm !== null && st.distanceKm !== undefined
 														? `${st.distanceKm.toFixed(1)} km`
 														: "—"}
 												</td>
-												<td class="py-3 px-4 text-center font-mono tabular-nums">
+												<td class="py-3 px-4 text-center tabular-nums">
 													<span class="rounded-full bg-muted/60 px-2 py-0.5 font-semibold">
 														{st.counts.expectedNext}
 													</span>
 												</td>
-												<td class="py-3 px-4 text-center font-mono tabular-nums">
+												<td class="py-3 px-4 text-center tabular-nums">
 													<span
 														class={`rounded-full px-2 py-0.5 font-bold ${
 															st.counts.inStationNow > 0
@@ -241,10 +241,10 @@ function AllStationsCustodyPage() {
 														{st.counts.inStationNow}
 													</span>
 												</td>
-												<td class="py-3 px-4 text-center font-mono tabular-nums text-muted-foreground">
+												<td class="py-3 px-4 text-center tabular-nums text-muted-foreground">
 													{st.counts.departed}
 												</td>
-												<td class="py-3 px-4 text-center font-mono tabular-nums">
+												<td class="py-3 px-4 text-center tabular-nums">
 													<span
 														class={`rounded-full px-2 py-0.5 font-bold ${
 															st.counts.stoppedDnf > 0

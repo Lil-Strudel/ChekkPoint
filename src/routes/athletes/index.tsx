@@ -5,6 +5,7 @@ import FormSelect from "~/components/FormSelect";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import {
 	Table,
 	TableBody,
@@ -89,12 +90,9 @@ function AthletesDirectoryPage() {
 			<Card class="mb-8 p-5 sm:p-6">
 				<div class="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_240px] md:items-end">
 					<div class="grid gap-2">
-						<label
-							for="athlete-search-input"
-							class="text-sm font-medium text-foreground"
-						>
+						<Label for="athlete-search-input">
 							Search by athlete name or city
-						</label>
+						</Label>
 						<Input
 							id="athlete-search-input"
 							type="search"

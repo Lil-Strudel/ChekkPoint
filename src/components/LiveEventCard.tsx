@@ -112,7 +112,7 @@ export default function LiveEventCard(props: {
 					placeholder="Track Bib # (e.g. 101)…"
 					value={lookupBib()}
 					onInput={(e) => setLookupBib(e.currentTarget.value)}
-					class="h-8 text-xs font-mono"
+					class="h-8 text-xs tabular-nums"
 				/>
 				<Button
 					type="submit"

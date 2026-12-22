@@ -33,7 +33,7 @@ export const SheetOverlay = <T extends ValidComponent = "div">(
 };
 
 export const sheetVariants = cva(
-	"fixed z-50 gap-4 bg-popover p-6 shadow-xl border-border duration-200 ease-in-out data-[expanded]:animate-in data-[closed]:animate-out outline-hidden",
+	"fixed z-50 gap-4 bg-popover p-6 shadow-glass border-border duration-200 ease-in-out data-[expanded]:animate-in data-[closed]:animate-out outline-hidden",
 	{
 		variants: {
 			side: {
@@ -78,7 +78,7 @@ export const SheetContent = <T extends ValidComponent = "div">(
 				{local.children}
 				<DialogPrimitive.CloseButton
 					aria-label="Close"
-					class="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground opacity-70 hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring cursor-pointer"
+					class="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground opacity-70 hover:opacity-100 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40 cursor-pointer"
 				>
 					<svg
 						aria-hidden="true"
@@ -123,7 +123,7 @@ export const SheetFooter = (props: SheetFooterProps) => {
 		<div
 			data-slot="sheet-footer"
 			class={cn(
-				"flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 pt-4",
+				"flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-4",
 				local.class,
 			)}
 			{...others}
@@ -145,7 +145,7 @@ export const SheetTitle = <T extends ValidComponent = "h2">(
 		<DialogPrimitive.Title
 			data-slot="sheet-title"
 			class={cn(
-				"text-lg font-bold leading-none tracking-tight text-foreground font-serif",
+				"text-lg leading-none tracking-tight text-foreground font-display font-normal",
 				local.class,
 			)}
 			{...others}

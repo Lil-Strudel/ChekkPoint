@@ -3,6 +3,7 @@ import * as TextFieldPrimitive from "@kobalte/core/text-field";
 import type { JSX, ValidComponent } from "solid-js";
 import { For, Match, Switch, splitProps } from "solid-js";
 import { cn } from "~/lib/utils";
+import { multiLineField, singleLineField } from "./field-styles";
 
 export type TextFieldProps<T extends ValidComponent = "div"> =
 	TextFieldPrimitive.TextFieldRootProps<T> & {
@@ -36,10 +37,7 @@ export const TextFieldInput = <T extends ValidComponent = "input">(
 	return (
 		<TextFieldPrimitive.Input
 			data-slot="text-field-input"
-			class={cn(
-				"border-input bg-surface text-foreground placeholder:text-muted-foreground flex h-9 w-full rounded-xl border px-3 py-1.5 text-sm shadow-xs transition-colors outline-hidden focus-visible:border-ring focus-visible:ring-ring/40 focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50",
-				local.class,
-			)}
+			class={cn(singleLineField, local.class)}
 			{...others}
 		/>
 	);
@@ -60,10 +58,7 @@ export const TextFieldTextArea = <T extends ValidComponent = "textarea">(
 	return (
 		<TextFieldPrimitive.TextArea
 			data-slot="text-field-textarea"
-			class={cn(
-				"border-input bg-surface text-foreground placeholder:text-muted-foreground flex min-h-28 w-full rounded-xl border px-3 py-2 text-sm shadow-xs transition-colors outline-hidden focus-visible:border-ring focus-visible:ring-ring/40 focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50",
-				local.class,
-			)}
+			class={cn(multiLineField, local.class)}
 			{...others}
 		/>
 	);

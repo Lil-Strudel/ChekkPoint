@@ -6,6 +6,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import {
 	Table,
 	TableBody,
@@ -231,12 +232,7 @@ function PublicCourseHomePage() {
 				<Card class="mb-6 p-6">
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
 						<div class="grid gap-2">
-							<label
-								for="pace-target-hours"
-								class="text-sm font-medium text-foreground"
-							>
-								Target Hours
-							</label>
+							<Label for="pace-target-hours">Target Hours</Label>
 							<Input
 								id="pace-target-hours"
 								type="number"
@@ -255,12 +251,7 @@ function PublicCourseHomePage() {
 						</div>
 
 						<div class="grid gap-2">
-							<label
-								for="pace-target-minutes"
-								class="text-sm font-medium text-foreground"
-							>
-								Target Minutes
-							</label>
+							<Label for="pace-target-minutes">Target Minutes</Label>
 							<Input
 								id="pace-target-minutes"
 								type="number"
@@ -282,12 +273,7 @@ function PublicCourseHomePage() {
 						</div>
 
 						<div class="grid gap-2">
-							<label
-								for="pace-start-time"
-								class="text-sm font-medium text-foreground"
-							>
-								Planned Start Time (24h)
-							</label>
+							<Label for="pace-start-time">Planned Start Time (24h)</Label>
 							<Input
 								id="pace-start-time"
 								type="time"

@@ -195,7 +195,7 @@ function Courses() {
 															{course.name}
 														</Link>
 														<Show when={course.copiedFromCourseId}>
-															<Badge variant="chip" class="text-[10px]">
+															<Badge variant="chip" class="text-2xs">
 																Cloned
 															</Badge>
 														</Show>
@@ -207,10 +207,10 @@ function Courses() {
 													</Show>
 												</div>
 											</TableCell>
-											<TableCell class="text-right tabular-nums font-mono text-sm">
+											<TableCell class="text-right tabular-nums text-sm">
 												{formatMiles(course.distanceMeters)}
 											</TableCell>
-											<TableCell class="text-right tabular-nums font-mono text-sm text-muted-foreground">
+											<TableCell class="text-right tabular-nums text-sm text-muted-foreground">
 												{course.elevationGainMeters === null
 													? "—"
 													: formatFeet(course.elevationGainMeters)}
@@ -243,8 +243,7 @@ function Courses() {
 													<Show when={data().can.createCourse}>
 														<Button
 															variant="outline"
-															size="sm"
-															class="h-7 px-2 text-xs"
+															size="xs"
 															onClick={() => openCloneModal(course)}
 														>
 															Clone
@@ -252,9 +251,8 @@ function Courses() {
 													</Show>
 													<Show when={data().can.deleteCourse}>
 														<Button
-															variant="ghost"
-															size="sm"
-															class="h-7 px-2 text-xs text-destructive hover:bg-destructive/10"
+															variant="destructive-ghost"
+															size="xs"
 															disabled={deletingCourseId() === course.id}
 															onClick={() =>
 																handleDelete(course.id, course.name)

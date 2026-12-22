@@ -19,6 +19,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "~/components/ui/dialog";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import {
 	Sheet,
 	SheetContent,
@@ -27,6 +29,8 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "~/components/ui/sheet";
+import { Toggle } from "~/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import {
 	getFieldLogger,
 	recordDrop,
@@ -367,7 +371,7 @@ function FullScreenVolunteerLoggerPage() {
 						<span class="text-xs font-semibold text-muted-foreground hidden md:inline">
 							Station:
 						</span>
-						<select
+						<NativeSelect
 							value={selectedStation()?.id ?? ""}
 							onChange={(e) => {
 								const match = stations().find(
@@ -375,7 +379,7 @@ function FullScreenVolunteerLoggerPage() {
 								);
 								if (match) setSelectedStation(match.timingPoint);
 							}}
-							class="rounded-md border border-input bg-surface px-2.5 py-1 text-xs font-semibold font-mono shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+							class="font-semibold tabular-nums"
 						>
 							<For each={stations()}>
 								{(st) => (
@@ -384,7 +388,7 @@ function FullScreenVolunteerLoggerPage() {
 									</option>
 								)}
 							</For>
-						</select>
+						</NativeSelect>
 					</div>
 				</div>
 
@@ -393,10 +397,10 @@ function FullScreenVolunteerLoggerPage() {
 					{(station) => (
 						<div class="hidden xl:flex items-center gap-1.5 text-xs">
 							<span class="size-2 rounded-full bg-forest animate-pulse" />
-							<span class="font-bold text-foreground font-serif">
+							<span class="text-foreground font-display font-normal">
 								{station().name}
 							</span>
-							<Badge variant="sage" class="text-[10px] font-mono">
+							<Badge variant="sage" class="text-2xs tabular-nums">
 								{station().code}
 							</Badge>
 						</div>
@@ -406,38 +410,35 @@ function FullScreenVolunteerLoggerPage() {
 				{/* Right: Clock & MT63 Sync Modal Trigger */}
 				<div class="flex items-center gap-3">
 					{/* Live Ticker Clock */}
-					<div class="text-right font-mono tabular-nums leading-tight">
+					<div class="text-right tabular-nums leading-tight">
 						<div class="text-xs font-bold text-foreground">
 							{formatClock24(now(), timeZone())}
 						</div>
-						<div class="text-[10px] text-muted-foreground hidden sm:block">
+						<div class="text-2xs text-muted-foreground hidden sm:block">
 							{now().toISOString().slice(0, 10)} UTC
 						</div>
 					</div>
 
 					{/* MT63 Outbox Button */}
-					<button
-						type="button"
+					<Button
 						onClick={() => setMt63ModalOpen(true)}
-						class={buttonVariants({
-							variant: "outline",
-							size: "sm",
-							class: "gap-1 text-xs h-8 px-2 font-mono",
-						})}
+						variant="outline"
+						size="sm"
+						class="gap-1 tabular-nums"
 						title="Export MT63 Ham Radio Block"
 					>
 						<span>📻</span>
 						<span class="hidden sm:inline">MT63</span>
 						<Show when={recentPunches().length > 0}>
-							<Badge variant="clay" class="text-[9px] py-0 px-1 font-mono">
+							<Badge variant="clay" class="text-2xs py-0 px-1 tabular-nums">
 								{recentPunches().length}
 							</Badge>
 						</Show>
-					</button>
+					</Button>
 					<Show when={unsentCount() > 0}>
 						<Badge
 							variant="destructive"
-							class="text-[10px] font-mono"
+							class="text-2xs tabular-nums"
 							title="Saved on this device and retried automatically until the server accepts them"
 						>
 							{unsentCount()} unsent
@@ -455,7 +456,7 @@ function FullScreenVolunteerLoggerPage() {
 						{/* Active Station Banner */}
 						<div class="rounded-xl bg-forest/10 border border-forest/30 px-3 py-1.5 flex items-center justify-between text-xs">
 							<div class="flex items-center gap-2">
-								<span class="font-bold font-mono text-forest">
+								<span class="font-bold text-forest tabular-nums">
 									{selectedStation()?.code || "NO STATION"}
 								</span>
 								<span class="text-muted-foreground">—</span>
@@ -465,7 +466,7 @@ function FullScreenVolunteerLoggerPage() {
 							</div>
 
 							<Show when={activeFifoTicketId()}>
-								<Badge variant="clay" class="animate-pulse text-[10px]">
+								<Badge variant="clay" class="animate-pulse text-2xs">
 									Binding to Timestamp
 								</Badge>
 							</Show>
@@ -476,12 +477,12 @@ function FullScreenVolunteerLoggerPage() {
 							{/* Case 1: Damerau-Levenshtein Typo Recommendation (Distance = 1) */}
 							<Show when={oneEditTypo()}>
 								{(typo) => (
-									<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2.5 flex items-center justify-between gap-2 text-xs">
-										<div class="flex items-center gap-2 text-amber-800 dark:text-amber-300">
+									<div class="rounded-xl bg-clay/10 border border-clay/30 p-2.5 flex items-center justify-between gap-2 text-xs">
+										<div class="flex items-center gap-2 text-clay ">
 											<span class="text-sm font-bold">⚠️ Typo Defense:</span>
 											<span>
 												Did you mean{" "}
-												<strong class="font-mono underline">
+												<strong class="underline tabular-nums">
 													#{typo().recommendedBib}
 												</strong>
 												?
@@ -490,7 +491,7 @@ function FullScreenVolunteerLoggerPage() {
 										<button
 											type="button"
 											onClick={() => setBibInput(typo().recommendedBib)}
-											class="px-2.5 py-1 rounded-md bg-amber-600 text-white font-mono font-bold text-xs hover:bg-amber-700 cursor-pointer shadow-xs shrink-0"
+											class="px-2.5 py-1 rounded-md bg-clay text-primary-foreground font-bold text-xs hover:bg-clay/90 cursor-pointer shadow-xs shrink-0 tabular-nums"
 										>
 											Replace with #{typo().recommendedBib}
 										</button>
@@ -507,11 +508,11 @@ function FullScreenVolunteerLoggerPage() {
 											<span class="font-semibold text-foreground">
 												{runner().firstName} {runner().lastName}
 											</span>
-											<Badge variant="sage" class="text-[10px] font-normal">
+											<Badge variant="sage" class="text-2xs font-normal">
 												{runner().subEventName}
 											</Badge>
 										</div>
-										<span class="font-mono text-[10px] uppercase text-muted-foreground">
+										<span class="text-2xs uppercase text-muted-foreground tabular-nums">
 											{runner().status}
 										</span>
 									</div>
@@ -533,7 +534,7 @@ function FullScreenVolunteerLoggerPage() {
 											Bib #{bibInput().trim()} not in registered entrant pool
 										</span>
 									</div>
-									<Badge variant="destructive" class="text-[10px]">
+									<Badge variant="destructive" class="text-2xs">
 										Unverified
 									</Badge>
 								</div>
@@ -542,10 +543,10 @@ function FullScreenVolunteerLoggerPage() {
 
 						{/* Oversized Bib Input Display */}
 						<div class="relative rounded-2xl border-2 border-border bg-card p-4 text-center shadow-xs">
-							<div class="text-[10px] uppercase font-bold tracking-widest text-muted-foreground mb-1">
+							<div class="text-2xs uppercase font-bold tracking-widest text-muted-foreground mb-1">
 								Competitor Number
 							</div>
-							<div class="text-5xl font-mono font-bold tracking-tight text-foreground min-h-[56px] flex items-center justify-center tabular-nums">
+							<div class="text-5xl font-bold tracking-tight text-foreground min-h-[56px] flex items-center justify-center tabular-nums">
 								{bibInput() ? (
 									<span>#{bibInput()}</span>
 								) : (
@@ -558,54 +559,38 @@ function FullScreenVolunteerLoggerPage() {
 							{/* Split Kind Selector & Pacer Toggle */}
 							<div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-border/80">
 								<div class="flex items-center gap-1">
-									<button
-										type="button"
-										onClick={() => setActiveKind("in")}
-										class={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-											activeKind() === "in"
-												? "bg-forest text-forest-foreground shadow-xs"
-												: "bg-muted/60 text-muted-foreground hover:bg-muted"
-										}`}
+									<ToggleGroup
+										value={activeKind()}
+										onChange={(v) => {
+											if (v === "in" || v === "out" || v === "point")
+												setActiveKind(v);
+										}}
+										variant="outline"
+										size="sm"
 									>
-										IN
-									</button>
-									<button
-										type="button"
-										onClick={() => setActiveKind("out")}
-										class={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-											activeKind() === "out"
-												? "bg-forest text-forest-foreground shadow-xs"
-												: "bg-muted/60 text-muted-foreground hover:bg-muted"
-										}`}
-									>
-										OUT
-									</button>
-									<button
-										type="button"
-										onClick={() => setActiveKind("point")}
-										class={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-											activeKind() === "point"
-												? "bg-forest text-forest-foreground shadow-xs"
-												: "bg-muted/60 text-muted-foreground hover:bg-muted"
-										}`}
-									>
-										POINT
-									</button>
+										<ToggleGroupItem value="in" class="font-bold">
+											IN
+										</ToggleGroupItem>
+										<ToggleGroupItem value="out" class="font-bold">
+											OUT
+										</ToggleGroupItem>
+										<ToggleGroupItem value="point" class="font-bold">
+											POINT
+										</ToggleGroupItem>
+									</ToggleGroup>
 								</div>
 
 								{/* With Pacer Toggle Button */}
-								<button
-									type="button"
-									onClick={() => setWithPacer(!withPacer())}
-									class={`px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
-										withPacer()
-											? "bg-forest text-forest-foreground"
-											: "bg-muted/40 text-muted-foreground hover:bg-muted"
-									}`}
+								<Toggle
+									pressed={withPacer()}
+									onChange={setWithPacer}
+									variant="outline"
+									size="sm"
+									class="font-bold"
 								>
 									<span>🏃‍♂️</span>
 									<span>+Pacer</span>
-								</button>
+								</Toggle>
 							</div>
 						</div>
 					</div>
@@ -617,7 +602,7 @@ function FullScreenVolunteerLoggerPage() {
 								<button
 									type="button"
 									onClick={() => handlePressDigit(digit)}
-									class="h-16 rounded-xl border border-border bg-surface text-2xl font-bold font-mono text-foreground hover:bg-muted/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer shadow-xs select-none"
+									class="h-16 rounded-xl border border-border bg-surface text-2xl font-bold text-foreground hover:bg-muted/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer shadow-xs select-none tabular-nums"
 								>
 									{digit}
 								</button>
@@ -633,7 +618,7 @@ function FullScreenVolunteerLoggerPage() {
 						<button
 							type="button"
 							onClick={() => handlePressDigit("0")}
-							class="h-16 rounded-xl border border-border bg-surface text-2xl font-bold font-mono text-foreground hover:bg-muted/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer shadow-xs select-none"
+							class="h-16 rounded-xl border border-border bg-surface text-2xl font-bold text-foreground hover:bg-muted/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer shadow-xs select-none tabular-nums"
 						>
 							0
 						</button>
@@ -657,7 +642,7 @@ function FullScreenVolunteerLoggerPage() {
 								onClick={handleFifoTimestampNow}
 							>
 								<span>⏱️ Time Stamp</span>
-								<span class="text-[10px] font-normal text-muted-foreground">
+								<span class="text-2xs font-normal text-muted-foreground">
 									Back-fill bib later
 								</span>
 							</Button>
@@ -693,7 +678,7 @@ function FullScreenVolunteerLoggerPage() {
 										variant: "outline",
 										size: "sm",
 										class:
-											"w-full justify-between font-mono text-xs h-10 cursor-pointer shadow-xs",
+											"w-full justify-between text-xs h-10 cursor-pointer shadow-xs tabular-nums",
 									})}
 								>
 									<span class="flex items-center gap-2">
@@ -705,14 +690,14 @@ function FullScreenVolunteerLoggerPage() {
 										>
 											<Badge
 												variant="clay"
-												class="text-[9px] py-0 px-1 font-mono"
+												class="text-2xs py-0 px-1 tabular-nums"
 											>
 												{fifoTickets().filter((t) => !t.assignedBib).length}{" "}
 												pending
 											</Badge>
 										</Show>
 									</span>
-									<Badge variant="outline" class="text-[10px] font-mono">
+									<Badge variant="outline" class="text-2xs tabular-nums">
 										{recentPunches().length} total
 									</Badge>
 								</SheetTrigger>
@@ -721,7 +706,7 @@ function FullScreenVolunteerLoggerPage() {
 									class="max-h-[80vh] flex flex-col p-4 rounded-t-2xl"
 								>
 									<SheetHeader class="text-left pb-2 border-b border-border">
-										<SheetTitle class="text-base font-bold font-serif text-foreground">
+										<SheetTitle class="text-base font-display font-normal text-foreground">
 											Recent Punches & FIFO Chute
 										</SheetTitle>
 										<SheetDescription class="text-xs text-muted-foreground">
@@ -746,10 +731,10 @@ function FullScreenVolunteerLoggerPage() {
 													}`}
 												>
 													<div class="flex items-center justify-between">
-														<Badge variant="clay" class="text-[10px]">
+														<Badge variant="clay" class="text-2xs">
 															Unassigned {ticket.subSplitKind.toUpperCase()}
 														</Badge>
-														<span class="text-xs font-mono font-bold text-primary">
+														<span class="text-xs font-bold text-primary tabular-nums">
 															{formatClock24(ticket.timestampUtc, timeZone())}
 														</span>
 													</div>
@@ -788,11 +773,11 @@ function FullScreenVolunteerLoggerPage() {
 				<aside class="hidden lg:flex w-96 border-l border-border bg-card/25 flex-col overflow-hidden">
 					{/* Header */}
 					<div class="p-3.5 border-b border-border flex items-center justify-between">
-						<div class="font-bold font-serif text-sm text-foreground">
+						<div class="font-display font-normal text-sm text-foreground">
 							Recent Punches & FIFO Chute
 						</div>
 						<Show when={fifoTickets().length > 0}>
-							<Badge variant="clay" class="text-[10px] font-mono tabular-nums">
+							<Badge variant="clay" class="text-2xs tabular-nums">
 								{fifoTickets().filter((t) => !t.assignedBib).length} pending
 							</Badge>
 						</Show>
@@ -815,10 +800,10 @@ function FullScreenVolunteerLoggerPage() {
 									}`}
 								>
 									<div class="flex items-center justify-between">
-										<Badge variant="clay" class="text-[10px]">
+										<Badge variant="clay" class="text-2xs">
 											Unassigned {ticket.subSplitKind.toUpperCase()}
 										</Badge>
-										<span class="text-xs font-mono font-bold text-primary">
+										<span class="text-xs font-bold text-primary tabular-nums">
 											{formatClock24(ticket.timestampUtc, timeZone())}
 										</span>
 									</div>
@@ -858,18 +843,15 @@ function FullScreenVolunteerLoggerPage() {
 
 					<form onSubmit={handleSubmitDrop} class="space-y-4 py-2">
 						<div class="space-y-1">
-							<label
-								for="logger-bib-number"
-								class="text-xs font-semibold text-foreground"
-							>
+							<Label for="logger-bib-number" class="text-xs font-semibold">
 								Bib Number
-							</label>
+							</Label>
 							<input
 								id="logger-bib-number"
 								value={dropBib()}
 								onInput={(e) => setDropBib(e.currentTarget.value)}
 								placeholder="e.g. 142"
-								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm font-mono font-bold"
+								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm font-bold tabular-nums"
 								required
 							/>
 						</div>
@@ -879,57 +861,53 @@ function FullScreenVolunteerLoggerPage() {
 							<legend class="text-xs font-semibold text-foreground">
 								Drop Kind
 							</legend>
-							<div class="grid grid-cols-2 gap-2">
-								<button
-									type="button"
-									onClick={() => setDropKind("dnf")}
-									class={`p-3 rounded-xl border text-left cursor-pointer transition-colors ${
-										dropKind() === "dnf"
-											? "border-forest bg-forest/10"
-											: "border-border bg-surface hover:bg-muted/50"
-									}`}
+							<div>
+								<ToggleGroup
+									class="grid grid-cols-2 gap-2"
+									value={dropKind()}
+									onChange={(v) => {
+										if (v === "dnf" || v === "retired") setDropKind(v);
+									}}
+									variant="outline"
 								>
-									<div class="font-bold text-xs text-foreground">
-										Dropped at Station (DNF)
-									</div>
-									<div class="text-[11px] text-muted-foreground mt-0.5">
-										Safely in custody here at{" "}
-										{selectedStation()?.name || "this station"}.
-									</div>
-								</button>
-
-								<button
-									type="button"
-									onClick={() => setDropKind("retired")}
-									class={`p-3 rounded-xl border text-left cursor-pointer transition-colors ${
-										dropKind() === "retired"
-											? "border-destructive bg-destructive/10"
-											: "border-border bg-surface hover:bg-muted/50"
-									}`}
-								>
-									<div class="font-bold text-xs text-destructive">
-										Retired on Course (ROC)
-									</div>
-									<div class="text-[11px] text-muted-foreground mt-0.5">
-										Withdrew between stations. Triggers Stage 2 SAR triage.
-									</div>
-								</button>
+									<ToggleGroupItem
+										value="dnf"
+										tone="subtle"
+										class="text-left h-auto p-3 rounded-xl bg-surface flex-col items-start justify-start whitespace-normal"
+									>
+										<div class="font-bold text-xs text-foreground">
+											Dropped at Station (DNF)
+										</div>
+										<div class="text-2xs text-muted-foreground mt-0.5">
+											Safely in custody here at{" "}
+											{selectedStation()?.name || "this station"}.
+										</div>
+									</ToggleGroupItem>
+									<ToggleGroupItem
+										value="retired"
+										tone="subtle-destructive"
+										class="text-left h-auto p-3 rounded-xl bg-surface flex-col items-start justify-start whitespace-normal"
+									>
+										<div class="font-bold text-xs text-destructive">
+											Retired on Course (ROC)
+										</div>
+										<div class="text-2xs text-muted-foreground mt-0.5">
+											Withdrew between stations. Triggers Stage 2 SAR triage.
+										</div>
+									</ToggleGroupItem>
+								</ToggleGroup>
 							</div>
 						</fieldset>
 
 						{/* Reason */}
 						<div class="space-y-1">
-							<label
-								for="logger-reason"
-								class="text-xs font-semibold text-foreground"
-							>
+							<Label for="logger-reason" class="text-xs font-semibold">
 								Reason
-							</label>
-							<select
+							</Label>
+							<NativeSelect
 								id="logger-reason"
 								value={dropReason()}
 								onChange={(e) => setDropReason(e.currentTarget.value)}
-								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm"
 							>
 								<option value="voluntary">Voluntary / Fatigue</option>
 								<option value="medical">Medical / Injury / Hypothermia</option>
@@ -938,18 +916,18 @@ function FullScreenVolunteerLoggerPage() {
 									Missed Departure Cutoff (OTL)
 								</option>
 								<option value="other">Other</option>
-							</select>
+							</NativeSelect>
 						</div>
 
 						{/* Location narrative if retired */}
 						<Show when={dropKind() === "retired"}>
 							<div class="space-y-1">
-								<label
+								<Label
 									for="logger-last-known-location-on-course"
 									class="text-xs font-semibold text-destructive"
 								>
 									Last Known Location on Course (SAR Critical)
-								</label>
+								</Label>
 								<textarea
 									id="logger-last-known-location-on-course"
 									value={dropLocationDesc()}
@@ -990,7 +968,7 @@ function FullScreenVolunteerLoggerPage() {
 							Standard acoustic text bursts formatted for digital packet relay
 							over VHF/UHF radio:
 							<br />
-							<code class="text-[11px] font-mono text-foreground font-bold">
+							<code class="text-2xs font-mono text-foreground font-bold">
 								&lt;STATION&gt; &lt;BIB&gt; &lt;IN|OUT|POINT&gt;
 								&lt;HH:MM:SS&gt; [P]
 							</code>
@@ -1001,11 +979,11 @@ function FullScreenVolunteerLoggerPage() {
 						<textarea
 							readonly
 							value={mt63Text() || "# No recent punches in local buffer"}
-							class="w-full h-48 rounded-xl border border-input bg-muted/40 p-3 text-xs font-mono select-all leading-relaxed"
+							class="w-full h-48 rounded-xl border border-input bg-muted/40 p-3 text-xs select-all leading-relaxed tabular-nums"
 						/>
 
 						<div class="flex items-center justify-between">
-							<span class="text-xs text-muted-foreground font-mono">
+							<span class="text-xs text-muted-foreground tabular-nums">
 								{recentPunches().length} punch lines
 							</span>
 
@@ -1041,7 +1019,7 @@ function FullScreenVolunteerLoggerPage() {
 
 function PunchRow(props: { punch: LocalPunch; timeZone: string }) {
 	return (
-		<div class="rounded-xl border border-border bg-surface p-2.5 text-xs font-mono">
+		<div class="rounded-xl border border-border bg-surface p-2.5 text-xs tabular-nums">
 			<div class="flex items-center justify-between">
 				<div>
 					<span class="font-bold text-forest">#{props.punch.bibNumber}</span>
@@ -1049,12 +1027,12 @@ function PunchRow(props: { punch: LocalPunch; timeZone: string }) {
 						{props.punch.subSplitKind.toUpperCase()}
 					</span>
 					<Show when={props.punch.withPacer}>
-						<span class="ml-1 text-[10px] text-forest">+P</span>
+						<span class="ml-1 text-2xs text-forest">+P</span>
 					</Show>
 				</div>
 				<div class="flex items-center gap-2 text-muted-foreground tabular-nums">
 					<Show when={!props.punch.synced}>
-						<Badge variant="destructive" class="text-[9px] py-0 px-1">
+						<Badge variant="destructive" class="text-2xs py-0 px-1">
 							Unsent
 						</Badge>
 					</Show>
@@ -1062,7 +1040,7 @@ function PunchRow(props: { punch: LocalPunch; timeZone: string }) {
 				</div>
 			</div>
 			<Show when={!props.punch.synced && props.punch.error}>
-				<p class="mt-1 text-[10px] text-destructive">{props.punch.error}</p>
+				<p class="mt-1 text-2xs text-destructive">{props.punch.error}</p>
 			</Show>
 		</div>
 	);

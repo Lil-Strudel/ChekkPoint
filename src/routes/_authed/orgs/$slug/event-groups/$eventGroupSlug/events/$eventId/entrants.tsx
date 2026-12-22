@@ -11,7 +11,9 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
-import { Switch, SwitchControl } from "~/components/ui/switch";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
+import { Switch, SwitchControl, SwitchLabel } from "~/components/ui/switch";
 import {
 	Table,
 	TableBody,
@@ -20,6 +22,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { uploadEntrants } from "~/entrants/entrants.functions";
 import { type ImportRow, importRowInput } from "~/entrants/entrants.shared";
 import { csvRecords } from "~/lib/csv";
@@ -465,29 +468,21 @@ function SubEventEntrantsCheckInTab() {
 			{/* Mode Switcher Banner */}
 			<div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4 print:hidden">
 				<div class="flex items-center gap-1 rounded-xl bg-card border border-border p-1 shadow-xs">
-					<button
-						type="button"
-						onClick={() => setActiveMode("roster")}
-						class={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-							activeMode() === "roster"
-								? "bg-forest text-paper shadow-xs"
-								: "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-						}`}
+					<ToggleGroup
+						value={activeMode()}
+						onChange={(v) => {
+							if (v === "roster" || v === "checkin") setActiveMode(v);
+						}}
+						variant="outline"
+						size="sm"
 					>
-						<span>📋 Mode 1: Roster & Dossiers</span>
-					</button>
-
-					<button
-						type="button"
-						onClick={() => setActiveMode("checkin")}
-						class={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-							activeMode() === "checkin"
-								? "bg-forest text-paper shadow-xs"
-								: "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-						}`}
-					>
-						<span>⚡ Mode 2: Race-Morning Check-In Desk</span>
-					</button>
+						<ToggleGroupItem value="roster" class="font-bold">
+							<span>📋 Mode 1: Roster & Dossiers</span>
+						</ToggleGroupItem>
+						<ToggleGroupItem value="checkin" class="font-bold">
+							<span>⚡ Mode 2: Race-Morning Check-In Desk</span>
+						</ToggleGroupItem>
+					</ToggleGroup>
 				</div>
 
 				<div class="flex items-center gap-2">
@@ -518,10 +513,9 @@ function SubEventEntrantsCheckInTab() {
 								class="h-9 text-xs"
 							/>
 
-							<select
+							<NativeSelect
 								value={statusFilter()}
 								onChange={(e) => setStatusFilter(e.currentTarget.value)}
-								class="rounded-md border border-input bg-surface px-2.5 py-1.5 text-xs shadow-xs"
 							>
 								<option value="all">All Statuses ({entrants().length})</option>
 								<option value="registered">Registered</option>
@@ -530,18 +524,17 @@ function SubEventEntrantsCheckInTab() {
 								<option value="finished">Finished</option>
 								<option value="dnf">DNF</option>
 								<option value="dns">DNS</option>
-							</select>
+							</NativeSelect>
 
-							<select
+							<NativeSelect
 								value={divisionFilter()}
 								onChange={(e) => setDivisionFilter(e.currentTarget.value)}
-								class="rounded-md border border-input bg-surface px-2.5 py-1.5 text-xs shadow-xs"
 							>
 								<option value="all">All Divisions</option>
 								<For each={divisions()}>
 									{(div) => <option value={div}>{div}</option>}
 								</For>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="flex items-center gap-3">
@@ -558,7 +551,7 @@ function SubEventEntrantsCheckInTab() {
 								<span>Import CSV</span>
 							</Button>
 
-							<div class="text-xs text-muted-foreground font-mono tabular-nums">
+							<div class="text-xs text-muted-foreground tabular-nums">
 								Showing {filteredEntrants().length} of {entrants().length}{" "}
 								entrants
 							</div>
@@ -570,12 +563,14 @@ function SubEventEntrantsCheckInTab() {
 						<Table>
 							<TableHeader>
 								<TableRow class="bg-muted/40">
-									<TableHead class="w-16 font-bold font-mono">Bib #</TableHead>
+									<TableHead class="w-16 font-bold tabular-nums">
+										Bib #
+									</TableHead>
 									<TableHead class="font-bold">Competitor Name</TableHead>
 									<TableHead class="font-bold">Division</TableHead>
 									<TableHead class="font-bold">Status</TableHead>
 									<TableHead class="font-bold">Experience</TableHead>
-									<TableHead class="font-bold font-mono">
+									<TableHead class="font-bold tabular-nums">
 										Projected Finish
 									</TableHead>
 									<TableHead class="font-bold">SAR Safety Badge</TableHead>
@@ -598,14 +593,14 @@ function SubEventEntrantsCheckInTab() {
 								>
 									{(entrant) => (
 										<TableRow class="hover:bg-muted/20">
-											<TableCell class="font-mono font-bold tabular-nums text-foreground">
+											<TableCell class="font-bold tabular-nums text-foreground">
 												{entrant.competitorNumber}
 											</TableCell>
 											<TableCell>
 												<div class="font-medium text-foreground">
 													{entrant.person.firstName} {entrant.person.lastName}
 												</div>
-												<div class="text-[11px] text-muted-foreground font-mono">
+												<div class="text-2xs text-muted-foreground tabular-nums">
 													{entrant.rfidCode
 														? `RFID: ${entrant.rfidCode}`
 														: "No RFID tag"}
@@ -619,7 +614,7 @@ function SubEventEntrantsCheckInTab() {
 													variant={
 														STATUS_VARIANTS[entrant.status] ?? "secondary"
 													}
-													class="text-[10px]"
+													class="text-2xs"
 												>
 													{entrant.status.replaceAll("_", " ")}
 												</Badge>
@@ -636,14 +631,14 @@ function SubEventEntrantsCheckInTab() {
 													{(tier) => (
 														<Badge
 															variant={TIER_VARIANTS[tier()] ?? "outline"}
-															class="text-[10px] capitalize"
+															class="text-2xs capitalize"
 														>
 															{tier()}
 														</Badge>
 													)}
 												</Show>
 											</TableCell>
-											<TableCell class="font-mono tabular-nums text-xs">
+											<TableCell class="tabular-nums text-xs">
 												{entrant.projection?.projectedFinishSeconds
 													? formatDurationSeconds(
 															entrant.projection.projectedFinishSeconds,
@@ -659,7 +654,7 @@ function SubEventEntrantsCheckInTab() {
 												>
 													{(badge) => (
 														<span
-															class={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+															class={`text-2xs font-bold px-1.5 py-0.5 rounded ${
 																entrant.projection?.expectedCutoffRisk
 																	? "bg-destructive/15 text-destructive border border-destructive/30"
 																	: "bg-muted text-muted-foreground"
@@ -673,9 +668,9 @@ function SubEventEntrantsCheckInTab() {
 											<TableCell class="text-right">
 												<Button
 													variant="outline"
-													size="sm"
+													size="xs"
 													onClick={() => openEditModal(entrant)}
-													class="h-7 text-xs font-semibold px-2.5 cursor-pointer"
+													class="font-semibold"
 												>
 													Edit / Dossier
 												</Button>
@@ -697,43 +692,43 @@ function SubEventEntrantsCheckInTab() {
 					{/* Live Custody Stats Strip */}
 					<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-card border border-border rounded-xl p-4">
 						<div>
-							<div class="text-[11px] font-semibold text-muted-foreground uppercase">
+							<div class="text-2xs font-semibold text-muted-foreground uppercase">
 								Checked In Packet Pickup
 							</div>
-							<div class="text-2xl font-bold font-mono tabular-nums text-forest mt-0.5">
+							<div class="text-2xl font-bold tabular-nums text-forest mt-0.5">
 								{checkInStats().checkedIn} / {checkInStats().total}
 							</div>
-							<div class="text-[11px] text-muted-foreground mt-0.5">
+							<div class="text-2xs text-muted-foreground mt-0.5">
 								{checkInStats().pct}% checked in
 							</div>
 						</div>
 
 						<div>
-							<div class="text-[11px] font-semibold text-muted-foreground uppercase">
+							<div class="text-2xs font-semibold text-muted-foreground uppercase">
 								Remaining to Check In
 							</div>
-							<div class="text-2xl font-bold font-mono tabular-nums text-primary mt-0.5">
+							<div class="text-2xl font-bold tabular-nums text-primary mt-0.5">
 								{checkInStats().remaining}
 							</div>
-							<div class="text-[11px] text-muted-foreground mt-0.5">
+							<div class="text-2xs text-muted-foreground mt-0.5">
 								Competitors awaiting bib pickup
 							</div>
 						</div>
 
 						<div>
-							<div class="text-[11px] font-semibold text-muted-foreground uppercase">
+							<div class="text-2xs font-semibold text-muted-foreground uppercase">
 								Declared DNS
 							</div>
-							<div class="text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 mt-0.5">
+							<div class="text-2xl font-bold tabular-nums text-destructive mt-0.5">
 								{checkInStats().dns}
 							</div>
-							<div class="text-[11px] text-muted-foreground mt-0.5">
+							<div class="text-2xs text-muted-foreground mt-0.5">
 								Did not start
 							</div>
 						</div>
 
 						<div class="flex flex-col justify-between">
-							<div class="text-[11px] font-semibold text-muted-foreground uppercase">
+							<div class="text-2xs font-semibold text-muted-foreground uppercase">
 								Race Gun Start Trigger
 							</div>
 							<Show
@@ -773,7 +768,7 @@ function SubEventEntrantsCheckInTab() {
 							value={searchQuery()}
 							onInput={(e) => setSearchQuery(e.currentTarget.value)}
 							autofocus
-							class="text-sm h-11 bg-surface font-mono"
+							class="text-sm h-11 bg-surface tabular-nums"
 						/>
 					</div>
 
@@ -782,10 +777,12 @@ function SubEventEntrantsCheckInTab() {
 						<Table>
 							<TableHeader>
 								<TableRow class="bg-muted/40">
-									<TableHead class="w-20 font-bold font-mono">Bib #</TableHead>
+									<TableHead class="w-20 font-bold tabular-nums">
+										Bib #
+									</TableHead>
 									<TableHead class="font-bold">Competitor Name</TableHead>
 									<TableHead class="font-bold">Division</TableHead>
-									<TableHead class="font-bold font-mono">RFID Tag</TableHead>
+									<TableHead class="font-bold tabular-nums">RFID Tag</TableHead>
 									<TableHead class="font-bold">On-Site Contact</TableHead>
 									<TableHead class="font-bold">Current Status</TableHead>
 									<TableHead class="text-right font-bold">
@@ -814,14 +811,14 @@ function SubEventEntrantsCheckInTab() {
 
 										return (
 											<TableRow class="hover:bg-muted/20">
-												<TableCell class="font-mono font-bold tabular-nums text-foreground text-sm">
+												<TableCell class="font-bold tabular-nums text-foreground text-sm">
 													{entrant.competitorNumber}
 												</TableCell>
 												<TableCell>
 													<div class="font-bold text-foreground">
 														{entrant.person.firstName} {entrant.person.lastName}
 													</div>
-													<div class="text-[11px] text-muted-foreground">
+													<div class="text-2xs text-muted-foreground">
 														{entrant.emergencyContact
 															? `EC: ${entrant.emergencyContact.firstName} ${entrant.emergencyContact.lastName} (${entrant.emergencyContact.phone ?? "no phone"})`
 															: "No emergency contact"}
@@ -830,7 +827,7 @@ function SubEventEntrantsCheckInTab() {
 												<TableCell class="text-xs text-muted-foreground">
 													{entrant.division}
 												</TableCell>
-												<TableCell class="font-mono text-xs text-muted-foreground">
+												<TableCell class="text-xs text-muted-foreground tabular-nums">
 													{entrant.rfidCode ?? "None"}
 												</TableCell>
 												<TableCell>
@@ -842,7 +839,7 @@ function SubEventEntrantsCheckInTab() {
 																entrant.emergencyContactIsOnSite,
 															)
 														}
-														class={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors cursor-pointer ${
+														class={`px-2 py-0.5 rounded text-2xs font-bold border transition-colors cursor-pointer ${
 															entrant.emergencyContactIsOnSite
 																? "bg-forest/15 border-forest/40 text-forest"
 																: "bg-muted border-border text-muted-foreground hover:bg-muted/80"
@@ -858,7 +855,7 @@ function SubEventEntrantsCheckInTab() {
 														variant={
 															STATUS_VARIANTS[entrant.status] ?? "secondary"
 														}
-														class="text-[10px]"
+														class="text-2xs"
 													>
 														{entrant.status.replaceAll("_", " ")}
 													</Badge>
@@ -870,37 +867,36 @@ function SubEventEntrantsCheckInTab() {
 															fallback={
 																<Button
 																	variant="outline"
-																	size="sm"
+																	size="xs"
 																	onClick={() =>
 																		handleCheckInToggle(
 																			entrant.id,
 																			"registered",
 																		)
 																	}
-																	class="h-7 text-xs font-semibold px-2 text-muted-foreground"
+																	class="font-semibold text-muted-foreground"
 																>
 																	Undo Check-In
 																</Button>
 															}
 														>
 															<Button
-																variant="default"
-																size="sm"
+																size="xs"
 																onClick={() =>
 																	handleCheckInToggle(entrant.id, "checked_in")
 																}
-																class="h-7 text-xs font-bold px-3 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+																class="font-bold"
 															>
 																✓ Check In
 															</Button>
 
 															<Button
-																variant="outline"
-																size="sm"
+																variant="destructive-ghost"
+																size="xs"
 																onClick={() =>
 																	handleCheckInToggle(entrant.id, "dns")
 																}
-																class="h-7 text-xs font-semibold px-2 text-destructive hover:bg-destructive/10 cursor-pointer"
+																class="font-semibold"
 															>
 																DNS
 															</Button>
@@ -920,7 +916,7 @@ function SubEventEntrantsCheckInTab() {
 			{/* =================================================================== */}
 			{/* PRINTABLE CHECK-IN SHEET (FORMATTED FOR @media print) */}
 			{/* =================================================================== */}
-			<div class="hidden print:block text-black bg-white p-4 font-serif">
+			<div class="hidden print:block text-black bg-white p-4 font-display font-normal">
 				<div class="border-b-2 border-black pb-2 mb-4">
 					<h1 class="text-xl font-bold uppercase tracking-wider">
 						Official Check-In & Packet Pickup Sheet
@@ -934,7 +930,7 @@ function SubEventEntrantsCheckInTab() {
 				<table class="w-full text-left text-xs border-collapse">
 					<thead>
 						<tr class="border-b border-black">
-							<th class="py-1 w-12 font-bold font-mono">Bib</th>
+							<th class="py-1 w-12 font-bold tabular-nums">Bib</th>
 							<th class="py-1 font-bold">Competitor Name</th>
 							<th class="py-1 font-bold">Division</th>
 							<th class="py-1 font-bold">Emergency Contact & Phone</th>
@@ -947,22 +943,22 @@ function SubEventEntrantsCheckInTab() {
 						<For each={entrants()}>
 							{(entrant) => (
 								<tr class="border-b border-gray-300">
-									<td class="py-1 font-mono font-bold tabular-nums">
+									<td class="py-1 font-bold tabular-nums">
 										{entrant.competitorNumber}
 									</td>
 									<td class="py-1 font-semibold">
 										{entrant.person.firstName} {entrant.person.lastName}
 									</td>
 									<td class="py-1">{entrant.division}</td>
-									<td class="py-1 text-[11px]">
+									<td class="py-1 text-2xs">
 										{entrant.emergencyContact
 											? `${entrant.emergencyContact.firstName} ${entrant.emergencyContact.lastName} (${entrant.emergencyContact.phone ?? "N/A"})`
 											: "None"}
 									</td>
-									<td class="py-1 text-center font-mono">
+									<td class="py-1 text-center tabular-nums">
 										{entrant.emergencyContactIsOnSite ? "[✓]" : "[ ]"}
 									</td>
-									<td class="py-1 text-center font-mono">
+									<td class="py-1 text-center tabular-nums">
 										{entrant.status === "checked_in" ? "[✓]" : "[ ]"}
 									</td>
 									<td class="py-1 border-b border-gray-400"></td>
@@ -1000,7 +996,7 @@ function SubEventEntrantsCheckInTab() {
 
 								{/* SECTION 1: COMPETITOR & DIVISION */}
 								<div class="rounded-xl border border-border bg-surface p-4 space-y-3">
-									<div class="text-xs font-bold font-serif text-forest uppercase tracking-wider">
+									<div class="text-xs font-display font-normal text-forest uppercase tracking-wider">
 										1. Competitor & Division
 									</div>
 
@@ -1012,40 +1008,39 @@ function SubEventEntrantsCheckInTab() {
 											<div class="rounded-md border border-input bg-card px-3 py-2 text-sm font-bold text-foreground">
 												{entrant().person.firstName} {entrant().person.lastName}
 											</div>
-											<div class="text-[10px] text-muted-foreground">
+											<div class="text-2xs text-muted-foreground">
 												{entrant().person.email ?? "No email"} · ID:{" "}
 												{entrant().personId.slice(0, 8)}
 											</div>
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-distance-sub-event-transfer"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Distance / Sub-Event Transfer
-											</label>
-											<select
+											</Label>
+											<NativeSelect
 												id="entrant-distance-sub-event-transfer"
 												value={editTargetEventId()}
 												onChange={(e) =>
 													setEditTargetEventId(e.currentTarget.value)
 												}
-												class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 											>
 												<For each={siblingEvents()}>
 													{(sub) => <option value={sub.id}>{sub.name}</option>}
 												</For>
-											</select>
+											</NativeSelect>
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-bib-plate-car"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Bib / Plate / Car #
-											</label>
+											</Label>
 											<Input
 												id="entrant-bib-plate-car"
 												value={editBib()}
@@ -1055,12 +1050,12 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-rfid-transponder-tag"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												RFID Transponder Tag
-											</label>
+											</Label>
 											<Input
 												id="entrant-rfid-transponder-tag"
 												value={editRfid()}
@@ -1070,12 +1065,12 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-competitive-division"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Competitive Division
-											</label>
+											</Label>
 											<Input
 												id="entrant-competitive-division"
 												value={editDivision()}
@@ -1085,12 +1080,12 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-staggered-start-override"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Staggered Start Override
-											</label>
+											</Label>
 											<Input
 												id="entrant-staggered-start-override"
 												type="datetime-local"
@@ -1104,7 +1099,7 @@ function SubEventEntrantsCheckInTab() {
 
 									{/* Polymorphic Participant Fields */}
 									<div class="pt-2 border-t border-border/60">
-										<div class="text-[11px] font-semibold text-muted-foreground uppercase mb-2">
+										<div class="text-2xs font-semibold text-muted-foreground uppercase mb-2">
 											Participant Category:{" "}
 											{editParticipantKind().replaceAll("_", " ")}
 										</div>
@@ -1112,12 +1107,12 @@ function SubEventEntrantsCheckInTab() {
 										<Show when={editParticipantKind() === "solo_competitor"}>
 											<div class="grid grid-cols-2 gap-3">
 												<div class="space-y-1">
-													<label
+													<Label
 														for="entrant-pacer-name"
-														class="text-xs font-semibold text-foreground"
+														class="text-xs font-semibold"
 													>
 														Pacer Name
-													</label>
+													</Label>
 													<Input
 														id="entrant-pacer-name"
 														value={editPacerName()}
@@ -1128,12 +1123,12 @@ function SubEventEntrantsCheckInTab() {
 													/>
 												</div>
 												<div class="space-y-1">
-													<label
+													<Label
 														for="entrant-t-shirt-size"
-														class="text-xs font-semibold text-foreground"
+														class="text-xs font-semibold"
 													>
 														T-Shirt Size
-													</label>
+													</Label>
 													<Input
 														id="entrant-t-shirt-size"
 														value={editTShirtSize()}
@@ -1149,12 +1144,12 @@ function SubEventEntrantsCheckInTab() {
 										<Show when={editParticipantKind() === "vehicle_crew"}>
 											<div class="grid grid-cols-2 gap-3">
 												<div class="space-y-1">
-													<label
+													<Label
 														for="entrant-driver-name"
-														class="text-xs font-semibold text-foreground"
+														class="text-xs font-semibold"
 													>
 														Driver Name
-													</label>
+													</Label>
 													<Input
 														id="entrant-driver-name"
 														value={editDriverName()}
@@ -1164,12 +1159,12 @@ function SubEventEntrantsCheckInTab() {
 													/>
 												</div>
 												<div class="space-y-1">
-													<label
+													<Label
 														for="entrant-vehicle-make-model"
-														class="text-xs font-semibold text-foreground"
+														class="text-xs font-semibold"
 													>
 														Vehicle Make & Model
-													</label>
+													</Label>
 													<Input
 														id="entrant-vehicle-make-model"
 														value={editVehicleMake()}
@@ -1187,31 +1182,30 @@ function SubEventEntrantsCheckInTab() {
 								{/* SECTION 2: SAFETY & EMERGENCY CONTACT */}
 								<div class="rounded-xl border border-border bg-surface p-4 space-y-3">
 									<div class="flex items-center justify-between">
-										<div class="text-xs font-bold font-serif text-forest uppercase tracking-wider">
+										<div class="text-xs font-display font-normal text-forest uppercase tracking-wider">
 											2. Safety & Emergency Contact
 										</div>
 
-										<div class="flex items-center gap-2">
-											<span class="text-xs font-semibold text-foreground">
+										<Switch
+											checked={editEcIsOnSite()}
+											onChange={setEditEcIsOnSite}
+											class="flex items-center gap-2"
+										>
+											<SwitchLabel class="text-xs font-semibold">
 												Contact Is On-Site
-											</span>
-											<Switch
-												checked={editEcIsOnSite()}
-												onChange={setEditEcIsOnSite}
-											>
-												<SwitchControl />
-											</Switch>
-										</div>
+											</SwitchLabel>
+											<SwitchControl />
+										</Switch>
 									</div>
 
 									<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-first-name"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												First Name
-											</label>
+											</Label>
 											<Input
 												id="entrant-first-name"
 												value={editEcFirstName()}
@@ -1223,12 +1217,12 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-last-name"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Last Name
-											</label>
+											</Label>
 											<Input
 												id="entrant-last-name"
 												value={editEcLastName()}
@@ -1240,12 +1234,12 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-primary-phone-number"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Primary Phone Number
-											</label>
+											</Label>
 											<Input
 												id="entrant-primary-phone-number"
 												type="tel"
@@ -1256,12 +1250,12 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label
+											<Label
 												for="entrant-relationship"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Relationship
-											</label>
+											</Label>
 											<Input
 												id="entrant-relationship"
 												value={editEcRelationship()}
@@ -1277,7 +1271,7 @@ function SubEventEntrantsCheckInTab() {
 								{/* SECTION 3: EXTERNAL HISTORY & PACING PROJECTIONS */}
 								<div class="rounded-xl border border-border bg-surface p-4 space-y-3">
 									<div class="flex items-center justify-between">
-										<div class="text-xs font-bold font-serif text-forest uppercase tracking-wider">
+										<div class="text-xs font-display font-normal text-forest uppercase tracking-wider">
 											3. External History & Pacing Projections
 										</div>
 
@@ -1300,7 +1294,7 @@ function SubEventEntrantsCheckInTab() {
 
 									{/* External Profiles Steward Review */}
 									<div class="space-y-2">
-										<div class="text-[11px] font-semibold text-muted-foreground uppercase">
+										<div class="text-2xs font-semibold text-muted-foreground uppercase">
 											Linked Scraped Profiles (
 											{entrant().externalProfiles.length})
 										</div>
@@ -1320,7 +1314,7 @@ function SubEventEntrantsCheckInTab() {
 															<div class="flex items-center gap-2">
 																<Badge
 																	variant="outline"
-																	class="uppercase font-mono text-[9px]"
+																	class="uppercase text-2xs tabular-nums"
 																>
 																	{profile.platform}
 																</Badge>
@@ -1337,7 +1331,7 @@ function SubEventEntrantsCheckInTab() {
 																				? "destructive"
 																				: "clay"
 																	}
-																	class="text-[9px]"
+																	class="text-2xs"
 																>
 																	{profile.verificationStatus}
 																</Badge>
@@ -1354,7 +1348,7 @@ function SubEventEntrantsCheckInTab() {
 																		type="button"
 																		variant="default"
 																		size="sm"
-																		class="h-6 text-[10px] px-2 font-bold cursor-pointer"
+																		class="h-6 text-2xs px-2 font-bold cursor-pointer"
 																		onClick={() =>
 																			handleVerifyProfile(
 																				profile.id,
@@ -1375,7 +1369,7 @@ function SubEventEntrantsCheckInTab() {
 																		type="button"
 																		variant="outline"
 																		size="sm"
-																		class="h-6 text-[10px] px-2 text-destructive cursor-pointer"
+																		class="h-6 text-2xs px-2 text-destructive cursor-pointer"
 																		onClick={() =>
 																			handleVerifyProfile(
 																				profile.id,
@@ -1397,20 +1391,20 @@ function SubEventEntrantsCheckInTab() {
 									{/* Historical Summary Stats */}
 									<div class="pt-2 border-t border-border/60 grid grid-cols-3 gap-2 text-center text-xs">
 										<div class="rounded-lg bg-card border border-border/80 p-2">
-											<div class="text-[10px] text-muted-foreground uppercase">
+											<div class="text-2xs text-muted-foreground uppercase">
 												Finishes / Races
 											</div>
-											<div class="font-bold font-mono tabular-nums text-foreground mt-0.5">
+											<div class="font-bold tabular-nums text-foreground mt-0.5">
 												{entrant().summary?.totalFinishes ?? 0} /{" "}
 												{entrant().summary?.totalRaces ?? 0}
 											</div>
 										</div>
 
 										<div class="rounded-lg bg-card border border-border/80 p-2">
-											<div class="text-[10px] text-muted-foreground uppercase">
+											<div class="text-2xs text-muted-foreground uppercase">
 												UltraSignup Rank
 											</div>
-											<div class="font-bold font-mono tabular-nums text-foreground mt-0.5">
+											<div class="font-bold tabular-nums text-foreground mt-0.5">
 												{entrant().summary?.ultrasignupRank != null
 													? `${entrant().summary?.ultrasignupRank?.toFixed(1)}%`
 													: "N/A"}
@@ -1418,10 +1412,10 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="rounded-lg bg-card border border-border/80 p-2">
-											<div class="text-[10px] text-muted-foreground uppercase">
+											<div class="text-2xs text-muted-foreground uppercase">
 												ITRA Index
 											</div>
-											<div class="font-bold font-mono tabular-nums text-foreground mt-0.5">
+											<div class="font-bold tabular-nums text-foreground mt-0.5">
 												{entrant().summary?.itraPerformanceIndex ?? "N/A"}
 											</div>
 										</div>
@@ -1455,13 +1449,13 @@ function SubEventEntrantsCheckInTab() {
 			<Dialog open={isCsvModalOpen()} onOpenChange={setIsCsvModalOpen}>
 				<DialogContent class="max-w-2xl max-h-[85vh] overflow-y-auto">
 					<DialogHeader>
-						<DialogTitle class="font-serif font-bold text-lg">
+						<DialogTitle class="font-display font-normal text-lg">
 							Bulk CSV Import Entrants
 						</DialogTitle>
 						<DialogDescription>
 							Import race roster from CSV text or upload a .csv file. The first
 							row must include header column names:
-							<code class="block font-mono text-[11px] bg-muted/60 p-1.5 rounded-sm mt-1 text-foreground">
+							<code class="block font-mono text-2xs bg-muted/60 p-1.5 rounded-sm mt-1 text-foreground">
 								bib,first_name,last_name,email,gender,birthdate,division,rfid,phone,emergency_name,emergency_phone,emergency_relationship
 							</code>
 						</DialogDescription>
@@ -1469,7 +1463,7 @@ function SubEventEntrantsCheckInTab() {
 
 					<div class="space-y-4 py-2">
 						<div class="flex items-center gap-3">
-							<label class="cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-md border border-input bg-surface hover:bg-muted">
+							<label class="cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-md border border-input bg-surface hover:bg-muted focus-within:outline-hidden focus-within:ring-3 focus-within:ring-ring/40">
 								Choose CSV File
 								<input
 									type="file"
@@ -1491,24 +1485,24 @@ function SubEventEntrantsCheckInTab() {
 						<textarea
 							value={csvText()}
 							onInput={(e) => setCsvText(e.currentTarget.value)}
-							class="w-full h-36 font-mono text-xs p-3 rounded-lg border border-input bg-surface text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
+							class="w-full h-36 text-xs p-3 rounded-lg border border-input bg-surface text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring tabular-nums"
 							placeholder={`bib,first_name,last_name,email,gender,birthdate,division\n101,Ada,Lovelace,ada@example.com,F,1990-12-10,Open\n102,Alan,Turing,alan@example.com,M,1985-06-23,Open`}
 						/>
 
 						<Show when={csvUploadError()}>
-							<div class="p-3 text-xs bg-red-900/10 border border-red-500/30 text-red-700 rounded-lg">
+							<div class="p-3 text-xs bg-destructive/10 border border-destructive/30 text-destructive rounded-lg">
 								{csvUploadError()}
 							</div>
 						</Show>
 
 						<Show when={parsedCsv().length > 0}>
-							<div class="flex items-center justify-between text-xs font-mono tabular-nums p-2.5 rounded-lg bg-card border border-border">
+							<div class="flex items-center justify-between text-xs tabular-nums p-2.5 rounded-lg bg-card border border-border">
 								<span>Parsed: {parsedCsv().length} rows</span>
 								<span
 									class={
 										invalidCsvRows().length > 0
-											? "text-amber-700 font-bold"
-											: "text-emerald-700 font-bold"
+											? "text-clay font-bold"
+											: "text-forest font-bold"
 									}
 								>
 									{validCsvRows().length} valid / {invalidCsvRows().length}{" "}
@@ -1518,8 +1512,8 @@ function SubEventEntrantsCheckInTab() {
 						</Show>
 
 						<Show when={invalidCsvRows().length > 0}>
-							<div class="rounded-lg border border-red-500/30 bg-card overflow-hidden">
-								<div class="p-2 text-xs font-bold bg-red-900/10 text-red-700 border-b border-red-500/30">
+							<div class="rounded-lg border border-destructive/30 bg-card overflow-hidden">
+								<div class="p-2 text-xs font-bold bg-destructive/10 text-destructive border-b border-destructive/30">
 									Validation Issues (fix before importing):
 								</div>
 								<div class="max-h-40 overflow-y-auto">
@@ -1534,10 +1528,10 @@ function SubEventEntrantsCheckInTab() {
 											<For each={invalidCsvRows()}>
 												{(p) => (
 													<TableRow class="text-xs">
-														<TableCell class="text-right font-mono tabular-nums">
+														<TableCell class="text-right tabular-nums">
 															{p.line}
 														</TableCell>
-														<TableCell class="text-red-600">
+														<TableCell class="text-destructive">
 															{p.errors.join(" · ")}
 														</TableCell>
 													</TableRow>
@@ -1569,7 +1563,7 @@ function SubEventEntrantsCheckInTab() {
 										<For each={validCsvRows().slice(0, 3)}>
 											{(r) => (
 												<TableRow class="text-xs">
-													<TableCell class="font-mono tabular-nums font-bold">
+													<TableCell class="tabular-nums font-bold">
 														{r.competitorNumber}
 													</TableCell>
 													<TableCell>

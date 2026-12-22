@@ -292,12 +292,15 @@ export function evaluateSarBadge(overdueMinutes: number): {
 	badgeColor: string;
 } {
 	if (overdueMinutes >= 30) {
-		return { level: "critical", badgeColor: "bg-red-900/20 text-red-700" };
+		return {
+			level: "critical",
+			badgeColor: "bg-destructive/10 text-destructive",
+		};
 	}
 	if (overdueMinutes >= 15) {
-		return { level: "overdue", badgeColor: "bg-amber-900/20 text-amber-700" };
+		return { level: "overdue", badgeColor: "bg-clay/10 text-clay" };
 	}
-	return { level: "normal", badgeColor: "bg-emerald-900/20 text-emerald-700" };
+	return { level: "normal", badgeColor: "bg-forest/10 text-forest" };
 }
 
 export function calculatePacingProjection(

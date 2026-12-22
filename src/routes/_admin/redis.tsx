@@ -63,13 +63,15 @@ function RedisPage() {
 								<Badge variant="forest">Connected</Badge>
 							</dd>
 							<dt class="font-semibold text-foreground">PING</dt>
-							<dd class="m-0 text-muted-foreground font-mono">
+							<dd class="m-0 text-muted-foreground tabular-nums">
 								{r().pong} ({r().latencyMs} ms)
 							</dd>
 							<dt class="font-semibold text-foreground">Server version</dt>
-							<dd class="m-0 text-muted-foreground font-mono">{r().version}</dd>
+							<dd class="m-0 text-muted-foreground tabular-nums">
+								{r().version}
+							</dd>
 							<dt class="font-semibold text-foreground">Page checks (INCR)</dt>
-							<dd class="m-0 text-muted-foreground font-mono">{r().hits}</dd>
+							<dd class="m-0 text-muted-foreground tabular-nums">{r().hits}</dd>
 						</dl>
 					)}
 				</Show>

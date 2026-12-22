@@ -10,7 +10,10 @@ import {
 	CardTitle,
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
-import { Switch, SwitchControl } from "~/components/ui/switch";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
+import { StatTile } from "~/components/ui/stat-tile";
+import { Switch, SwitchControl, SwitchLabel } from "~/components/ui/switch";
 import { useAutoRefresh } from "~/lib/use-auto-refresh";
 import { useNow } from "~/lib/use-now";
 import { utcToZonedLocal, zonedLocalToUtc } from "~/lib/zoned-time";
@@ -294,59 +297,33 @@ function SubEventOverviewGunStartTab() {
 		<div class="px-6 py-8 max-w-7xl mx-auto space-y-8">
 			{/* Custody KPIs Bar */}
 			<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-				<div class="rounded-xl border border-border bg-card p-3 shadow-xs">
-					<div class="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-						Registered
-					</div>
-					<div class="text-2xl font-bold font-mono tabular-nums text-foreground mt-1">
-						{custody().registered}
-					</div>
-				</div>
+				<StatTile
+					tone="neutral"
+					label="Registered"
+					value={custody().registered}
+				/>
 
-				<div class="rounded-xl border border-forest/30 bg-forest/5 p-3 shadow-xs">
-					<div class="text-[11px] font-medium text-forest uppercase tracking-wider">
-						Checked In
-					</div>
-					<div class="text-2xl font-bold font-mono tabular-nums text-forest mt-1">
-						{custody().checkedIn}
-					</div>
-				</div>
+				<StatTile
+					tone="forest"
+					label="Checked In"
+					value={custody().checkedIn}
+				/>
 
-				<div class="rounded-xl border border-primary/30 bg-primary/5 p-3 shadow-xs">
-					<div class="text-[11px] font-medium text-primary uppercase tracking-wider">
-						On Course
-					</div>
-					<div class="text-2xl font-bold font-mono tabular-nums text-primary mt-1">
-						{custody().inProgress}
-					</div>
-				</div>
+				<StatTile
+					tone="forest"
+					label="On Course"
+					value={custody().inProgress}
+				/>
 
-				<div class="rounded-xl border border-emerald-600/30 bg-emerald-500/5 p-3 shadow-xs">
-					<div class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-						Finished
-					</div>
-					<div class="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
-						{custody().finished}
-					</div>
-				</div>
+				<StatTile tone="forest" label="Finished" value={custody().finished} />
 
-				<div class="rounded-xl border border-rose-600/30 bg-rose-500/5 p-3 shadow-xs">
-					<div class="text-[11px] font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wider">
-						DNF / Drops
-					</div>
-					<div class="text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 mt-1">
-						{custody().dnf}
-					</div>
-				</div>
+				<StatTile
+					tone="destructive"
+					label="DNF / Drops"
+					value={custody().dnf}
+				/>
 
-				<div class="rounded-xl border border-amber-600/30 bg-amber-500/5 p-3 shadow-xs">
-					<div class="text-[11px] font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-						DNS
-					</div>
-					<div class="text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1">
-						{custody().dns}
-					</div>
-				</div>
+				<StatTile tone="clay" label="DNS" value={custody().dns} />
 			</div>
 
 			{/* Gun Start Operational Panel */}
@@ -354,7 +331,7 @@ function SubEventOverviewGunStartTab() {
 				<CardHeader class="pb-3">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div>
-							<CardTitle class="text-xl font-bold font-serif">
+							<CardTitle class="text-xl font-display font-normal">
 								Race Gun Start Operations
 							</CardTitle>
 							<CardDescription>
@@ -385,10 +362,10 @@ function SubEventOverviewGunStartTab() {
 							<div class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
 								Scheduled Start
 							</div>
-							<div class="text-xl font-bold font-mono tabular-nums text-foreground mt-1">
+							<div class="text-xl font-bold tabular-nums text-foreground mt-1">
 								{formatStart(event().scheduledStartIso, group().timeZone)}
 							</div>
-							<div class="text-[11px] text-muted-foreground mt-0.5">
+							<div class="text-2xs text-muted-foreground mt-0.5">
 								Zone: {group().timeZone}
 							</div>
 						</div>
@@ -397,12 +374,12 @@ function SubEventOverviewGunStartTab() {
 							<div class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
 								Actual Gun Start
 							</div>
-							<div class="text-xl font-bold font-mono tabular-nums text-foreground mt-1">
+							<div class="text-xl font-bold tabular-nums text-foreground mt-1">
 								{event().actualStartIso
 									? formatClock(event().actualStartIso, group().timeZone)
 									: "Not Started"}
 							</div>
-							<div class="text-[11px] text-muted-foreground mt-0.5">
+							<div class="text-2xs text-muted-foreground mt-0.5">
 								{hasStarted()
 									? `Zone: ${group().timeZone}`
 									: "Waiting for start command"}
@@ -413,10 +390,10 @@ function SubEventOverviewGunStartTab() {
 							<div class="text-xs font-semibold text-primary uppercase tracking-wider">
 								Live Gun Clock
 							</div>
-							<div class="text-2xl font-bold font-mono tabular-nums text-foreground mt-1">
+							<div class="text-2xl font-bold tabular-nums text-foreground mt-1">
 								{hasStarted() ? formatElapsed(elapsedSeconds()) : "00:00:00"}
 							</div>
-							<div class="text-[11px] text-muted-foreground mt-0.5">
+							<div class="text-2xs text-muted-foreground mt-0.5">
 								{hasStarted() ? "Official running clock" : "T-0 at race gun"}
 							</div>
 						</div>
@@ -436,13 +413,13 @@ function SubEventOverviewGunStartTab() {
 										</span>
 									</div>
 									<Button
-										variant="outline"
+										variant="destructive-ghost"
 										size="sm"
 										onClick={handleResetGun}
 										disabled={
 											isResettingGun() || !access().canManageRaceControl
 										}
-										class="text-xs text-destructive hover:bg-destructive/10"
+										class="text-xs"
 									>
 										{isResettingGun() ? "Resetting..." : "Reset Gun Time"}
 									</Button>
@@ -475,7 +452,7 @@ function SubEventOverviewGunStartTab() {
 
 			{/* Discipline-Adaptive Operational Controls */}
 			<div class="space-y-4">
-				<h2 class="text-lg font-bold font-serif text-foreground">
+				<h2 class="text-lg font-display font-normal text-foreground">
 					Discipline-Adaptive Operational Controls
 				</h2>
 
@@ -484,13 +461,13 @@ function SubEventOverviewGunStartTab() {
 					<Card class="border-border">
 						<CardHeader>
 							<div class="flex items-center justify-between">
-								<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
+								<CardTitle class="text-base font-display font-normal flex items-center gap-2">
 									<span>🔔</span>
 									<span>
 										Backyard Ultra Yard Controller & Elimination Sweep
 									</span>
 								</CardTitle>
-								<Badge variant="clay" class="font-mono text-xs">
+								<Badge variant="clay" class="text-xs tabular-nums">
 									Yard #{currentYard()}
 								</Badge>
 							</div>
@@ -512,10 +489,10 @@ function SubEventOverviewGunStartTab() {
 									<div class="text-xs font-semibold text-muted-foreground uppercase">
 										Current Yard
 									</div>
-									<div class="text-3xl font-bold font-mono tabular-nums text-foreground mt-1">
+									<div class="text-3xl font-bold tabular-nums text-foreground mt-1">
 										#{currentYard()}
 									</div>
-									<div class="text-[11px] text-muted-foreground mt-1">
+									<div class="text-2xs text-muted-foreground mt-1">
 										{(currentYard() * 4.166667).toFixed(1)} Cumulative Miles
 									</div>
 								</div>
@@ -524,12 +501,12 @@ function SubEventOverviewGunStartTab() {
 									<div class="text-xs font-semibold text-muted-foreground uppercase">
 										Countdown to Next Yard Bell
 									</div>
-									<div class="text-3xl font-bold font-mono tabular-nums text-primary mt-1">
+									<div class="text-3xl font-bold tabular-nums text-primary mt-1">
 										{hasStarted()
 											? formatElapsed(yardRemainingSeconds()).slice(3)
 											: "60:00"}
 									</div>
-									<div class="text-[11px] text-muted-foreground mt-1">
+									<div class="text-2xs text-muted-foreground mt-1">
 										{yardRemainingSeconds() <= 180 &&
 											yardRemainingSeconds() > 120 &&
 											"⚠️ 3 Whistles (3 min)"}
@@ -546,10 +523,10 @@ function SubEventOverviewGunStartTab() {
 									<div class="text-xs font-semibold text-muted-foreground uppercase">
 										Field Remaining
 									</div>
-									<div class="text-3xl font-bold font-mono tabular-nums text-forest mt-1">
+									<div class="text-3xl font-bold tabular-nums text-forest mt-1">
 										{custody().inProgress}
 									</div>
-									<div class="text-[11px] text-muted-foreground mt-1">
+									<div class="text-2xs text-muted-foreground mt-1">
 										Competitors still in competition
 									</div>
 								</div>
@@ -588,23 +565,22 @@ function SubEventOverviewGunStartTab() {
 					<Card class="border-border">
 						<CardHeader>
 							<div class="flex items-center justify-between">
-								<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
+								<CardTitle class="text-base font-display font-normal flex items-center gap-2">
 									<span>⏱️</span>
 									<span>
 										TSD Rally Staggered Out-Time Generator & Secret Controls
 									</span>
 								</CardTitle>
-								<div class="flex items-center gap-2">
-									<span class="text-xs font-semibold text-muted-foreground">
+								<Switch
+									checked={secretRevealed()}
+									onChange={handleToggleSecretCheckpoints}
+									class="flex items-center gap-2"
+								>
+									<SwitchLabel class="text-xs font-semibold text-muted-foreground">
 										Secret Checkpoints
-									</span>
-									<Switch
-										checked={secretRevealed()}
-										onChange={handleToggleSecretCheckpoints}
-									>
-										<SwitchControl />
-									</Switch>
-								</div>
+									</SwitchLabel>
+									<SwitchControl />
+								</Switch>
 							</div>
 							<CardDescription>
 								Generate minute-by-minute interval departures and manage secret
@@ -622,12 +598,12 @@ function SubEventOverviewGunStartTab() {
 							<form onSubmit={handleGenerateTsdIntervals} class="space-y-4">
 								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 									<div class="space-y-1">
-										<label
+										<Label
 											for="sub-event-base-start-time"
-											class="text-xs font-semibold text-foreground"
+											class="text-xs font-semibold"
 										>
 											Base Start Time (Car #1)
-										</label>
+										</Label>
 										<Input
 											id="sub-event-base-start-time"
 											type="datetime-local"
@@ -638,12 +614,12 @@ function SubEventOverviewGunStartTab() {
 									</div>
 
 									<div class="space-y-1">
-										<label
+										<Label
 											for="sub-event-interval-between-cars"
-											class="text-xs font-semibold text-foreground"
+											class="text-xs font-semibold"
 										>
 											Interval Between Cars (Seconds)
-										</label>
+										</Label>
 										<Input
 											id="sub-event-interval-between-cars"
 											type="number"
@@ -681,7 +657,7 @@ function SubEventOverviewGunStartTab() {
 					<Card class="border-border">
 						<CardHeader>
 							<div class="flex items-center justify-between">
-								<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
+								<CardTitle class="text-base font-display font-normal flex items-center gap-2">
 									<span>🚲</span>
 									<span>Downhill MTB Gate Release & Red-Flag Course Hold</span>
 								</CardTitle>
@@ -707,7 +683,7 @@ function SubEventOverviewGunStartTab() {
 									<div class="text-xs font-bold text-destructive uppercase tracking-wider">
 										Course Red-Flag Hold
 									</div>
-									<div class="text-[11px] text-muted-foreground">
+									<div class="text-2xs text-muted-foreground">
 										Immediately holds starting gate and halts subsequent riders
 										for track clearance.
 									</div>
@@ -745,7 +721,7 @@ function SubEventOverviewGunStartTab() {
 											return (
 												<div class="flex items-center justify-between rounded-md bg-surface px-3 py-2 text-xs border border-border/60">
 													<div class="flex items-center gap-2">
-														<span class="font-bold font-mono tabular-nums text-foreground">
+														<span class="font-bold tabular-nums text-foreground">
 															Plate #{entrant.competitorNumber}
 														</span>
 														<span>
@@ -758,7 +734,7 @@ function SubEventOverviewGunStartTab() {
 														<Show
 															when={!isReleased()}
 															fallback={
-																<span class="text-forest font-mono text-[11px] font-semibold">
+																<span class="text-forest text-2xs font-semibold tabular-nums">
 																	Released:{" "}
 																	{formatClock(
 																		entrant.actualStartTime,
@@ -768,9 +744,9 @@ function SubEventOverviewGunStartTab() {
 															}
 														>
 															<Button
-																size="sm"
+																size="xs"
 																variant="default"
-																class="h-7 text-xs font-bold px-3"
+																class="font-bold"
 																onClick={() => handleReleaseGate(entrant.id)}
 																disabled={
 																	releasingRiderId() === entrant.id ||
@@ -803,7 +779,7 @@ function SubEventOverviewGunStartTab() {
 				>
 					<Card class="border-border">
 						<CardHeader>
-							<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
+							<CardTitle class="text-base font-display font-normal flex items-center gap-2">
 								<span>🔄</span>
 								<span>
 									XCO Circuit Leader Lap Progress & 80% Cutoff Calculator
@@ -817,12 +793,12 @@ function SubEventOverviewGunStartTab() {
 						<CardContent class="space-y-4">
 							<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 								<div class="space-y-1">
-									<label
+									<Label
 										for="sub-event-leader-lap"
-										class="text-xs font-semibold text-foreground"
+										class="text-xs font-semibold"
 									>
 										Leader Lap
-									</label>
+									</Label>
 									<Input
 										id="sub-event-leader-lap"
 										type="number"
@@ -835,12 +811,12 @@ function SubEventOverviewGunStartTab() {
 								</div>
 
 								<div class="space-y-1">
-									<label
+									<Label
 										for="sub-event-leader-lap-duration"
-										class="text-xs font-semibold text-foreground"
+										class="text-xs font-semibold"
 									>
 										Leader Lap Duration (Seconds)
-									</label>
+									</Label>
 									<Input
 										id="sub-event-leader-lap-duration"
 										type="number"
@@ -856,13 +832,13 @@ function SubEventOverviewGunStartTab() {
 								</div>
 
 								<div class="rounded-xl bg-surface border border-border p-3 text-center">
-									<div class="text-[11px] font-semibold text-muted-foreground uppercase">
+									<div class="text-2xs font-semibold text-muted-foreground uppercase">
 										80% Cutoff Gap
 									</div>
-									<div class="text-2xl font-bold font-mono tabular-nums text-primary mt-1">
+									<div class="text-2xl font-bold tabular-nums text-primary mt-1">
 										{formatElapsed(xcoThreshold()).slice(3)}
 									</div>
-									<div class="text-[10px] text-muted-foreground mt-0.5">
+									<div class="text-2xs text-muted-foreground mt-0.5">
 										Riders trailing &gt;{xcoThreshold()}s pulled
 									</div>
 								</div>
@@ -875,7 +851,7 @@ function SubEventOverviewGunStartTab() {
 				<Show when={group().discipline === "fixed_time_loop"}>
 					<Card class="border-border">
 						<CardHeader>
-							<CardTitle class="text-base font-bold font-serif flex items-center gap-2">
+							<CardTitle class="text-base font-display font-normal flex items-center gap-2">
 								<span>⏳</span>
 								<span>
 									Fixed-Time Loop Horn Countdown & Partial Final Lap Credit
@@ -897,19 +873,18 @@ function SubEventOverviewGunStartTab() {
 							<form onSubmit={handleRecordPartialDistance} class="space-y-4">
 								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 									<div class="space-y-1">
-										<label
+										<Label
 											for="sub-event-select-competitor"
-											class="text-xs font-semibold text-foreground"
+											class="text-xs font-semibold"
 										>
 											Select Competitor
-										</label>
-										<select
+										</Label>
+										<NativeSelect
 											id="sub-event-select-competitor"
 											value={partialLapEntrantId()}
 											onChange={(e) =>
 												setPartialLapEntrantId(e.currentTarget.value)
 											}
-											class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 											required
 										>
 											<option value="">Select competitor...</option>
@@ -921,16 +896,16 @@ function SubEventOverviewGunStartTab() {
 													</option>
 												)}
 											</For>
-										</select>
+										</NativeSelect>
 									</div>
 
 									<div class="space-y-1">
-										<label
+										<Label
 											for="sub-event-partial-distance-credited"
-											class="text-xs font-semibold text-foreground"
+											class="text-xs font-semibold"
 										>
 											Partial Distance Credited (Meters)
-										</label>
+										</Label>
 										<Input
 											id="sub-event-partial-distance-credited"
 											type="number"

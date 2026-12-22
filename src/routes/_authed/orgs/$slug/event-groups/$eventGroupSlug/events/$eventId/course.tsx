@@ -38,14 +38,14 @@ function SubEventCourseCutoffsTab() {
 			<div class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
 				<div class="space-y-1">
 					<div class="flex items-center gap-2">
-						<h2 class="text-xl font-bold font-serif text-foreground">
+						<h2 class="text-xl font-display font-normal text-foreground">
 							{course().name}
 						</h2>
 						<Badge variant="sage" class="text-xs">
 							Bound to {event().name}
 						</Badge>
 					</div>
-					<p class="text-xs text-muted-foreground font-mono tabular-nums">
+					<p class="text-xs text-muted-foreground tabular-nums">
 						{formatMiles(course().distanceMeters)} (
 						{(course().distanceMeters / 1000).toFixed(1)} km)
 						{course().elevationGainMeters !== null &&
@@ -74,7 +74,7 @@ function SubEventCourseCutoffsTab() {
 			<div class="space-y-4">
 				<div class="flex items-center justify-between">
 					<div>
-						<h3 class="text-lg font-bold font-serif text-foreground">
+						<h3 class="text-lg font-display font-normal text-foreground">
 							Course Splits, Timing Gates & Departure Cutoffs
 						</h3>
 						<p class="text-xs text-muted-foreground">

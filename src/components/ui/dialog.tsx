@@ -59,7 +59,7 @@ export const DialogContent = <T extends ValidComponent = "div">(
 					{local.children}
 					<DialogPrimitive.CloseButton
 						aria-label="Close"
-						class="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring cursor-pointer"
+						class="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40 cursor-pointer"
 					>
 						<svg
 							aria-hidden="true"
@@ -105,7 +105,7 @@ export const DialogFooter = (props: DialogFooterProps) => {
 		<div
 			data-slot="dialog-footer"
 			class={cn(
-				"flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 pt-4",
+				"flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-4",
 				local.class,
 			)}
 			{...others}
@@ -127,7 +127,7 @@ export const DialogTitle = <T extends ValidComponent = "h2">(
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
 			class={cn(
-				"text-lg font-bold leading-none tracking-tight text-foreground font-serif",
+				"text-lg leading-none tracking-tight text-foreground font-display font-normal",
 				local.class,
 			)}
 			{...others}

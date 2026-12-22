@@ -17,6 +17,7 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import {
 	Table,
 	TableBody,
@@ -197,13 +198,13 @@ function EventGroups() {
 														>
 															<Badge
 																variant="secondary"
-																class="text-[10px] hover:bg-secondary/70"
+																class="text-2xs hover:bg-secondary/70"
 															>
 																/events/{group.slug} ↗
 															</Badge>
 														</Link>
 													</div>
-													<span class="text-xs text-muted-foreground font-mono">
+													<span class="text-xs text-muted-foreground tabular-nums">
 														{group.timeZone}
 													</span>
 												</div>
@@ -250,8 +251,7 @@ function EventGroups() {
 													</Link>
 													<Button
 														variant="outline"
-														size="sm"
-														class="h-7 px-2.5 text-xs"
+														size="xs"
 														onClick={() =>
 															setEditingGroup({
 																...group,
@@ -262,9 +262,8 @@ function EventGroups() {
 														Edit
 													</Button>
 													<Button
-														variant="ghost"
-														size="sm"
-														class="h-7 px-2.5 text-xs text-destructive hover:bg-destructive/10"
+														variant="destructive-ghost"
+														size="xs"
 														disabled={deletingId() === group.id}
 														onClick={() =>
 															handleDelete({
@@ -411,23 +410,22 @@ function EditEventGroupModal(props: {
 						placeholder="cascade-crest-100m"
 						required
 					/>
-					<p class="text-[11px] text-muted-foreground">
+					<p class="text-2xs text-muted-foreground">
 						Public landing page will be at /events/{slug() || "slug"}
 					</p>
 				</div>
 
 				<div class="space-y-1.5">
 					<Label for="egDiscipline">Discipline</Label>
-					<select
+					<NativeSelect
 						id="egDiscipline"
 						value={discipline()}
 						onChange={(e) => setDiscipline(e.currentTarget.value as Discipline)}
-						class="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
 					>
 						<For each={disciplineOptions}>
 							{(opt) => <option value={opt.value}>{opt.label}</option>}
 						</For>
-					</select>
+					</NativeSelect>
 				</div>
 
 				<div class="grid grid-cols-2 gap-3">

@@ -18,7 +18,7 @@ export default function Header() {
 	return (
 		<header class="site-header px-4">
 			<nav class="page-wrap nav-shell" aria-label="Main navigation">
-				<h2 class="m-0 flex-shrink-0">
+				<div class="m-0 shrink-0">
 					<Link to="/" class="brand-pill">
 						<svg class="brand-mark" viewBox="0 0 38 30" aria-hidden="true">
 							<path
@@ -29,7 +29,7 @@ export default function Header() {
 						</svg>
 						ChekkPoint
 					</Link>
-				</h2>
+				</div>
 
 				<div class="ml-auto flex items-center gap-2 sm:order-3 sm:ml-0">
 					<UserMenu />

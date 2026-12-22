@@ -20,11 +20,14 @@ export const buttonVariants = cva(
 					"bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border shadow-xs",
 				ghost:
 					"hover:bg-accent hover:text-accent-foreground text-muted-foreground hover:text-foreground",
+				"destructive-ghost":
+					"text-destructive hover:bg-destructive/10 hover:text-destructive",
 				link: "text-primary underline-offset-4 hover:underline",
 				pill: "rounded-full bg-primary text-primary-foreground hover:bg-forest-deep shadow-xs",
 			},
 			size: {
 				default: "h-9 px-4 py-2",
+				xs: "h-7 rounded-lg px-2.5 text-xs",
 				sm: "h-8 rounded-lg px-3 text-xs",
 				lg: "h-11 rounded-xl px-8 text-base",
 				icon: "h-9 w-9 p-0",

@@ -31,6 +31,8 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import {
 	Table,
 	TableBody,
@@ -39,6 +41,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "~/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 
 export const Route = createFileRoute(
 	"/_authed/orgs/$slug/event-groups/$eventGroupSlug/events/$eventId/audit",
@@ -511,36 +514,29 @@ function ForensicAuditPage() {
 			{/* Top Bar with Mode Switcher */}
 			<div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
 				<div class="flex items-center gap-2">
-					<button
-						type="button"
-						onClick={() => setActiveTab("forensic")}
-						class={`px-4 py-2 text-xs font-semibold rounded-lg border ${
-							activeTab() === "forensic"
-								? "bg-forest text-white border-forest shadow-sm"
-								: "bg-card text-muted-foreground border-border hover:text-foreground"
-						}`}
+					<ToggleGroup
+						value={activeTab()}
+						onChange={(v) => {
+							if (v === "forensic" || v === "closeout") setActiveTab(v);
+						}}
+						variant="outline"
+						size="sm"
 					>
-						🔍 Split-Pane Forensic Workstation
-					</button>
-					<button
-						type="button"
-						onClick={() => setActiveTab("closeout")}
-						class={`px-4 py-2 text-xs font-semibold rounded-lg border ${
-							activeTab() === "closeout"
-								? "bg-forest text-white border-forest shadow-sm"
-								: "bg-card text-muted-foreground border-border hover:text-foreground"
-						}`}
-					>
-						📋 Post-Race Closeout & Official Exports
-					</button>
+						<ToggleGroupItem value="forensic" class="font-semibold">
+							🔍 Split-Pane Forensic Workstation
+						</ToggleGroupItem>
+						<ToggleGroupItem value="closeout" class="font-semibold">
+							📋 Post-Race Closeout & Official Exports
+						</ToggleGroupItem>
+					</ToggleGroup>
 				</div>
 
-				<div class="flex items-center gap-3 text-xs font-mono tabular-nums">
+				<div class="flex items-center gap-3 text-xs tabular-nums">
 					<div class="flex items-center gap-1.5">
 						<span class="text-muted-foreground">Problem Efforts:</span>
 						<Badge
 							variant={data().problemQueue.length > 0 ? "clay" : "forest"}
-							class="text-[11px]"
+							class="text-2xs"
 						>
 							{data().problemQueue.length}
 						</Badge>
@@ -550,7 +546,7 @@ function ForensicAuditPage() {
 						<span class="text-muted-foreground">Ready to Certify:</span>
 						<Badge
 							variant={data().readiness.readyToCertify ? "forest" : "outline"}
-							class="text-[11px]"
+							class="text-2xs"
 						>
 							{data().readiness.readyToCertify ? "YES" : "NO"}
 						</Badge>
@@ -570,7 +566,7 @@ function ForensicAuditPage() {
 								<h3 class="text-sm font-bold text-foreground">
 									Problem Efforts & Queue
 								</h3>
-								<span class="text-xs font-mono tabular-nums text-muted-foreground">
+								<span class="text-xs tabular-nums text-muted-foreground">
 									{filteredQueue().length} of {data().problemQueue.length}
 								</span>
 							</div>
@@ -584,68 +580,61 @@ function ForensicAuditPage() {
 							/>
 
 							{/* Queue Filter Badges */}
-							<div class="flex flex-wrap gap-1.5 text-[11px]">
-								<button
-									type="button"
-									onClick={() => setQueueFilter("all")}
-									class={`px-2 py-0.5 rounded border text-[10px] font-medium ${
-										queueFilter() === "all"
-											? "bg-foreground text-background border-foreground"
-											: "bg-muted text-muted-foreground border-border hover:text-foreground"
-									}`}
+							<div class="flex flex-wrap gap-1.5 text-2xs">
+								<ToggleGroup
+									class="flex-wrap gap-1.5"
+									value={queueFilter()}
+									onChange={(v) => {
+										if (
+											v === "all" ||
+											v === "bad_split" ||
+											v === "questionable_split" ||
+											v === "flagged_discrepancy" ||
+											v === "unaccounted_drop"
+										)
+											setQueueFilter(v);
+									}}
+									variant="outline"
+									size="xs"
 								>
-									All ({data().problemQueue.length})
-								</button>
-								<button
-									type="button"
-									onClick={() => setQueueFilter("bad_split")}
-									class={`px-2 py-0.5 rounded border text-[10px] font-medium ${
-										queueFilter() === "bad_split"
-											? "bg-clay text-white border-clay"
-											: "bg-muted text-muted-foreground border-border hover:text-foreground"
-									}`}
-								>
-									Bad ({data().readiness.badSplitsCount})
-								</button>
-								<button
-									type="button"
-									onClick={() => setQueueFilter("questionable_split")}
-									class={`px-2 py-0.5 rounded border text-[10px] font-medium ${
-										queueFilter() === "questionable_split"
-											? "bg-amber-600 text-white border-amber-600"
-											: "bg-muted text-muted-foreground border-border hover:text-foreground"
-									}`}
-								>
-									Questionable ({data().readiness.questionableSplitsCount})
-								</button>
-								<button
-									type="button"
-									onClick={() => setQueueFilter("flagged_discrepancy")}
-									class={`px-2 py-0.5 rounded border text-[10px] font-medium ${
-										queueFilter() === "flagged_discrepancy"
-											? "bg-purple-700 text-white border-purple-700"
-											: "bg-muted text-muted-foreground border-border hover:text-foreground"
-									}`}
-								>
-									Discrepancy
-								</button>
-								<button
-									type="button"
-									onClick={() => setQueueFilter("unaccounted_drop")}
-									class={`px-2 py-0.5 rounded border text-[10px] font-medium ${
-										queueFilter() === "unaccounted_drop"
-											? "bg-red-700 text-white border-red-700"
-											: "bg-muted text-muted-foreground border-border hover:text-foreground"
-									}`}
-								>
-									Unaccounted ({data().readiness.unaccountedRetiredCount})
-								</button>
+									<ToggleGroupItem value="all" class="font-medium">
+										All ({data().problemQueue.length})
+									</ToggleGroupItem>
+									<ToggleGroupItem
+										value="bad_split"
+										tone="destructive"
+										class="font-medium"
+									>
+										Bad ({data().readiness.badSplitsCount})
+									</ToggleGroupItem>
+									<ToggleGroupItem
+										value="questionable_split"
+										tone="clay"
+										class="font-medium"
+									>
+										Questionable ({data().readiness.questionableSplitsCount})
+									</ToggleGroupItem>
+									<ToggleGroupItem
+										value="flagged_discrepancy"
+										tone="deep"
+										class="font-medium"
+									>
+										Discrepancy
+									</ToggleGroupItem>
+									<ToggleGroupItem
+										value="unaccounted_drop"
+										tone="ink"
+										class="font-medium"
+									>
+										Unaccounted ({data().readiness.unaccountedRetiredCount})
+									</ToggleGroupItem>
+								</ToggleGroup>
 							</div>
 
 							{/* Search Roster Dropdown if Searching */}
 							<Show when={searchQuery().trim() && filteredRoster().length > 0}>
 								<div class="border border-border rounded-lg p-2 bg-muted/40 max-h-36 overflow-y-auto">
-									<div class="text-[10px] font-semibold text-muted-foreground mb-1 uppercase tracking-wider">
+									<div class="text-2xs font-semibold text-muted-foreground mb-1 uppercase tracking-wider">
 										Quick Inspect Any Competitor:
 									</div>
 									<For each={filteredRoster()}>
@@ -655,10 +644,10 @@ function ForensicAuditPage() {
 												onClick={() => handleSelectRunner(r.id)}
 												class="w-full text-left px-2 py-1 text-xs rounded hover:bg-forest/10 flex items-center justify-between"
 											>
-												<span class="font-mono font-bold tabular-nums">
+												<span class="font-bold tabular-nums">
 													#{r.bibNumber} {r.displayName}
 												</span>
-												<Badge variant="outline" class="text-[9px]">
+												<Badge variant="outline" class="text-2xs">
 													{r.status}
 												</Badge>
 											</button>
@@ -692,14 +681,14 @@ function ForensicAuditPage() {
 												>
 													<div class="flex items-center justify-between mb-1.5">
 														<div class="flex items-center gap-1.5 font-bold">
-															<span class="font-mono text-forest tabular-nums">
+															<span class="text-forest tabular-nums">
 																#{item.bibNumber}
 															</span>
 															<span class="text-foreground truncate max-w-[140px]">
 																{item.athleteName}
 															</span>
 														</div>
-														<Badge variant="outline" class="text-[9px]">
+														<Badge variant="outline" class="text-2xs">
 															{item.status}
 														</Badge>
 													</div>
@@ -715,7 +704,7 @@ function ForensicAuditPage() {
 																				? "clay"
 																				: "outline"
 																	}
-																	class="text-[9px] py-0 px-1"
+																	class="text-2xs py-0 px-1"
 																>
 																	{iss.label}
 																</Badge>
@@ -723,7 +712,7 @@ function ForensicAuditPage() {
 														</For>
 													</div>
 
-													<div class="flex items-center justify-between text-[11px] text-muted-foreground font-mono tabular-nums">
+													<div class="flex items-center justify-between text-2xs text-muted-foreground tabular-nums">
 														<span>{item.lastSplitName}</span>
 														<span>{item.lastElapsedFormatted}</span>
 													</div>
@@ -753,7 +742,7 @@ function ForensicAuditPage() {
 									<Card class="p-4 flex flex-wrap items-center justify-between gap-4 bg-card/60">
 										<div>
 											<div class="flex items-center gap-2 mb-1">
-												<span class="text-xl font-bold font-mono text-forest tabular-nums">
+												<span class="text-xl font-bold text-forest tabular-nums">
 													#{entrant().bibNumber}
 												</span>
 												<h2 class="text-lg font-bold text-foreground">
@@ -766,7 +755,7 @@ function ForensicAuditPage() {
 													{entrant().status}
 												</Badge>
 											</div>
-											<div class="text-xs text-muted-foreground font-mono tabular-nums">
+											<div class="text-xs text-muted-foreground tabular-nums">
 												Start Time:{" "}
 												{entrant().actualStartTime ?? "Scheduled Gun Start"}
 											</div>
@@ -802,50 +791,32 @@ function ForensicAuditPage() {
 
 									{/* Inspector Sub-Tabs */}
 									<div class="flex items-center gap-2 border-b border-border pb-1 text-xs font-semibold">
-										<button
-											type="button"
-											onClick={() => setInspectorView("splits")}
-											class={`px-3 py-1.5 rounded-t cursor-pointer ${
-												inspectorView() === "splits"
-													? "border-b-2 border-forest text-foreground font-bold"
-													: "text-muted-foreground hover:text-foreground"
-											}`}
+										<ToggleGroup
+											value={inspectorView()}
+											onChange={(v) => {
+												if (
+													v === "splits" ||
+													v === "raw" ||
+													v === "allowances" ||
+													v === "audit"
+												)
+													setInspectorView(v);
+											}}
+											variant="outline"
 										>
-											Course Splits ({data().scoredSplits.length})
-										</button>
-										<button
-											type="button"
-											onClick={() => setInspectorView("raw")}
-											class={`px-3 py-1.5 rounded-t cursor-pointer ${
-												inspectorView() === "raw"
-													? "border-b-2 border-forest text-foreground font-bold"
-													: "text-muted-foreground hover:text-foreground"
-											}`}
-										>
-											Raw Timing Pulses ({data().rawTimingEvents.length})
-										</button>
-										<button
-											type="button"
-											onClick={() => setInspectorView("allowances")}
-											class={`px-3 py-1.5 rounded-t cursor-pointer ${
-												inspectorView() === "allowances"
-													? "border-b-2 border-forest text-foreground font-bold"
-													: "text-muted-foreground hover:text-foreground"
-											}`}
-										>
-											Time Allowances ({data().timeAllowances.length})
-										</button>
-										<button
-											type="button"
-											onClick={() => setInspectorView("audit")}
-											class={`px-3 py-1.5 rounded-t cursor-pointer ${
-												inspectorView() === "audit"
-													? "border-b-2 border-forest text-foreground font-bold"
-													: "text-muted-foreground hover:text-foreground"
-											}`}
-										>
-											Audit Ledger ({data().auditLog.length})
-										</button>
+											<ToggleGroupItem value="splits">
+												Course Splits ({data().scoredSplits.length})
+											</ToggleGroupItem>
+											<ToggleGroupItem value="raw">
+												Raw Timing Pulses ({data().rawTimingEvents.length})
+											</ToggleGroupItem>
+											<ToggleGroupItem value="allowances">
+												Time Allowances ({data().timeAllowances.length})
+											</ToggleGroupItem>
+											<ToggleGroupItem value="audit">
+												Audit Ledger ({data().auditLog.length})
+											</ToggleGroupItem>
+										</ToggleGroup>
 									</div>
 
 									{/* SUB-VIEW 1: COURSE SPLITS */}
@@ -868,26 +839,26 @@ function ForensicAuditPage() {
 													<For each={data().scoredSplits}>
 														{(sp) => (
 															<TableRow>
-																<TableCell class="font-mono tabular-nums text-muted-foreground">
+																<TableCell class="tabular-nums text-muted-foreground">
 																	{sp.sequenceOrder}
 																</TableCell>
 																<TableCell class="font-bold text-foreground">
 																	<div>{sp.splitName}</div>
-																	<div class="text-[10px] font-mono text-muted-foreground">
+																	<div class="text-2xs text-muted-foreground tabular-nums">
 																		{sp.subSplitKind.toUpperCase()} · Lap{" "}
 																		{sp.lap}
 																	</div>
 																</TableCell>
-																<TableCell class="font-mono tabular-nums text-xs">
+																<TableCell class="tabular-nums text-xs">
 																	{sp.timeOfDayFormatted}
 																</TableCell>
-																<TableCell class="font-mono font-bold tabular-nums">
+																<TableCell class="font-bold tabular-nums">
 																	{sp.elapsedFormatted}
 																</TableCell>
-																<TableCell class="font-mono tabular-nums text-xs">
+																<TableCell class="tabular-nums text-xs">
 																	{sp.paceFormatted}
 																</TableCell>
-																<TableCell class="font-mono tabular-nums text-xs">
+																<TableCell class="tabular-nums text-xs">
 																	{sp.dwellFormatted}
 																</TableCell>
 																<TableCell>
@@ -901,7 +872,7 @@ function ForensicAuditPage() {
 																						? "clay"
 																						: "outline"
 																		}
-																		class="text-[10px]"
+																		class="text-2xs"
 																	>
 																		{sp.dataStatus}
 																	</Badge>
@@ -910,29 +881,26 @@ function ForensicAuditPage() {
 																	<div class="flex items-center justify-end gap-1.5">
 																		<Show when={sp.dataStatus !== "confirmed"}>
 																			<Button
-																				size="sm"
+																				size="xs"
 																				variant="default"
 																				onClick={() =>
 																					handleConfirmSplit(sp.id)
 																				}
-																				class="h-7 px-2 text-[11px]"
 																			>
 																				Confirm
 																			</Button>
 																		</Show>
 																		<Button
-																			size="sm"
+																			size="xs"
 																			variant="outline"
 																			onClick={() => openEditSplitModal(sp)}
-																			class="h-7 px-2 text-[11px]"
 																		>
 																			Edit
 																		</Button>
 																		<Button
-																			size="sm"
+																			size="xs"
 																			variant="destructive"
 																			onClick={() => handleDeleteSplit(sp.id)}
-																			class="h-7 px-2 text-[11px]"
 																		>
 																			Delete
 																		</Button>
@@ -965,13 +933,13 @@ function ForensicAuditPage() {
 													<For each={data().rawTimingEvents}>
 														{(raw) => (
 															<TableRow>
-																<TableCell class="font-mono font-bold text-forest">
+																<TableCell class="font-bold text-forest tabular-nums">
 																	{raw.timingPointCode}
 																</TableCell>
-																<TableCell class="font-mono uppercase text-xs">
+																<TableCell class="uppercase text-xs tabular-nums">
 																	{raw.subSplitKind}
 																</TableCell>
-																<TableCell class="font-mono tabular-nums text-xs">
+																<TableCell class="tabular-nums text-xs">
 																	{raw.recordedTimeUtc
 																		.replace("T", " ")
 																		.substring(0, 19)}
@@ -989,7 +957,7 @@ function ForensicAuditPage() {
 																					? "clay"
 																					: "outline"
 																		}
-																		class="text-[10px]"
+																		class="text-2xs"
 																	>
 																		{raw.status}
 																	</Badge>
@@ -1000,12 +968,11 @@ function ForensicAuditPage() {
 																<TableCell class="text-right">
 																	<Show when={raw.status !== "matched"}>
 																		<Button
-																			size="sm"
+																			size="xs"
 																			variant="outline"
 																			onClick={() =>
 																				handlePromoteRawEvent(raw.id)
 																			}
-																			class="h-7 px-2 text-[11px]"
 																		>
 																			Promote to Matched
 																		</Button>
@@ -1045,7 +1012,7 @@ function ForensicAuditPage() {
 																		{al.reason}
 																	</Badge>
 																</TableCell>
-																<TableCell class="font-mono font-bold tabular-nums text-forest">
+																<TableCell class="font-bold tabular-nums text-forest">
 																	+{Math.floor(al.durationSeconds / 60)}m{" "}
 																	{al.durationSeconds % 60}s
 																</TableCell>
@@ -1057,10 +1024,9 @@ function ForensicAuditPage() {
 																</TableCell>
 																<TableCell class="text-right">
 																	<Button
-																		size="sm"
+																		size="xs"
 																		variant="destructive"
 																		onClick={() => handleDeleteAllowance(al.id)}
-																		class="h-7 px-2 text-[11px]"
 																	>
 																		Revoke
 																	</Button>
@@ -1098,7 +1064,7 @@ function ForensicAuditPage() {
 																					? "clay"
 																					: "outline"
 																		}
-																		class="text-[10px] font-mono"
+																		class="text-2xs tabular-nums"
 																	>
 																		{au.action}
 																	</Badge>
@@ -1109,7 +1075,7 @@ function ForensicAuditPage() {
 																<TableCell class="text-xs text-foreground font-semibold">
 																	{au.changeReason}
 																</TableCell>
-																<TableCell class="text-right font-mono tabular-nums text-xs text-muted-foreground">
+																<TableCell class="text-right tabular-nums text-xs text-muted-foreground">
 																	{au.createdAt
 																		.replace("T", " ")
 																		.substring(0, 19)}
@@ -1143,7 +1109,7 @@ function ForensicAuditPage() {
 							anomalies are resolved before certification.
 						</p>
 
-						<div class="flex flex-col gap-2.5 text-xs font-mono tabular-nums">
+						<div class="flex flex-col gap-2.5 text-xs tabular-nums">
 							<div class="flex items-center justify-between p-2 rounded bg-muted/40">
 								<span>In-Progress on Course:</span>
 								<Badge
@@ -1305,51 +1271,37 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-elapsed-seconds-2"
-								class="font-medium text-foreground"
-							>
-								Elapsed Seconds
-							</label>
+							<Label for="audit-elapsed-seconds-2">Elapsed Seconds</Label>
 							<Input
 								id="audit-elapsed-seconds-2"
 								type="number"
 								value={editElapsedSeconds()}
 								onInput={(e) => setEditElapsedSeconds(e.currentTarget.value)}
-								class="text-xs font-mono"
+								class="text-xs tabular-nums"
 							/>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-data-status"
-								class="font-medium text-foreground"
-							>
-								Data Status
-							</label>
-							<select
+							<Label for="audit-data-status">Data Status</Label>
+							<NativeSelect
 								id="audit-data-status"
 								value={editDataStatus()}
 								onChange={(e) =>
 									setEditDataStatus(e.currentTarget.value as EditableDataStatus)
 								}
-								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<option value="valid">Valid</option>
 								<option value="confirmed">Confirmed</option>
 								<option value="questionable">Questionable</option>
 								<option value="bad">Bad</option>
 								<option value="provisional">Provisional</option>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-mandatory-change-reason-2"
-								class="font-medium text-foreground"
-							>
+							<Label for="audit-mandatory-change-reason-2">
 								Mandatory Change Reason *
-							</label>
+							</Label>
 							<Input
 								id="audit-mandatory-change-reason-2"
 								type="text"
@@ -1399,69 +1351,49 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-course-checkpoint"
-								class="font-medium text-foreground"
-							>
-								Course Checkpoint
-							</label>
-							<select
+							<Label for="audit-course-checkpoint">Course Checkpoint</Label>
+							<NativeSelect
 								id="audit-course-checkpoint"
 								value={insertCourseSplitId()}
 								onChange={(e) => setInsertCourseSplitId(e.currentTarget.value)}
-								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<For each={data().courseSplits}>
 									{(cs) => <option value={cs.id}>{cs.name}</option>}
 								</For>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-sub-split-kind"
-								class="font-medium text-foreground"
-							>
-								Sub Split Kind
-							</label>
-							<select
+							<Label for="audit-sub-split-kind">Sub Split Kind</Label>
+							<NativeSelect
 								id="audit-sub-split-kind"
 								value={insertSubSplitKind()}
 								onChange={(e) =>
 									setInsertSubSplitKind(e.currentTarget.value as SubSplitKind)
 								}
-								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<option value="point">POINT</option>
 								<option value="in">IN (Arrival)</option>
 								<option value="out">OUT (Departure)</option>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-elapsed-seconds"
-								class="font-medium text-foreground"
-							>
-								Elapsed Seconds
-							</label>
+							<Label for="audit-elapsed-seconds">Elapsed Seconds</Label>
 							<Input
 								id="audit-elapsed-seconds"
 								type="number"
 								placeholder="e.g. 5400"
 								value={insertElapsedSeconds()}
 								onInput={(e) => setInsertElapsedSeconds(e.currentTarget.value)}
-								class="text-xs font-mono"
+								class="text-xs tabular-nums"
 							/>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-mandatory-change-reason"
-								class="font-medium text-foreground"
-							>
+							<Label for="audit-mandatory-change-reason">
 								Mandatory Change Reason *
-							</label>
+							</Label>
 							<Input
 								id="audit-mandatory-change-reason"
 								type="text"
@@ -1515,36 +1447,24 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-checkpoint-station"
-								class="font-medium text-foreground"
-							>
-								Checkpoint Station
-							</label>
-							<select
+							<Label for="audit-checkpoint-station">Checkpoint Station</Label>
+							<NativeSelect
 								id="audit-checkpoint-station"
 								value={allowanceSplitId()}
 								onChange={(e) => setAllowanceSplitId(e.currentTarget.value)}
-								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<For each={data().courseSplits}>
 									{(cs) => <option value={cs.id}>{cs.name}</option>}
 								</For>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-hold-reason"
-								class="font-medium text-foreground"
-							>
-								Hold Reason
-							</label>
-							<select
+							<Label for="audit-hold-reason">Hold Reason</Label>
+							<NativeSelect
 								id="audit-hold-reason"
 								value={allowanceReason()}
 								onChange={(e) => setAllowanceReason(e.currentTarget.value)}
-								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
 							>
 								<option value="medical_hold">Medical Evaluation Hold</option>
 								<option value="hazard_hold">
@@ -1553,13 +1473,11 @@ function ForensicAuditPage() {
 								<option value="gear_check">
 									Mandatory Gear Inspection Hold
 								</option>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label for="audit-duration" class="font-medium text-foreground">
-								Duration (Seconds)
-							</label>
+							<Label for="audit-duration">Duration (Seconds)</Label>
 							<Input
 								id="audit-duration"
 								type="number"
@@ -1567,17 +1485,12 @@ function ForensicAuditPage() {
 								onInput={(e) =>
 									setAllowanceDurationSeconds(e.currentTarget.value)
 								}
-								class="text-xs font-mono"
+								class="text-xs tabular-nums"
 							/>
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-operational-notes"
-								class="font-medium text-foreground"
-							>
-								Operational Notes
-							</label>
+							<Label for="audit-operational-notes">Operational Notes</Label>
 							<Input
 								id="audit-operational-notes"
 								type="text"
@@ -1633,12 +1546,9 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label
-								for="audit-mandatory-rebuild-reason"
-								class="font-medium text-foreground"
-							>
+							<Label for="audit-mandatory-rebuild-reason">
 								Mandatory Rebuild Reason *
-							</label>
+							</Label>
 							<Input
 								id="audit-mandatory-rebuild-reason"
 								type="text"

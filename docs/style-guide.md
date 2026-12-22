@@ -51,9 +51,9 @@ Use palette utilities (`text-forest`, `bg-clay/15`) only for brand accents the s
 |---|---|---|
 | `--background` | `var(--paper)` | Main view background |
 | `--foreground` | `var(--ink)` | Primary reading text |
-| `--card` | `rgba(250, 248, 243, 0.78)` | Card background (paper glass) |
+| `--card` | `rgba(250, 248, 243, 0.96)` | Card background (near-opaque paper) |
 | `--card-foreground` | `var(--ink)` | Card text |
-| `--popover` | `rgba(250, 248, 243, 0.95)` | Popover and dropdown surface |
+| `--popover` | `#faf8f3` | Popover and dropdown surface |
 | `--popover-foreground` | `var(--ink)` | Popover text |
 | `--primary` | `var(--forest)` | Buttons, active indicators |
 | `--primary-foreground` | `#ffffff` | Primary button text |
@@ -67,6 +67,7 @@ Use palette utilities (`text-forest`, `bg-clay/15`) only for brand accents the s
 | `--ring` | `var(--forest)` | Focus ring |
 | `--destructive-foreground` | `#ffffff` | Text on solid destructive fill |
 | `--surface` | `rgba(255, 255, 255, 0.6)` | Input and chip fill |
+| `--surface-strong` | `rgba(255, 255, 255, 0.8)` | Raised fill, inline code |
 | `--info` / `--info-foreground` | forest 10% / `var(--forest)` | Informational status |
 | `--success` / `--success-foreground` | sage 20% / `var(--forest-deep)` | Success status |
 | `--warning` / `--warning-foreground` | clay 12% / `var(--clay)` | Warning status |
@@ -77,7 +78,8 @@ Use palette utilities (`text-forest`, `bg-clay/15`) only for brand accents the s
 
 | Token | Utility | Value |
 |---|---|---|
-| `--radius` | `rounded-lg` | `1.25rem` (20px); `rounded-xs` / `-md` / `-xl` are −4px / −2px / +4px |
+| `--radius` | `rounded-lg` | `1.25rem` (20px). Full scale: `xs` 2px, `sm` 4px (chips, checkboxes), `md` 18px, `lg` 20px, `xl` 24px, `2xl` 28px, `3xl` 32px |
+| `--text-2xs` | `text-2xs` | `0.6875rem` (11px) / 1rem: the smallest size; use it instead of arbitrary `text-[10px]` |
 | `--shadow-glass` | `shadow-glass` | `0 12px 32px -18px rgba(52,70,52,.22)` |
 | `--blur-glass` | `backdrop-blur-glass` | `14px` |
 
@@ -91,7 +93,7 @@ Fonts (`--font-display`, `--font-sans`) are **self-hosted locally** via `@fontso
 
 | Role | Family | Class |
 |---|---|---|
-| Display / titles / big numerals | EB Garamond (fallback Cormorant Garamond, Georgia) | `.font-display`, `.display-title`, `.page-title` |
+| Display / titles / big numerals | EB Garamond (fallback Cormorant Garamond, Georgia) | `font-display font-normal`, `.page-title`. Never `font-serif` (Tailwind's Georgia stack) |
 | UI, body, data | Manrope | default on `body` |
 
 | Element | Spec |
@@ -129,8 +131,7 @@ Preloading: WOFF2 assets for EB Garamond and Manrope are preloaded via `<link re
 
 | Property | Value |
 |---|---|
-| Background | `bg-card` (`rgba(250,248,243,.78)`) |
-| Backdrop | `backdrop-blur-glass backdrop-saturate-110` (`blur(14px) saturate(1.1)`) |
+| Background | `bg-card` (`rgba(250,248,243,.96)`); no backdrop blur, which cost scroll performance over the topo layer |
 | Border | `border border-border` (`1px solid rgba(43,58,47,.14)`) |
 | Radius | `rounded-lg` (**20px**) |
 | Shadow | `shadow-glass` (`0 12px 32px -18px rgba(52,70,52,.22)`) |
@@ -187,7 +188,7 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 
 | Component | Source File | Kobalte Primitive | Variants / Notes |
 |---|---|---|---|
-| `<Button>` | `ui/button.tsx` | `@kobalte/core/button` | `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`, `pill`. Sizes: `default`, `sm`, `lg`, `icon`, `pill`. For a link that looks like a button, use `<Link class={buttonVariants(...)}>`, not `as={Link}`: Link reads `disabled` from event handlers, where Kobalte's getter creates an unowned memo. |
+| `<Button>` | `ui/button.tsx` | `@kobalte/core/button` | `default`, `destructive`, `outline`, `secondary`, `ghost`, `destructive-ghost`, `link`, `pill`. Sizes: `default`, `xs`, `sm`, `lg`, `icon`, `pill`. For a link that looks like a button, use `<Link class={buttonVariants(...)}>`, not `as={Link}`: Link reads `disabled` from event handlers, where Kobalte's getter creates an unowned memo. |
 | `<Card>` | `ui/card.tsx` | Native polymorphic | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardAction`. Glass default styling built in. |
 | `<Badge>` | `ui/badge.tsx` | `@kobalte/core/badge` | `default`, `secondary`, `destructive`, `outline`, `forest`, `sage`, `clay`, `sand`, `chip`. |
 | `<Separator>` | `ui/separator.tsx` | `@kobalte/core/separator` | Horizontal or vertical hairline dividers. |
@@ -197,17 +198,32 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<Textarea>` | `ui/textarea.tsx` | Native `<textarea>` | Styled multiline text area matching input styling. |
 | `<Select>` | `ui/select.tsx` | `@kobalte/core/select` | `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectLabel`, `SelectDescription`. |
 | `<Table>` | `ui/table.tsx` | Native container | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`. Built-in responsive scroll container and hover states. |
-| `<Alert>` | `ui/alert.tsx` | `@kobalte/core/alert` | `Alert`, `AlertTitle`, `AlertDescription`. Variants: `default`, `destructive`, `warning` (clay), `info` (forest). |
+| `<Alert>` | `ui/alert.tsx` | `@kobalte/core/alert` | `Alert`, `AlertTitle`, `AlertDescription`. Variants: `default`, `destructive`, `warning` (clay), `info` (forest). `role="alert"` interrupts screen readers, so use it only for feedback that appears at runtime. |
+| `<Callout>` | `ui/alert.tsx` | Native `<div role="note">` | Same look and variants as `Alert` for static guidance; pairs with `AlertTitle` / `AlertDescription`. |
 | `<Progress>` | `ui/progress.tsx` | `@kobalte/core/progress` | `Progress`, `ProgressLabel`, `ProgressValueLabel`. Hairline `bg-muted` track, forest fill. Label parts render Kobalte's own elements, not solid-ui's `<Label>`, since there is no control to label. |
 | `<NavigationMenu>` | `ui/navigation-menu.tsx` | `@kobalte/core/navigation-menu` | Accessible navigation suite for header menus and popovers. |
 | `<Tabs>` | `ui/tabs.tsx` | `@kobalte/core/tabs` | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `TabsIndicator`. Selected trigger gets the surface fill. |
 | `<Checkbox>` | `ui/checkbox.tsx` | `@kobalte/core/checkbox` | Children render as the Kobalte label. `rounded-sm` (4px) so it never reads as a radio. |
 | `<DropdownMenu>` | `ui/dropdown-menu.tsx` | `@kobalte/core/dropdown-menu` | Full solid-ui suite (items, labels, separators, sub-menus, checkbox/radio items). Used for the header user menu. |
+| `<Dialog>` | `ui/dialog.tsx` | `@kobalte/core/dialog` | `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`. Every content needs a title. |
+| `<Sheet>` | `ui/sheet.tsx` | `@kobalte/core/dialog` | Side panel with the Dialog parts; `side` = `top`, `right`, `bottom`, `left`. |
+| `<Popover>` | `ui/popover.tsx` | `@kobalte/core/popover` | `Popover`, `PopoverTrigger`, `PopoverContent`. |
+| `<Switch>` | `ui/switch.tsx` | `@kobalte/core/switch` | `Switch` root with `SwitchControl` (renders Kobalte's focusable hidden input), `SwitchLabel`, `SwitchDescription`. Put the label text in `SwitchLabel`, not a sibling `<div>`. |
+| `<Collapsible>` | `ui/collapsible.tsx` | `@kobalte/core/collapsible` | `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`. Used for the org sidebar's event groups. |
+| `<Toggle>` | `ui/toggle.tsx` | `@kobalte/core/toggle-button` | On/off button. Variants `default`, `outline`; sizes `xs`, `sm`, `default`, `lg`; `tone` sets the pressed fill: `primary`, `clay`, `destructive`, `ink`, `deep`, `subtle`, `subtle-destructive`. |
+| `<ToggleGroup>` | `ui/toggle-group.tsx` | `@kobalte/core/toggle-group` | Segmented single or multiple choice (`ToggleGroupItem`); takes the Toggle variants. Use it, not template-string classes, for in/out/point, filters and view switches. |
+| `<Combobox>` | `ui/combobox.tsx` | `@kobalte/core/combobox` | Searchable listbox with sections; used by `OmniboxSearch`. |
+| `<NativeSelect>` | `ui/native-select.tsx` | Native `<select>` | Compact inline pickers and field devices where the platform picker is better. Shares `fieldBase` from `ui/field-styles.ts` with every other field. |
+| `<StatTile>` | `ui/stat-tile.tsx` | Native | Labelled big numeral (display font, weight 400) with optional hint; `tone` = `neutral`, `forest`, `clay`, `destructive`. |
 | `<FormSelect>` | `FormSelect.tsx` | `ui/select.tsx` | Labelled select over `{ value, label }` options for forms. |
 | `<FormField>` | `FormField.tsx` | `ui/text-field.tsx` | Labelled text, number, date or multiline field with an optional description and `datalist`. |
 | `<ActionError>` | `ActionError.tsx` | `ui/alert.tsx` | Destructive alert that renders only when a server action failed. |
 | `<ConfirmButton>` | `ConfirmButton.tsx` | `ui/button.tsx` | Inline two-step delete: a ghost button that turns into "… for good" / "Keep it". Stub-grade; the settings danger zone still uses its own larger version. |
 | `<CourseForm>`, `<EventGroupForm>` | `CourseForm.tsx`, `EventGroupForm.tsx` | `FormField`, `FormSelect` | Shared create/edit forms (miles and feet in, meters stored). |
+| `<FollowStar>` | `FollowStar.tsx` | Native `<button>` | Watchlist star with `aria-pressed` and a bib-specific label. |
+| `<EntrantTelemetryView>` | `EntrantTelemetryView.tsx` | `Card`, `Table`, `Badge` | Entrant splits and projections; `EntrantTelemetrySheetContent` fetches it for the slide-over sheet. |
+| `<OmniboxSearch>` | `OmniboxSearch.tsx` | `ui/combobox.tsx` | Home-page search across events, athletes, courses and organizers. |
+| `<LiveEventCard>`, `<UpcomingEventRow>`, `<DateBlock>`, `<EmptyState>` | same names | `Card`, `Badge` | Public directory building blocks. |
 
 ### Nav Link Design Rationale
 Header navigation in `Header.tsx` preserves `.nav-link` with its sliding 1.5px forest underline transition (`::after`, `scaleX` 0→1) rather than stock button pills. This directly matches the starlink.com editorial design ethos established in ChekkPoint's foundations.
@@ -240,7 +256,7 @@ All transitions, animations, and smooth scroll behaviors automatically collapse 
 
 | Route | State | Verification |
 |---|---|---|
-| `/` (index) | Hero intro, with the single live race highlighted beside it when there is one (`LiveEventCard`), upcoming list (`UpcomingEventRow`), how it works. Mock data from `src/lib/mock-events.ts` via the route loader; flip `SHOW_LIVE_RACE` to preview the quiet state | Verified at 1440px & 390px live, 1440px quiet |
+| `/` (index) | Hero intro, with the single live race highlighted beside it when there is one (`LiveEventCard`), upcoming list (`UpcomingEventRow`), how it works. Data from `getPublicHomeData` via the route loader | Verified at 1440px & 390px live, 1440px quiet |
 | `/about` | Migrated to solid-ui `<Card>` + semantic tokens | Verified at 1440px & 390px |
 | `/manage-db` | Migrated to solid-ui `<Card>`, `<Table>`, `<Alert>`, `<Badge>`, `<Button>`, `<Input>` | Verified schema and live data views at 1440px & 390px |
 | `/redis` | Migrated to solid-ui `<Card>`, `<Alert>`, `<Badge>`, `<Button>`; added socket timeout (2s) | Verified at 1440px (graceful error banner when Redis is offline) |

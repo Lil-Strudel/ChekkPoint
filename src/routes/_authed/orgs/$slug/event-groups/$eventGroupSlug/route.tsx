@@ -17,6 +17,8 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import { disciplineLabels } from "~/lib/events";
 import { formatDay } from "~/orgs/format";
 import {
@@ -122,7 +124,7 @@ function EventGroupWorkspaceLayout() {
 					</div>
 				</div>
 
-				<h1 class="text-2xl font-bold font-serif text-foreground tracking-tight">
+				<h1 class="text-2xl font-display font-normal text-foreground tracking-tight">
 					{group().name}
 				</h1>
 			</div>
@@ -149,7 +151,7 @@ function EventGroupWorkspaceLayout() {
 					>
 						<span>🏠</span>
 						<span>All Events (Weekend Hub)</span>
-						<span class="ml-1 rounded-full bg-primary/20 px-1.5 py-0.2 text-[10px] tabular-nums font-mono">
+						<span class="ml-1 rounded-full bg-primary/20 px-1.5 py-0.2 text-2xs tabular-nums">
 							{data().combinedCustody.total}
 						</span>
 					</Link>
@@ -173,7 +175,7 @@ function EventGroupWorkspaceLayout() {
 								}}
 							>
 								<span>{sub.name}</span>
-								<span class="ml-1 rounded-full bg-primary/20 px-1.5 py-0.2 text-[10px] tabular-nums font-mono">
+								<span class="ml-1 rounded-full bg-primary/20 px-1.5 py-0.2 text-2xs tabular-nums">
 									{sub.custody.total}
 								</span>
 							</Link>
@@ -242,12 +244,12 @@ function EventGroupWorkspaceLayout() {
 						</Show>
 
 						<div class="space-y-1">
-							<label
+							<Label
 								for="new-sub-event-sub-event-name"
-								class="text-xs font-semibold text-foreground"
+								class="text-xs font-semibold"
 							>
 								Sub-Event Name (e.g. "100 Mile Championship", "50K Open")
-							</label>
+							</Label>
 							<Input
 								id="new-sub-event-sub-event-name"
 								value={eventName()}
@@ -258,17 +260,13 @@ function EventGroupWorkspaceLayout() {
 						</div>
 
 						<div class="space-y-1">
-							<label
-								for="new-sub-event-course"
-								class="text-xs font-semibold text-foreground"
-							>
+							<Label for="new-sub-event-course" class="text-xs font-semibold">
 								Course
-							</label>
-							<select
+							</Label>
+							<NativeSelect
 								id="new-sub-event-course"
 								value={selectedCourseId()}
 								onChange={(e) => setSelectedCourseId(e.currentTarget.value)}
-								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 								required
 							>
 								<For each={data().organizationCourses}>
@@ -278,17 +276,17 @@ function EventGroupWorkspaceLayout() {
 										</option>
 									)}
 								</For>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label
+								<Label
 									for="new-sub-event-scheduled-start-time"
-									class="text-xs font-semibold text-foreground"
+									class="text-xs font-semibold"
 								>
 									Scheduled Start Time
-								</label>
+								</Label>
 								<Input
 									id="new-sub-event-scheduled-start-time"
 									type="datetime-local"
@@ -299,12 +297,12 @@ function EventGroupWorkspaceLayout() {
 							</div>
 
 							<div class="space-y-1">
-								<label
+								<Label
 									for="new-sub-event-laps-required"
-									class="text-xs font-semibold text-foreground"
+									class="text-xs font-semibold"
 								>
 									Laps Required
-								</label>
+								</Label>
 								<Input
 									id="new-sub-event-laps-required"
 									type="number"

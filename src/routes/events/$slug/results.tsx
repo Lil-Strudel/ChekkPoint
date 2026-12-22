@@ -136,7 +136,7 @@ function EventGroupResultsPage() {
 								{(sp) => (
 									<TableHead>
 										<div>{sp.name}</div>
-										<div class="font-normal text-[10px] text-muted-foreground">
+										<div class="font-normal text-2xs text-muted-foreground">
 											{formatDistanceMiles(sp.distanceFromStartMeters)}
 										</div>
 									</TableHead>

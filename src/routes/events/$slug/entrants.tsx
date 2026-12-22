@@ -6,6 +6,7 @@ import FormSelect from "~/components/FormSelect";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import {
 	Table,
 	TableBody,
@@ -96,12 +97,9 @@ function EventGroupEntrantsPage() {
 			<Card class="p-5 sm:p-6">
 				<div class="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_220px_220px] md:items-end">
 					<div class="grid gap-2">
-						<label
-							for="entrant-filter-input"
-							class="text-sm font-medium text-foreground"
-						>
+						<Label for="entrant-filter-input">
 							Search by {disc().competitorLabel}, athlete name, or city
-						</label>
+						</Label>
 						<Input
 							id="entrant-filter-input"
 							type="search"

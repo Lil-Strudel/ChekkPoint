@@ -139,7 +139,7 @@ function CombinedNetControlSarPage() {
 			{/* Page Header */}
 			<div class="flex flex-wrap items-center justify-between gap-4">
 				<div>
-					<h1 class="text-2xl font-bold font-serif text-foreground tracking-tight">
+					<h1 class="text-2xl font-display font-normal text-foreground tracking-tight">
 						Combined Net Control & Two-Stage SAR Triage
 					</h1>
 					<p class="text-sm text-muted-foreground mt-0.5">
@@ -149,7 +149,7 @@ function CombinedNetControlSarPage() {
 				</div>
 
 				<div class="flex items-center gap-2">
-					<Badge variant="clay" class="font-mono text-xs tabular-nums">
+					<Badge variant="clay" class="text-xs tabular-nums">
 						{data().totalActiveEntrants} Active on Course
 					</Badge>
 				</div>
@@ -158,7 +158,7 @@ function CombinedNetControlSarPage() {
 			{/* 1. Course Segment Progress Funnel */}
 			<Card class="border-border">
 				<CardHeader class="pb-3 border-b border-border/80">
-					<CardTitle class="text-base font-bold font-serif">
+					<CardTitle class="text-base font-display font-normal">
 						Course Segment Progress Funnel
 					</CardTitle>
 					<CardDescription class="text-xs">
@@ -195,7 +195,7 @@ function CombinedNetControlSarPage() {
 													{seg.toCheckpointName}
 												</span>
 											</div>
-											<div class="font-mono text-xs tabular-nums text-muted-foreground">
+											<div class="text-xs tabular-nums text-muted-foreground">
 												<span class="font-bold text-foreground">
 													{seg.entrantsBetweenCount}
 												</span>{" "}
@@ -238,10 +238,10 @@ function CombinedNetControlSarPage() {
 				<Card class="border-clay/40 bg-clay/5">
 					<CardHeader class="p-4 border-b border-clay/20">
 						<div class="flex items-center justify-between">
-							<CardTitle class="text-sm font-bold font-serif text-clay-foreground flex items-center gap-2">
+							<CardTitle class="text-sm font-display font-normal text-foreground flex items-center gap-2">
 								<span>⚠️ Stage 1: Overdue Between Checkpoints</span>
 							</CardTitle>
-							<Badge variant="clay" class="font-mono text-xs tabular-nums">
+							<Badge variant="clay" class="text-xs tabular-nums">
 								{stage1().length}
 							</Badge>
 						</div>
@@ -268,7 +268,7 @@ function CombinedNetControlSarPage() {
 									>
 										<div class="flex items-center justify-between">
 											<div class="flex items-center gap-2">
-												<span class="text-sm font-bold font-mono text-forest">
+												<span class="text-sm font-bold text-forest tabular-nums">
 													#{alert.bibNumber}
 												</span>
 												<span class="font-bold text-xs text-foreground">
@@ -276,15 +276,15 @@ function CombinedNetControlSarPage() {
 												</span>
 											</div>
 											<Show when={alert.sarBadge}>
-												<Badge variant="clay" class="text-[10px]">
+												<Badge variant="clay" class="text-2xs">
 													{alert.sarBadge}
 												</Badge>
 											</Show>
 										</div>
 
-										<div class="grid grid-cols-2 gap-2 text-xs text-muted-foreground font-mono tabular-nums">
+										<div class="grid grid-cols-2 gap-2 text-xs text-muted-foreground tabular-nums">
 											<div>
-												<span class="text-[10px] uppercase font-sans text-muted-foreground block">
+												<span class="text-2xs uppercase font-sans text-muted-foreground block">
 													Departed
 												</span>
 												<span class="text-foreground">
@@ -292,7 +292,7 @@ function CombinedNetControlSarPage() {
 												</span>
 											</div>
 											<div>
-												<span class="text-[10px] uppercase font-sans text-muted-foreground block">
+												<span class="text-2xs uppercase font-sans text-muted-foreground block">
 													Expected At
 												</span>
 												<span class="text-foreground">
@@ -302,10 +302,10 @@ function CombinedNetControlSarPage() {
 										</div>
 
 										<div class="flex items-center justify-between text-xs pt-1 border-t border-border/80">
-											<div class="font-semibold text-destructive font-mono tabular-nums">
+											<div class="font-semibold text-destructive tabular-nums">
 												Overdue: +{formatDurationHms(alert.overdueSeconds)}
 											</div>
-											<span class="text-[11px] text-forest font-semibold hover:underline">
+											<span class="text-2xs text-forest font-semibold hover:underline">
 												View Triage Dossier →
 											</span>
 										</div>
@@ -320,13 +320,10 @@ function CombinedNetControlSarPage() {
 				<Card class="border-destructive/30 bg-destructive/5">
 					<CardHeader class="p-4 border-b border-destructive/20">
 						<div class="flex items-center justify-between">
-							<CardTitle class="text-sm font-bold font-serif text-destructive flex items-center gap-2">
+							<CardTitle class="text-sm font-display font-normal text-destructive flex items-center gap-2">
 								<span>🚨 Stage 2: Lingering or Retired on Course</span>
 							</CardTitle>
-							<Badge
-								variant="destructive"
-								class="font-mono text-xs tabular-nums"
-							>
+							<Badge variant="destructive" class="text-xs tabular-nums">
 								{stage2().length}
 							</Badge>
 						</div>
@@ -353,7 +350,7 @@ function CombinedNetControlSarPage() {
 									>
 										<div class="flex items-center justify-between">
 											<div class="flex items-center gap-2">
-												<span class="text-sm font-bold font-mono text-destructive">
+												<span class="text-sm font-bold text-destructive tabular-nums">
 													#{alert.bibNumber}
 												</span>
 												<span class="font-bold text-xs text-foreground">
@@ -366,7 +363,7 @@ function CombinedNetControlSarPage() {
 														? "destructive"
 														: "clay"
 												}
-												class="text-[10px]"
+												class="text-2xs"
 											>
 												{alert.alertType === "retired_on_course"
 													? "Retired on Course"
@@ -387,11 +384,11 @@ function CombinedNetControlSarPage() {
 
 										<div class="flex items-center justify-between text-xs pt-1 border-t border-border/80">
 											<Show when={alert.emergencyContactOnSite}>
-												<Badge variant="forest" class="text-[10px]">
+												<Badge variant="forest" class="text-2xs">
 													Emergency Contact On-Site
 												</Badge>
 											</Show>
-											<span class="text-[11px] text-forest font-semibold hover:underline ml-auto">
+											<span class="text-2xs text-forest font-semibold hover:underline ml-auto">
 												View Triage Dossier →
 											</span>
 										</div>
@@ -437,7 +434,7 @@ function CombinedNetControlSarPage() {
 								{/* Competitor Overview */}
 								<div class="rounded-xl border border-border bg-card/40 p-4 space-y-2">
 									<div class="flex items-center justify-between">
-										<span class="text-2xl font-bold font-mono text-forest">
+										<span class="text-2xl font-bold text-forest tabular-nums">
 											#{d().entrant.bibNumber}
 										</span>
 										<Badge variant="outline" class="text-xs">
@@ -451,7 +448,7 @@ function CombinedNetControlSarPage() {
 										Division: {d().entrant.division}
 									</div>
 									<Show when={d().person.phone}>
-										<div class="text-xs text-muted-foreground font-mono">
+										<div class="text-xs text-muted-foreground tabular-nums">
 											Phone: {d().person.phone}
 										</div>
 									</Show>
@@ -479,7 +476,7 @@ function CombinedNetControlSarPage() {
 											</Show>
 										</div>
 										<Show when={d().emergencyContact.phone}>
-											<div class="text-xs font-mono font-semibold text-primary">
+											<div class="text-xs font-semibold text-primary tabular-nums">
 												📞 {d().emergencyContact.phone}
 											</div>
 										</Show>
@@ -498,7 +495,7 @@ function CombinedNetControlSarPage() {
 											Medical & Triage Notes
 										</span>
 										<Show when={d().isMedicalDataMasked}>
-											<Badge variant="clay" class="text-[10px]">
+											<Badge variant="clay" class="text-2xs">
 												Masked
 											</Badge>
 										</Show>
@@ -544,7 +541,7 @@ function CombinedNetControlSarPage() {
 											<div class="font-semibold uppercase tracking-wider text-muted-foreground">
 												Vehicle & Crew
 											</div>
-											<div class="font-mono text-foreground font-bold">
+											<div class="text-foreground font-bold tabular-nums">
 												{vehicle().year} {vehicle().make} {vehicle().model}
 											</div>
 											<div class="text-muted-foreground">
@@ -557,7 +554,7 @@ function CombinedNetControlSarPage() {
 								{/* Last Known Split */}
 								<Show when={d().lastKnownSplit}>
 									{(split) => (
-										<div class="rounded-xl border border-border bg-card/40 p-4 space-y-1.5 text-xs font-mono">
+										<div class="rounded-xl border border-border bg-card/40 p-4 space-y-1.5 text-xs tabular-nums">
 											<div class="font-semibold uppercase tracking-wider text-muted-foreground font-sans">
 												Last Known Recorded Split
 											</div>

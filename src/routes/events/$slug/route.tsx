@@ -174,7 +174,7 @@ function EventGroupLayoutContent() {
 							<span class="text-forest">★</span>
 							<span>Following ({followedEntrants().length})</span>
 						</div>
-						<span class="text-[10px] text-muted-foreground">
+						<span class="text-2xs text-muted-foreground">
 							Saved locally · Click chip for live telemetry
 						</span>
 					</div>
@@ -190,13 +190,13 @@ function EventGroupLayoutContent() {
 										}
 										class="inline-flex items-center gap-2 py-1 pl-2.5 pr-1 cursor-pointer"
 									>
-										<span class="font-mono font-bold text-forest tabular-nums">
+										<span class="font-bold text-forest tabular-nums">
 											#{item.bib}
 										</span>
 										<span class="font-medium truncate max-w-[120px]">
 											{item.name}
 										</span>
-										<Badge variant="outline" class="text-[9px] py-0 px-1">
+										<Badge variant="outline" class="text-2xs py-0 px-1">
 											{item.status}
 										</Badge>
 									</button>

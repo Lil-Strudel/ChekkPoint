@@ -108,29 +108,25 @@ function StationCrossCheckBoardPage() {
 					</Link>
 					<span>/</span>
 					<span class="text-foreground font-bold">{station().name}</span>
-					<Badge variant="sage" class="font-mono text-[10px]">
+					<Badge variant="sage" class="text-2xs tabular-nums">
 						{station().code}
 					</Badge>
 				</div>
 
 				<div class="flex items-center gap-3">
-					<button
-						type="button"
+					<Button
 						onClick={() =>
 							setViewMode(viewMode() === "grid" ? "table" : "grid")
 						}
-						class={buttonVariants({ variant: "outline", size: "sm" })}
+						variant="outline"
+						size="sm"
 					>
 						{viewMode() === "grid" ? "📊 Sortable Table" : "🔲 Bib Grid"}
-					</button>
+					</Button>
 
-					<button
-						type="button"
-						onClick={() => window.print()}
-						class={buttonVariants({ variant: "outline", size: "sm" })}
-					>
+					<Button onClick={() => window.print()} variant="outline" size="sm">
 						🖨️ Print Sheet
-					</button>
+					</Button>
 
 					<Link
 						to="/orgs/$slug/event-groups/$eventGroupSlug/logger"
@@ -149,12 +145,12 @@ function StationCrossCheckBoardPage() {
 			{/* Station Header */}
 			<div class="border-b border-border pb-4 flex flex-wrap items-center justify-between gap-4 print:hidden">
 				<div>
-					<h1 class="text-2xl font-bold font-serif text-foreground tracking-tight">
+					<h1 class="text-2xl font-display font-normal text-foreground tracking-tight">
 						{station().name} Cross-Check Board
 					</h1>
 					<p class="text-xs text-muted-foreground mt-0.5">
 						Station Code:{" "}
-						<span class="font-mono font-bold text-foreground">
+						<span class="font-bold text-foreground tabular-nums">
 							{station().code}
 						</span>
 						{station().elevationMeters &&
@@ -168,9 +164,9 @@ function StationCrossCheckBoardPage() {
 				</div>
 
 				{/* 4-Zone Count Badges */}
-				<div class="flex items-center gap-2 text-xs font-mono tabular-nums">
+				<div class="flex items-center gap-2 text-xs tabular-nums">
 					<div class="rounded-lg bg-card border border-border px-3 py-1.5 text-center">
-						<span class="text-[10px] uppercase font-sans text-muted-foreground block">
+						<span class="text-2xs uppercase font-sans text-muted-foreground block">
 							Expected
 						</span>
 						<span class="font-bold text-sm text-foreground">
@@ -178,7 +174,7 @@ function StationCrossCheckBoardPage() {
 						</span>
 					</div>
 					<div class="rounded-lg bg-forest/10 border border-forest/30 px-3 py-1.5 text-center">
-						<span class="text-[10px] uppercase font-sans text-forest block">
+						<span class="text-2xs uppercase font-sans text-forest block">
 							In Station
 						</span>
 						<span class="font-bold text-sm text-forest">
@@ -186,7 +182,7 @@ function StationCrossCheckBoardPage() {
 						</span>
 					</div>
 					<div class="rounded-lg bg-card border border-border px-3 py-1.5 text-center">
-						<span class="text-[10px] uppercase font-sans text-muted-foreground block">
+						<span class="text-2xs uppercase font-sans text-muted-foreground block">
 							Departed
 						</span>
 						<span class="font-bold text-sm text-muted-foreground">
@@ -194,7 +190,7 @@ function StationCrossCheckBoardPage() {
 						</span>
 					</div>
 					<div class="rounded-lg bg-destructive/10 border border-destructive/30 px-3 py-1.5 text-center">
-						<span class="text-[10px] uppercase font-sans text-destructive block">
+						<span class="text-2xs uppercase font-sans text-destructive block">
 							Stopped
 						</span>
 						<span class="font-bold text-sm text-destructive">
@@ -213,14 +209,14 @@ function StationCrossCheckBoardPage() {
 					<Card class="border-border bg-card/30">
 						<CardHeader class="p-4 pb-2 border-b border-border/80">
 							<div class="flex items-center justify-between">
-								<CardTitle class="text-sm font-bold font-serif text-foreground">
+								<CardTitle class="text-sm font-display font-normal text-foreground">
 									1. Expected Next
 								</CardTitle>
-								<Badge variant="outline" class="font-mono text-xs tabular-nums">
+								<Badge variant="outline" class="text-xs tabular-nums">
 									{zones().expectedNext.length}
 								</Badge>
 							</div>
-							<CardDescription class="text-[11px]">
+							<CardDescription class="text-2xs">
 								Ordered by estimated arrival window.
 							</CardDescription>
 						</CardHeader>
@@ -252,14 +248,14 @@ function StationCrossCheckBoardPage() {
 					<Card class="border-forest/40 bg-forest/5">
 						<CardHeader class="p-4 pb-2 border-b border-forest/20">
 							<div class="flex items-center justify-between">
-								<CardTitle class="text-sm font-bold font-serif text-forest">
+								<CardTitle class="text-sm font-display font-normal text-forest">
 									2. In Station Now
 								</CardTitle>
-								<Badge variant="forest" class="font-mono text-xs tabular-nums">
+								<Badge variant="forest" class="text-xs tabular-nums">
 									{zones().inStationNow.length}
 								</Badge>
 							</div>
-							<CardDescription class="text-[11px] text-forest/80">
+							<CardDescription class="text-2xs text-forest/80">
 								Checked IN without OUT. Live dwell ticker.
 							</CardDescription>
 						</CardHeader>
@@ -292,14 +288,14 @@ function StationCrossCheckBoardPage() {
 					<Card class="border-border bg-card/30">
 						<CardHeader class="p-4 pb-2 border-b border-border/80">
 							<div class="flex items-center justify-between">
-								<CardTitle class="text-sm font-bold font-serif text-foreground">
+								<CardTitle class="text-sm font-display font-normal text-foreground">
 									3. Departed
 								</CardTitle>
-								<Badge variant="outline" class="font-mono text-xs tabular-nums">
+								<Badge variant="outline" class="text-xs tabular-nums">
 									{zones().departed.length}
 								</Badge>
 							</div>
-							<CardDescription class="text-[11px]">
+							<CardDescription class="text-2xs">
 								Checked OUT or POINT punch recorded.
 							</CardDescription>
 						</CardHeader>
@@ -331,17 +327,14 @@ function StationCrossCheckBoardPage() {
 					<Card class="border-destructive/30 bg-destructive/5">
 						<CardHeader class="p-4 pb-2 border-b border-destructive/20">
 							<div class="flex items-center justify-between">
-								<CardTitle class="text-sm font-bold font-serif text-destructive">
+								<CardTitle class="text-sm font-display font-normal text-destructive">
 									4. Stopped / DNF
 								</CardTitle>
-								<Badge
-									variant="destructive"
-									class="font-mono text-xs tabular-nums"
-								>
+								<Badge variant="destructive" class="text-xs tabular-nums">
 									{zones().stoppedDnf.length}
 								</Badge>
 							</div>
-							<CardDescription class="text-[11px] text-destructive/80">
+							<CardDescription class="text-2xs text-destructive/80">
 								Dropped or terminated effort at this aid station.
 							</CardDescription>
 						</CardHeader>
@@ -377,7 +370,7 @@ function StationCrossCheckBoardPage() {
 			<Show when={viewMode() === "table"}>
 				<Card class="border-border print:hidden">
 					<CardHeader class="border-b border-border/80">
-						<CardTitle class="text-base font-bold font-serif">
+						<CardTitle class="text-base font-display font-normal">
 							Full Accountability Roster — {station().name}
 						</CardTitle>
 						<CardDescription class="text-xs">
@@ -412,7 +405,7 @@ function StationCrossCheckBoardPage() {
 									>
 										{(r) => (
 											<tr class="hover:bg-muted/20">
-												<td class="py-2.5 px-4 font-mono font-bold text-forest">
+												<td class="py-2.5 px-4 font-bold text-forest tabular-nums">
 													#{r.bibNumber}
 												</td>
 												<td class="py-2.5 px-4">
@@ -420,7 +413,7 @@ function StationCrossCheckBoardPage() {
 														{r.firstName} {r.lastName}
 													</div>
 													<Show when={r.withPacer}>
-														<div class="text-[10px] text-forest">
+														<div class="text-2xs text-forest">
 															Pacer: {r.pacerName || "Yes"}
 														</div>
 													</Show>
@@ -428,7 +421,7 @@ function StationCrossCheckBoardPage() {
 												<td class="py-2.5 px-4 text-muted-foreground">
 													{r.subEventName} · {r.division}
 												</td>
-												<td class="py-2.5 px-4 text-center font-mono tabular-nums text-muted-foreground">
+												<td class="py-2.5 px-4 text-center tabular-nums text-muted-foreground">
 													{r.projectedArrivalUtc
 														? formatClock24(
 																r.projectedArrivalUtc,
@@ -436,7 +429,7 @@ function StationCrossCheckBoardPage() {
 															)
 														: "—"}
 												</td>
-												<td class="py-2.5 px-4 text-center font-mono tabular-nums">
+												<td class="py-2.5 px-4 text-center tabular-nums">
 													{r.inTime ? (
 														<span class="text-forest font-semibold">
 															{formatClock24(r.inTime, eventGroup().timeZone)}
@@ -445,12 +438,12 @@ function StationCrossCheckBoardPage() {
 														"—"
 													)}
 												</td>
-												<td class="py-2.5 px-4 text-center font-mono tabular-nums">
+												<td class="py-2.5 px-4 text-center tabular-nums">
 													{r.outTime
 														? formatClock24(r.outTime, eventGroup().timeZone)
 														: "—"}
 												</td>
-												<td class="py-2.5 px-4 text-center font-mono tabular-nums">
+												<td class="py-2.5 px-4 text-center tabular-nums">
 													{r.inTime && !r.outTime ? (
 														<span class="text-forest font-bold">
 															{formatDwellHms(
@@ -472,36 +465,36 @@ function StationCrossCheckBoardPage() {
 												</td>
 												<td class="py-2.5 px-4 text-center">
 													<Show when={r.stoppedHere}>
-														<Badge variant="destructive" class="text-[10px]">
+														<Badge variant="destructive" class="text-2xs">
 															Stopped Here
 														</Badge>
 													</Show>
 													<Show when={!r.stoppedHere && r.outTime}>
-														<Badge variant="outline" class="text-[10px]">
+														<Badge variant="outline" class="text-2xs">
 															Departed
 														</Badge>
 													</Show>
 													<Show when={!r.stoppedHere && r.inTime && !r.outTime}>
-														<Badge variant="forest" class="text-[10px]">
+														<Badge variant="forest" class="text-2xs">
 															In Station
 														</Badge>
 													</Show>
 													<Show
 														when={!r.stoppedHere && !r.inTime && !r.outTime}
 													>
-														<Badge variant="clay" class="text-[10px]">
+														<Badge variant="clay" class="text-2xs">
 															Expected
 														</Badge>
 													</Show>
 												</td>
 												<td class="py-2.5 px-4 text-right space-x-1">
 													<Show when={r.sarBadge}>
-														<Badge variant="clay" class="text-[10px]">
+														<Badge variant="clay" class="text-2xs">
 															{r.sarBadge}
 														</Badge>
 													</Show>
 													<Show when={r.expectedCutoffRisk}>
-														<Badge variant="destructive" class="text-[10px]">
+														<Badge variant="destructive" class="text-2xs">
 															Cutoff Risk
 														</Badge>
 													</Show>
@@ -519,13 +512,13 @@ function StationCrossCheckBoardPage() {
 			{/* =================================================================== */}
 			{/* DEDICATED PRINTABLE STATION BACKUP SHEET (@media print)             */}
 			{/* =================================================================== */}
-			<div class="hidden print:block text-black bg-white p-4 font-serif">
+			<div class="hidden print:block text-black bg-white p-4 font-display font-normal">
 				<div class="border-b-2 border-black pb-2 mb-4">
 					<div class="flex justify-between items-baseline">
 						<h1 class="text-xl font-bold uppercase tracking-wider">
 							Official Aid Station Backup & Custody Sheet
 						</h1>
-						<span class="font-mono text-xs">
+						<span class="text-xs tabular-nums">
 							{formatStart(now(), eventGroup().timeZone)}
 						</span>
 					</div>
@@ -540,7 +533,7 @@ function StationCrossCheckBoardPage() {
 							{` · GPS: ${station().latitude?.toFixed(4)}, ${station().longitude?.toFixed(4)}`}
 						</Show>
 					</p>
-					<div class="flex gap-4 mt-2 text-xs font-mono">
+					<div class="flex gap-4 mt-2 text-xs tabular-nums">
 						<span>Expected: {zones().expectedNext.length}</span>
 						<span>In Station: {zones().inStationNow.length}</span>
 						<span>Departed: {zones().departed.length}</span>
@@ -558,21 +551,21 @@ function StationCrossCheckBoardPage() {
 				<table class="w-full text-left text-xs border-collapse border border-black">
 					<thead>
 						<tr class="border-b-2 border-black bg-gray-100 font-bold">
-							<th class="py-1.5 px-2 border border-black font-mono w-14">
+							<th class="py-1.5 px-2 border border-black w-14 tabular-nums">
 								Bib
 							</th>
 							<th class="py-1.5 px-2 border border-black">Competitor Name</th>
 							<th class="py-1.5 px-2 border border-black">Sub-Event / Div</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">
+							<th class="py-1.5 px-2 border border-black text-center w-20 tabular-nums">
 								Projected
 							</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">
+							<th class="py-1.5 px-2 border border-black text-center w-20 tabular-nums">
 								Actual IN
 							</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-20">
+							<th class="py-1.5 px-2 border border-black text-center w-20 tabular-nums">
 								Actual OUT
 							</th>
-							<th class="py-1.5 px-2 border border-black text-center font-mono w-16">
+							<th class="py-1.5 px-2 border border-black text-center w-16 tabular-nums">
 								Dwell
 							</th>
 							<th class="py-1.5 px-2 border border-black text-center w-20">
@@ -594,17 +587,17 @@ function StationCrossCheckBoardPage() {
 						>
 							{(r) => (
 								<tr class="border-b border-gray-400">
-									<td class="py-1.5 px-2 border border-black font-mono font-bold text-sm">
+									<td class="py-1.5 px-2 border border-black font-bold text-sm tabular-nums">
 										#{r.bibNumber}
 									</td>
 									<td class="py-1.5 px-2 border border-black font-semibold">
 										{r.firstName} {r.lastName}
 										{r.withPacer && " (+Pacer)"}
 									</td>
-									<td class="py-1.5 px-2 border border-black text-[11px]">
+									<td class="py-1.5 px-2 border border-black text-2xs">
 										{r.subEventName} · {r.division}
 									</td>
-									<td class="py-1.5 px-2 border border-black text-center font-mono">
+									<td class="py-1.5 px-2 border border-black text-center tabular-nums">
 										{r.projectedArrivalUtc
 											? formatClock24(
 													r.projectedArrivalUtc,
@@ -612,25 +605,25 @@ function StationCrossCheckBoardPage() {
 												)
 											: "—"}
 									</td>
-									<td class="py-1.5 px-2 border border-black text-center font-mono">
+									<td class="py-1.5 px-2 border border-black text-center tabular-nums">
 										{r.inTime
 											? formatClock24(r.inTime, eventGroup().timeZone)
 											: "[   :   ]"}
 									</td>
-									<td class="py-1.5 px-2 border border-black text-center font-mono">
+									<td class="py-1.5 px-2 border border-black text-center tabular-nums">
 										{r.outTime
 											? formatClock24(r.outTime, eventGroup().timeZone)
 											: "[   :   ]"}
 									</td>
-									<td class="py-1.5 px-2 border border-black text-center font-mono">
+									<td class="py-1.5 px-2 border border-black text-center tabular-nums">
 										{r.dwellSeconds != null
 											? formatDwellHms(r.dwellSeconds)
 											: "—"}
 									</td>
-									<td class="py-1.5 px-2 border border-black text-center uppercase font-mono text-[10px]">
+									<td class="py-1.5 px-2 border border-black text-center uppercase text-2xs tabular-nums">
 										{r.status}
 									</td>
-									<td class="py-1.5 px-2 border border-black text-[10px]">
+									<td class="py-1.5 px-2 border border-black text-2xs">
 										{r.sarBadge ? `[${r.sarBadge}] ` : ""}
 										{r.expectedCutoffRisk ? "[Cutoff Risk]" : ""}
 									</td>
@@ -694,12 +687,12 @@ function BibGridCard(props: {
 			>
 				<div class="flex items-center justify-between">
 					<div class="flex items-center gap-1.5">
-						<span class="text-base font-bold font-mono text-forest">
+						<span class="text-base font-bold text-forest tabular-nums">
 							#{r().bibNumber}
 						</span>
 						<Show when={r().withPacer}>
 							<span
-								class="text-[10px] rounded-sm bg-forest/20 text-forest px-1 font-semibold"
+								class="text-2xs rounded-sm bg-forest/20 text-forest px-1 font-semibold"
 								title={r().pacerName ? `Pacer: ${r().pacerName}` : "With Pacer"}
 							>
 								+P
@@ -708,7 +701,7 @@ function BibGridCard(props: {
 					</div>
 
 					<Show when={r().sarBadge}>
-						<Badge variant="clay" class="text-[9px] py-0 px-1">
+						<Badge variant="clay" class="text-2xs py-0 px-1">
 							{r().sarBadge}
 						</Badge>
 					</Show>
@@ -718,7 +711,7 @@ function BibGridCard(props: {
 					{r().firstName} {r().lastName}
 				</div>
 
-				<div class="flex items-center justify-between text-[11px] text-muted-foreground mt-1 tabular-nums font-mono">
+				<div class="flex items-center justify-between text-2xs text-muted-foreground mt-1 tabular-nums">
 					<span class="truncate max-w-[120px]">{r().subEventName}</span>
 					<Show when={props.zone === "in_station"}>
 						<span class="font-bold text-forest">
@@ -743,17 +736,17 @@ function BibGridCard(props: {
 			<PopoverContent class="w-64 space-y-3 p-3 print:hidden">
 				<div class="border-b border-border pb-2">
 					<div class="flex items-center justify-between">
-						<PopoverTitle class="text-sm font-bold font-mono text-forest">
+						<PopoverTitle class="text-sm font-bold text-forest tabular-nums">
 							Bib #{r().bibNumber}
 						</PopoverTitle>
-						<Badge variant="outline" class="text-[10px]">
+						<Badge variant="outline" class="text-2xs">
 							{r().division}
 						</Badge>
 					</div>
 					<PopoverDescription class="text-xs font-semibold text-foreground mt-0.5">
 						{r().firstName} {r().lastName}
 					</PopoverDescription>
-					<div class="text-[11px] text-muted-foreground">
+					<div class="text-2xs text-muted-foreground">
 						Sub-Event: {r().subEventName}
 						{r().pacerName && ` · Pacer: ${r().pacerName}`}
 					</div>
@@ -761,7 +754,7 @@ function BibGridCard(props: {
 
 				{/* 1-Tap Field Quick Actions */}
 				<div class="space-y-1.5 pt-1">
-					<div class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+					<div class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
 						1-Tap Quick Action
 					</div>
 					<div class="grid grid-cols-2 gap-1.5">
@@ -789,8 +782,8 @@ function BibGridCard(props: {
 					<Button
 						type="button"
 						variant="destructive"
-						size="sm"
-						class="w-full text-xs h-7 mt-1"
+						size="xs"
+						class="w-full mt-1"
 						disabled={props.isSubmitting}
 						onClick={() => {
 							if (

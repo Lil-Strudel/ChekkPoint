@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createSignal, For, Show } from "solid-js";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { AlertDescription, AlertTitle, Callout } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -287,7 +287,7 @@ function PublicAthleteHomePage() {
 			</section>
 
 			{/* Public Profile Claiming Callout */}
-			<Alert variant="info">
+			<Callout variant="info">
 				<AlertTitle>Is this your athlete profile?</AlertTitle>
 				<AlertDescription class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 					<span>
@@ -301,7 +301,7 @@ function PublicAthleteHomePage() {
 						Claim Profile
 					</Link>
 				</AlertDescription>
-			</Alert>
+			</Callout>
 		</main>
 	);
 }

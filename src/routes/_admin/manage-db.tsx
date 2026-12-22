@@ -1,7 +1,12 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import * as z from "zod";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import {
+	Alert,
+	AlertDescription,
+	AlertTitle,
+	Callout,
+} from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -182,7 +187,7 @@ function ManageDbPage() {
 											<div class="space-y-1.5">
 												<div class="flex items-center justify-between px-2 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
 													<span>{category}</span>
-													<span class="text-[10px] font-mono opacity-70">
+													<span class="text-2xs font-mono opacity-70">
 														{collections().length}
 													</span>
 												</div>
@@ -211,7 +216,7 @@ function ManageDbPage() {
 																		</span>
 																		<Badge
 																			variant={isSelected() ? "forest" : "chip"}
-																			class="text-[10px] py-0 px-1.5 font-medium"
+																			class="text-2xs py-0 px-1.5 font-medium"
 																		>
 																			{col.badge}
 																		</Badge>
@@ -276,7 +281,7 @@ function ManageDbPage() {
 
 											<h2 class="text-2xl font-display font-normal text-foreground flex items-center gap-3">
 												<span>{col().name}</span>
-												<code class="text-xs font-mono font-normal bg-black/5 px-2 py-1 rounded">
+												<code class="text-xs font-mono font-normal bg-muted px-2 py-1 rounded">
 													{col().tableName}
 												</code>
 											</h2>
@@ -419,19 +424,19 @@ function DomainOverviewView(props: {
 							Entrants.
 						</p>
 						<div class="mt-3 flex flex-wrap gap-1">
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								organizations
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								eventGroups
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								courses
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								people
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								entrants
 							</Badge>
 						</div>
@@ -450,10 +455,10 @@ function DomainOverviewView(props: {
 							single-status validation.
 						</p>
 						<div class="mt-3 flex flex-wrap gap-1">
-							<Badge variant="forest" class="text-[10px] py-0 px-1.5 font-bold">
+							<Badge variant="forest" class="text-2xs py-0 px-1.5 font-bold">
 								rawTimingEvents
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								timingPoints
 							</Badge>
 						</div>
@@ -472,13 +477,13 @@ function DomainOverviewView(props: {
 							manual steward change.
 						</p>
 						<div class="mt-3 flex flex-wrap gap-1">
-							<Badge variant="clay" class="text-[10px] py-0 px-1.5 font-bold">
+							<Badge variant="clay" class="text-2xs py-0 px-1.5 font-bold">
 								scoredSplitTimes
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								timeAllowances
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								splitTimeAudits
 							</Badge>
 						</div>
@@ -497,16 +502,16 @@ function DomainOverviewView(props: {
 							flag SAR/cutoff risks.
 						</p>
 						<div class="mt-3 flex flex-wrap gap-1">
-							<Badge variant="sage" class="text-[10px] py-0 px-1.5 font-bold">
+							<Badge variant="sage" class="text-2xs py-0 px-1.5 font-bold">
 								personExternalProfiles
 							</Badge>
-							<Badge variant="sage" class="text-[10px] py-0 px-1.5 font-bold">
+							<Badge variant="sage" class="text-2xs py-0 px-1.5 font-bold">
 								personRaceHistory
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								personHistoricalSummaries
 							</Badge>
-							<Badge variant="chip" class="text-[10px] py-0 px-1.5">
+							<Badge variant="chip" class="text-2xs py-0 px-1.5">
 								entrantHistoricalProjections
 							</Badge>
 						</div>
@@ -531,7 +536,7 @@ function DomainOverviewView(props: {
 							<Card class="p-5 flex flex-col justify-between hover:border-forest transition-colors">
 								<div>
 									<div class="flex items-center justify-between gap-2 mb-2">
-										<Badge variant="chip" class="text-[10px] py-0.5">
+										<Badge variant="chip" class="text-2xs py-0.5">
 											{col.category}
 										</Badge>
 										<span class="text-xs font-mono font-semibold text-forest">
@@ -553,13 +558,13 @@ function DomainOverviewView(props: {
 									<div class="mt-3 flex flex-wrap gap-1">
 										<For each={col.fields.slice(0, 5)}>
 											{(f) => (
-												<span class="text-[10px] font-mono bg-black/5 text-foreground px-1.5 py-0.5 rounded">
+												<span class="text-2xs font-mono bg-muted text-foreground px-1.5 py-0.5 rounded">
 													{f.name}
 												</span>
 											)}
 										</For>
 										<Show when={col.fields.length > 5}>
-											<span class="text-[10px] font-mono text-muted-foreground self-center px-1">
+											<span class="text-2xs font-mono text-muted-foreground self-center px-1">
 												+{col.fields.length - 5} more
 											</span>
 										</Show>
@@ -602,7 +607,7 @@ function CollectionSchemaView(props: { collection: CollectionMetadata }) {
 	return (
 		<div class="space-y-6">
 			{/* Operational Purpose Narrative Callout */}
-			<Alert variant="warning">
+			<Callout variant="warning">
 				<div class="flex items-start gap-3">
 					<span class="text-xl">💡</span>
 					<div>
@@ -612,7 +617,7 @@ function CollectionSchemaView(props: { collection: CollectionMetadata }) {
 						</AlertDescription>
 					</div>
 				</div>
-			</Alert>
+			</Callout>
 
 			{/* Relational Query Graph */}
 			<Show when={props.collection.relationships.length > 0}>
@@ -636,7 +641,7 @@ function CollectionSchemaView(props: { collection: CollectionMetadata }) {
 											<div class="flex items-center justify-between mb-1">
 												<Badge
 													variant="sand"
-													class="text-[10px] py-0 px-1.5 font-bold uppercase tracking-wider"
+													class="text-2xs py-0 px-1.5 font-bold uppercase tracking-wider"
 												>
 													{rel.kind === "belongsTo"
 														? "↑ Belongs To"
@@ -646,7 +651,7 @@ function CollectionSchemaView(props: { collection: CollectionMetadata }) {
 													{rel.foreignKey}
 												</span>
 											</div>
-											<span class="text-sm font-extrabold text-foreground group-hover:text-forest">
+											<span class="text-sm font-bold text-foreground group-hover:text-forest">
 												{rel.targetCollectionId} →
 											</span>
 											<p class="text-xs text-muted-foreground mt-1">
@@ -697,15 +702,12 @@ function CollectionSchemaView(props: { collection: CollectionMetadata }) {
 											<Show
 												when={!f.nullable}
 												fallback={
-													<span class="text-[10px] text-muted-foreground font-mono">
+													<span class="text-2xs text-muted-foreground font-mono">
 														nullable
 													</span>
 												}
 											>
-												<Badge
-													variant="destructive"
-													class="text-[10px] py-0 px-1"
-												>
+												<Badge variant="destructive" class="text-2xs py-0 px-1">
 													NOT NULL
 												</Badge>
 											</Show>
@@ -713,7 +715,7 @@ function CollectionSchemaView(props: { collection: CollectionMetadata }) {
 												{(c) => (
 													<Badge
 														variant="chip"
-														class="text-[10px] py-0 px-1 font-semibold"
+														class="text-2xs py-0 px-1 font-semibold"
 													>
 														{c}
 													</Badge>
@@ -873,7 +875,7 @@ function CollectionSchemaView(props: { collection: CollectionMetadata }) {
 										<TableCell>
 											<Badge
 												variant={idx.unique ? "clay" : "chip"}
-												class="text-[10px] py-0 px-1.5"
+												class="text-2xs py-0 px-1.5"
 											>
 												{idx.unique ? "UNIQUE" : "INDEX"}
 											</Badge>
@@ -966,11 +968,11 @@ function CollectionDataView(props: {
 								<Show when={isOffline()}>
 									<p class="text-xs text-muted-foreground mt-2">
 										💡 Start local development services by running:{" "}
-										<code class="font-mono bg-white/70 px-1 py-0.5 rounded font-bold">
+										<code class="font-mono bg-surface-strong px-1 py-0.5 rounded font-bold">
 											pnpm services:up
 										</code>{" "}
 										or{" "}
-										<code class="font-mono bg-white/70 px-1 py-0.5 rounded font-bold">
+										<code class="font-mono bg-surface-strong px-1 py-0.5 rounded font-bold">
 											docker compose up -d
 										</code>
 										.
@@ -1020,7 +1022,7 @@ function CollectionDataView(props: {
 						<For each={rows()}>
 							{(row, idx) => (
 								<TableRow>
-									<TableCell class="text-center font-mono text-[10px] text-muted-foreground opacity-60">
+									<TableCell class="text-center font-mono text-2xs text-muted-foreground opacity-60">
 										{idx() + 1}
 									</TableCell>
 									<For each={columnKeys()}>
@@ -1055,7 +1057,7 @@ function CellValue(props: { value: SerializableValue }) {
 		return (
 			<Badge
 				variant={props.value ? "forest" : "destructive"}
-				class="text-[10px] py-0 px-1 font-bold"
+				class="text-2xs py-0 px-1 font-bold"
 			>
 				{props.value ? "TRUE" : "FALSE"}
 			</Badge>
@@ -1077,7 +1079,7 @@ function CellValue(props: { value: SerializableValue }) {
 		if (isUuid) {
 			return (
 				<span
-					class="font-mono text-[11px] text-muted-foreground"
+					class="font-mono text-2xs text-muted-foreground"
 					title={props.value}
 				>
 					{props.value.slice(0, 8)}…{props.value.slice(-4)}
@@ -1089,7 +1091,7 @@ function CellValue(props: { value: SerializableValue }) {
 		if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(props.value)) {
 			const formatted = new Date(props.value).toLocaleString();
 			return (
-				<span class="font-mono text-[11px] text-foreground" title={props.value}>
+				<span class="font-mono text-2xs text-foreground" title={props.value}>
 					{formatted}
 				</span>
 			);
@@ -1106,7 +1108,7 @@ function CellValue(props: { value: SerializableValue }) {
 				variant="ghost"
 				size="sm"
 				onClick={() => setExpanded(!expanded())}
-				class="h-6 text-[10px] font-mono bg-black/5 hover:bg-black/10 px-1.5 py-0.5 rounded text-forest font-semibold inline-flex items-center gap-1"
+				class="h-6 text-2xs font-mono bg-muted hover:bg-foreground/10 px-1.5 py-0.5 rounded text-forest font-semibold inline-flex items-center gap-1"
 			>
 				<span>
 					{Array.isArray(props.value) ? `[${props.value.length}]` : "{…}"}
@@ -1115,7 +1117,7 @@ function CellValue(props: { value: SerializableValue }) {
 			</Button>
 			<Show when={expanded()}>
 				{(_) => (
-					<pre class="mt-1.5 p-2 rounded bg-card text-foreground border border-border text-[10px] font-mono overflow-auto max-h-40 max-w-xs z-10 shadow-lg">
+					<pre class="mt-1.5 p-2 rounded bg-card text-foreground border border-border text-2xs font-mono overflow-auto max-h-40 max-w-xs z-10 shadow-lg">
 						{JSON.stringify(props.value, null, 2)}
 					</pre>
 				)}

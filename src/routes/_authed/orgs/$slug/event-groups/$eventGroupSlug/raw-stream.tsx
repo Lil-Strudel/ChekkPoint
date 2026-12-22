@@ -13,6 +13,8 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import {
 	getRawTimingStream,
 	ingestMt63Block,
@@ -60,13 +62,11 @@ function RawTimingStreamPage() {
 	useAutoRefresh(15_000);
 	const data = Route.useLoaderData();
 	const params = Route.useParams();
-	const search = Route.useSearch();
 	const router = useRouter();
 
 	const group = () => data().eventGroup;
 	const items = () => data().items;
 	const counts = () => data().counts;
-	const currentStatus = () => search().status || "all";
 
 	// MT63 Paste Modal
 	const [mt63ModalOpen, setMt63ModalOpen] = createSignal(false);
@@ -199,7 +199,7 @@ function RawTimingStreamPage() {
 			{/* Header & Actions */}
 			<div class="flex flex-wrap items-center justify-between gap-4">
 				<div>
-					<h1 class="text-2xl font-bold font-serif text-foreground tracking-tight">
+					<h1 class="text-2xl font-display font-normal text-foreground tracking-tight">
 						Raw Timing Stream & Hardware Telemetry
 					</h1>
 					<p class="text-sm text-muted-foreground mt-0.5">
@@ -241,14 +241,12 @@ function RawTimingStreamPage() {
 						slug: params().slug,
 						eventGroupSlug: params().eventGroupSlug,
 					}}
-					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
-						currentStatus() === "all"
-							? "bg-foreground text-background font-bold shadow-xs"
-							: "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-					}`}
+					search={{ status: undefined }}
+					activeOptions={{ explicitUndefined: true }}
+					class="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[status=active]:bg-foreground data-[status=active]:text-background data-[status=active]:font-bold data-[status=active]:shadow-xs"
 				>
 					<span>All Pulses</span>
-					<span class="rounded-full bg-muted/40 px-1.5 py-0.2 text-[10px] tabular-nums font-mono">
+					<span class="rounded-full bg-muted/40 px-1.5 py-0.2 text-2xs tabular-nums">
 						{counts().all}
 					</span>
 				</Link>
@@ -260,14 +258,10 @@ function RawTimingStreamPage() {
 						eventGroupSlug: params().eventGroupSlug,
 					}}
 					search={{ status: "matched" }}
-					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
-						currentStatus() === "matched"
-							? "bg-forest text-forest-foreground font-bold shadow-xs"
-							: "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-					}`}
+					class="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[status=active]:bg-forest data-[status=active]:text-primary-foreground data-[status=active]:font-bold data-[status=active]:shadow-xs"
 				>
 					<span>Matched</span>
-					<span class="rounded-full bg-forest/20 px-1.5 py-0.2 text-[10px] tabular-nums font-mono">
+					<span class="rounded-full bg-forest/20 px-1.5 py-0.2 text-2xs tabular-nums">
 						{counts().matched}
 					</span>
 				</Link>
@@ -279,14 +273,10 @@ function RawTimingStreamPage() {
 						eventGroupSlug: params().eventGroupSlug,
 					}}
 					search={{ status: "unprocessed" }}
-					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
-						currentStatus() === "unprocessed"
-							? "bg-foreground text-background font-bold shadow-xs"
-							: "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-					}`}
+					class="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[status=active]:bg-foreground data-[status=active]:text-background data-[status=active]:font-bold data-[status=active]:shadow-xs"
 				>
 					<span>Unprocessed</span>
-					<span class="rounded-full bg-muted/40 px-1.5 py-0.2 text-[10px] tabular-nums font-mono">
+					<span class="rounded-full bg-muted/40 px-1.5 py-0.2 text-2xs tabular-nums">
 						{counts().unprocessed}
 					</span>
 				</Link>
@@ -298,14 +288,10 @@ function RawTimingStreamPage() {
 						eventGroupSlug: params().eventGroupSlug,
 					}}
 					search={{ status: "duplicate_subordinate" }}
-					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
-						currentStatus() === "duplicate_subordinate"
-							? "bg-clay text-clay-foreground font-bold shadow-xs"
-							: "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-					}`}
+					class="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[status=active]:bg-clay data-[status=active]:text-primary-foreground data-[status=active]:font-bold data-[status=active]:shadow-xs"
 				>
 					<span>Clustered Backup</span>
-					<span class="rounded-full bg-clay/20 px-1.5 py-0.2 text-[10px] tabular-nums font-mono">
+					<span class="rounded-full bg-clay/20 px-1.5 py-0.2 text-2xs tabular-nums">
 						{counts().duplicate_subordinate}
 					</span>
 				</Link>
@@ -317,14 +303,10 @@ function RawTimingStreamPage() {
 						eventGroupSlug: params().eventGroupSlug,
 					}}
 					search={{ status: "flagged_discrepancy" }}
-					class={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors ${
-						currentStatus() === "flagged_discrepancy"
-							? "bg-destructive text-destructive-foreground font-bold shadow-xs"
-							: "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-					}`}
+					class="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[status=active]:bg-destructive data-[status=active]:text-destructive-foreground data-[status=active]:font-bold data-[status=active]:shadow-xs"
 				>
 					<span>Discrepancies</span>
-					<span class="rounded-full bg-destructive/20 px-1.5 py-0.2 text-[10px] tabular-nums font-mono">
+					<span class="rounded-full bg-destructive/20 px-1.5 py-0.2 text-2xs tabular-nums">
 						{counts().flagged_discrepancy}
 					</span>
 				</Link>
@@ -334,7 +316,7 @@ function RawTimingStreamPage() {
 			<Card class="border-border">
 				<CardContent class="p-0">
 					<div class="overflow-x-auto">
-						<table class="w-full text-left text-xs font-mono">
+						<table class="w-full text-left text-xs tabular-nums">
 							<thead>
 								<tr class="border-b border-border/80 bg-muted/40 font-semibold text-muted-foreground select-none font-sans">
 									<th class="py-3 px-4">Timestamp (UTC)</th>
@@ -372,14 +354,11 @@ function RawTimingStreamPage() {
 												<td class="py-2.5 px-4 font-bold text-foreground">
 													#{item.competitorNumber}
 													<Show when={item.withPacer}>
-														<span class="ml-1 text-[10px] text-forest">+P</span>
+														<span class="ml-1 text-2xs text-forest">+P</span>
 													</Show>
 												</td>
 												<td class="py-2.5 px-4">
-													<Badge
-														variant="outline"
-														class="text-[10px] uppercase"
-													>
+													<Badge variant="outline" class="text-2xs uppercase">
 														{item.subSplitKind}
 													</Badge>
 												</td>
@@ -391,12 +370,12 @@ function RawTimingStreamPage() {
 														variant={
 															STATUS_BADGE_VARIANTS[item.status] || "outline"
 														}
-														class="text-[10px]"
+														class="text-2xs"
 													>
 														{item.status}
 													</Badge>
 												</td>
-												<td class="py-2.5 px-4 text-muted-foreground font-sans text-[11px] truncate max-w-xs">
+												<td class="py-2.5 px-4 text-muted-foreground font-sans text-2xs truncate max-w-xs">
 													{item.recordedByPersonName || item.auditNote || "—"}
 												</td>
 											</tr>
@@ -428,19 +407,16 @@ function RawTimingStreamPage() {
 						</Show>
 
 						<div class="space-y-1">
-							<label
-								for="raw-mt63-lines"
-								class="text-xs font-semibold text-foreground"
-							>
+							<Label for="raw-mt63-lines" class="text-xs font-semibold">
 								MT63 Lines (format: &lt;STATION&gt; &lt;BIB&gt;
 								&lt;IN|OUT|POINT&gt; &lt;HH:MM:SS&gt; [P])
-							</label>
+							</Label>
 							<textarea
 								id="raw-mt63-lines"
 								value={mt63RawText()}
 								onInput={(e) => setMt63RawText(e.currentTarget.value)}
 								placeholder={`TWIN 142 IN 14:22:31 P\nTWIN 142 OUT 14:35:10\nHOPE 88 POINT 14:40:00`}
-								class="w-full h-40 rounded-xl border border-input bg-surface p-3 text-xs font-mono select-all leading-relaxed"
+								class="w-full h-40 rounded-xl border border-input bg-surface p-3 text-xs select-all leading-relaxed tabular-nums"
 								required
 							/>
 						</div>
@@ -481,12 +457,9 @@ function RawTimingStreamPage() {
 					<form onSubmit={handleSimulatePulse} class="space-y-4 py-2">
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label
-									for="raw-station-code"
-									class="text-xs font-semibold text-foreground"
-								>
+								<Label for="raw-station-code" class="text-xs font-semibold">
 									Station Code
-								</label>
+								</Label>
 								<Input
 									id="raw-station-code"
 									value={simStationCode()}
@@ -497,12 +470,9 @@ function RawTimingStreamPage() {
 							</div>
 
 							<div class="space-y-1">
-								<label
-									for="raw-competitor-bib"
-									class="text-xs font-semibold text-foreground"
-								>
+								<Label for="raw-competitor-bib" class="text-xs font-semibold">
 									Competitor Bib
-								</label>
+								</Label>
 								<Input
 									id="raw-competitor-bib"
 									value={simBib()}
@@ -515,47 +485,39 @@ function RawTimingStreamPage() {
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label
-									for="raw-split-kind"
-									class="text-xs font-semibold text-foreground"
-								>
+								<Label for="raw-split-kind" class="text-xs font-semibold">
 									Split Kind
-								</label>
-								<select
+								</Label>
+								<NativeSelect
 									id="raw-split-kind"
 									value={simKind()}
 									onChange={(e) =>
 										setSimKind(e.currentTarget.value as SubSplitKind)
 									}
-									class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm"
 								>
 									<option value="point">POINT (Flying Gate)</option>
 									<option value="in">IN (Aid Arrival)</option>
 									<option value="out">OUT (Aid Departure)</option>
-								</select>
+								</NativeSelect>
 							</div>
 
 							<div class="space-y-1">
-								<label
-									for="raw-hardware-source"
-									class="text-xs font-semibold text-foreground"
-								>
+								<Label for="raw-hardware-source" class="text-xs font-semibold">
 									Hardware Source
-								</label>
-								<select
+								</Label>
+								<NativeSelect
 									id="raw-hardware-source"
 									value={simSource()}
 									onChange={(e) =>
 										setSimSource(e.currentTarget.value as TimingSource)
 									}
-									class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm"
 								>
 									<option value="optical_photocell">
 										Optical Photocell (Laser)
 									</option>
 									<option value="rfid_transponder">RFID Chip Mat</option>
 									<option value="api_webhook">API Webhook</option>
-								</select>
+								</NativeSelect>
 							</div>
 						</div>
 

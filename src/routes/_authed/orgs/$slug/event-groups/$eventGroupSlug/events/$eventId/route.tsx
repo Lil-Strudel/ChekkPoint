@@ -19,6 +19,8 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import {
 	editSubEventFn,
 	getSubEventOverview,
@@ -143,7 +145,7 @@ function SubEventShellLayout() {
 						</div>
 
 						<div class="flex items-center gap-3">
-							<h2 class="text-xl font-bold font-serif text-foreground">
+							<h2 class="text-xl font-display font-normal text-foreground">
 								{event().name}
 							</h2>
 							<Badge
@@ -155,7 +157,7 @@ function SubEventShellLayout() {
 						</div>
 					</div>
 
-					<div class="flex items-center gap-4 text-xs font-mono tabular-nums text-muted-foreground">
+					<div class="flex items-center gap-4 text-xs tabular-nums text-muted-foreground">
 						<div>
 							Field:{" "}
 							<span class="font-bold text-foreground">{custody().total}</span>
@@ -285,12 +287,9 @@ function SubEventShellLayout() {
 								</div>
 							</Show>
 							<div class="space-y-1">
-								<label
-									for="edit-sub-event-name"
-									class="text-xs font-semibold text-foreground"
-								>
+								<Label for="edit-sub-event-name" class="text-xs font-semibold">
 									Name
-								</label>
+								</Label>
 								<Input
 									id="edit-sub-event-name"
 									value={name()}
@@ -299,17 +298,16 @@ function SubEventShellLayout() {
 								/>
 							</div>
 							<div class="space-y-1">
-								<label
+								<Label
 									for="edit-sub-event-course"
-									class="text-xs font-semibold text-foreground"
+									class="text-xs font-semibold"
 								>
 									Course
-								</label>
-								<select
+								</Label>
+								<NativeSelect
 									id="edit-sub-event-course"
 									value={courseId()}
 									onChange={(e) => setCourseId(e.currentTarget.value)}
-									class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 									required
 								>
 									<For each={courses()}>
@@ -319,16 +317,16 @@ function SubEventShellLayout() {
 											</option>
 										)}
 									</For>
-								</select>
+								</NativeSelect>
 							</div>
 							<div class="grid grid-cols-2 gap-3">
 								<div class="space-y-1">
-									<label
+									<Label
 										for="edit-sub-event-start"
-										class="text-xs font-semibold text-foreground"
+										class="text-xs font-semibold"
 									>
 										Scheduled Start
-									</label>
+									</Label>
 									<Input
 										id="edit-sub-event-start"
 										type="datetime-local"
@@ -338,12 +336,12 @@ function SubEventShellLayout() {
 									/>
 								</div>
 								<div class="space-y-1">
-									<label
+									<Label
 										for="edit-sub-event-laps"
-										class="text-xs font-semibold text-foreground"
+										class="text-xs font-semibold"
 									>
 										Laps Required
-									</label>
+									</Label>
 									<Input
 										id="edit-sub-event-laps"
 										type="number"

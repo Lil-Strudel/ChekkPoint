@@ -17,9 +17,11 @@ Make a component for interactive primitives (dialog, menu, select, tabs, tooltip
 ## 2. Look on solid-ui.com first
 
 ```sh
-curl -s https://www.solid-ui.com/registry/index.json   # every component name
-curl -s https://www.solid-ui.com/r/<name>.json          # source, dependencies, registryDependencies
+curl -s https://www.solid-ui.com/registry/index.json       # every component name
+curl -s https://www.solid-ui.com/registry/ui/<name>.json   # source, dependencies, registryDependencies
 ```
+
+This repo is on solid-js 1.9 and Kobalte 0.13. solid-ui.com and kobalte.dev now document Solid 2 and Kobalte 2.x, whose APIs differ: take sources from the legacy `/registry/ui/` path above and check props against `node_modules/@kobalte/core/dist/<primitive>` rather than the live docs.
 
 Match by concept, not just name (input → `text-field`, autocomplete → `combobox`). A missing entry returns HTTP 200 with HTML, so check you got JSON.
 
@@ -45,7 +47,7 @@ Say which dependency components you pulled in.
 
 ## 4. No match: build it the shadcn way
 
-Before writing any behavior (open state, focus, keyboard, ARIA, positioning), find the Kobalte primitive for it: `curl -s https://kobalte.dev/llms.txt`. Hand-write behavior only when Kobalte has nothing, and say so.
+Before writing any behavior (open state, focus, keyboard, ARIA, positioning), find the Kobalte primitive for it: `ls node_modules/@kobalte/core/dist` lists them for the installed 0.13. Hand-write behavior only when Kobalte has nothing, and say so.
 
 Mirror `button.tsx` and the closest solid-ui source:
 

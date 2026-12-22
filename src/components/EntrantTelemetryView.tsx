@@ -52,7 +52,7 @@ export function EntrantTelemetrySheetContent(props: {
 				)}
 			</Match>
 			<Match when={telemetry.loading}>
-				<div class="p-12 text-center text-xs font-mono text-muted-foreground animate-pulse">
+				<div class="p-12 text-center text-xs text-muted-foreground animate-pulse tabular-nums">
 					Loading telemetry stream…
 				</div>
 			</Match>
@@ -80,11 +80,11 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 			<Card class="p-6 border-forest/20 flex flex-col gap-4">
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div class="flex items-center gap-3">
-						<span class="font-mono text-3xl font-extrabold text-forest tabular-nums">
+						<span class="font-display text-4xl font-normal text-forest tabular-nums">
 							#{data().entrant.bibNumber}
 						</span>
 						<div>
-							<h2 class="text-xl font-bold font-serif text-foreground">
+							<h2 class="text-xl font-display font-normal text-foreground">
 								{data().entrant.displayName}
 							</h2>
 							<div class="text-xs text-muted-foreground">
@@ -120,9 +120,9 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 				</div>
 
 				{/* Metrics Grid */}
-				<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-border/60 text-xs font-mono tabular-nums">
+				<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-border/60 text-xs tabular-nums">
 					<div class="flex flex-col gap-0.5">
-						<span class="text-[10px] text-muted-foreground uppercase tracking-wider">
+						<span class="text-2xs text-muted-foreground uppercase tracking-wider">
 							Status
 						</span>
 						<Badge
@@ -140,7 +140,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 					</div>
 
 					<div class="flex flex-col gap-0.5">
-						<span class="text-[10px] text-muted-foreground uppercase tracking-wider">
+						<span class="text-2xs text-muted-foreground uppercase tracking-wider">
 							Overall Place
 						</span>
 						<span class="font-bold text-base text-foreground">
@@ -151,7 +151,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 					</div>
 
 					<div class="flex flex-col gap-0.5">
-						<span class="text-[10px] text-muted-foreground uppercase tracking-wider">
+						<span class="text-2xs text-muted-foreground uppercase tracking-wider">
 							Total Elapsed
 						</span>
 						<span class="font-bold text-base text-foreground">
@@ -160,7 +160,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 								: data().summary.totalElapsedFormatted}
 						</span>
 						<Show when={data().summary.totalAllowanceSeconds > 0}>
-							<span class="text-[10px] text-forest font-semibold">
+							<span class="text-2xs text-forest font-semibold">
 								(Net -{Math.floor(data().summary.totalAllowanceSeconds / 60)}m
 								hold)
 							</span>
@@ -168,7 +168,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 					</div>
 
 					<div class="flex flex-col gap-0.5">
-						<span class="text-[10px] text-muted-foreground uppercase tracking-wider">
+						<span class="text-2xs text-muted-foreground uppercase tracking-wider">
 							Projected Finish
 						</span>
 						<span class="font-bold text-base text-foreground">
@@ -184,7 +184,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 					<span class="font-bold text-foreground">
 						Topographic Elevation Profile
 					</span>
-					<span class="text-[11px] font-mono tabular-nums text-muted-foreground">
+					<span class="text-2xs tabular-nums text-muted-foreground">
 						{Math.round(data().course.distanceMeters / 1000)} km · +
 						{Math.round(data().course.elevationGainMeters)}m
 					</span>
@@ -259,7 +259,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 					</svg>
 				</div>
 
-				<div class="flex items-center justify-between text-[10px] font-mono text-muted-foreground px-1">
+				<div class="flex items-center justify-between text-2xs text-muted-foreground px-1 tabular-nums">
 					<span>Start (0 km)</span>
 					<span class="flex items-center gap-2">
 						<span class="inline-flex items-center gap-1">
@@ -314,7 +314,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 											isCompleted ? "bg-card/40" : "bg-muted/15 border-dashed"
 										}
 									>
-										<TableCell class="font-mono tabular-nums text-muted-foreground text-xs">
+										<TableCell class="tabular-nums text-muted-foreground text-xs">
 											{row.sequenceOrder}
 										</TableCell>
 										<TableCell class="font-bold text-foreground">
@@ -324,51 +324,51 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 													{(kind) => (
 														<Badge
 															variant="outline"
-															class="text-[9px] py-0 px-1 font-mono"
+															class="text-2xs py-0 px-1 tabular-nums"
 														>
 															{kind().toUpperCase()}
 														</Badge>
 													)}
 												</Show>
 												<Show when={!isCompleted}>
-													<Badge variant="sage" class="text-[9px] py-0 px-1">
+													<Badge variant="sage" class="text-2xs py-0 px-1">
 														Projected
 													</Badge>
 												</Show>
 											</div>
 											<Show when={row.timeAllowanceSeconds}>
 												{(seconds) => (
-													<div class="text-[10px] text-forest font-semibold font-mono">
+													<div class="text-2xs text-forest font-semibold tabular-nums">
 														+{Math.floor(seconds() / 60)}m Time Allowance
 														Credited
 													</div>
 												)}
 											</Show>
 										</TableCell>
-										<TableCell class="font-mono tabular-nums text-xs text-muted-foreground">
+										<TableCell class="tabular-nums text-xs text-muted-foreground">
 											{Math.round(row.distanceMeters / 1000)} km
 										</TableCell>
-										<TableCell class="font-mono tabular-nums text-xs">
+										<TableCell class="tabular-nums text-xs">
 											{row.timeOfDayFormatted ?? "—"}
 										</TableCell>
-										<TableCell class="font-mono font-bold tabular-nums">
+										<TableCell class="font-bold tabular-nums">
 											{isCompleted
 												? row.adjustedElapsedFormatted || row.elapsedFormatted
 												: "—"}
 										</TableCell>
-										<TableCell class="font-mono tabular-nums text-xs text-muted-foreground">
+										<TableCell class="tabular-nums text-xs text-muted-foreground">
 											{row.paceFormatted ?? "—"}
 										</TableCell>
-										<TableCell class="font-mono tabular-nums text-xs text-muted-foreground">
+										<TableCell class="tabular-nums text-xs text-muted-foreground">
 											{row.dwellFormatted ?? "—"}
 										</TableCell>
-										<TableCell class="text-right font-mono tabular-nums text-xs">
+										<TableCell class="text-right tabular-nums text-xs">
 											<Show
 												when={!isCompleted}
 												fallback={
 													<Show when={row.cutoffDurationSeconds}>
 														{(seconds) => (
-															<span class="text-muted-foreground text-[11px]">
+															<span class="text-muted-foreground text-2xs">
 																Cutoff: {Math.floor(seconds() / 3600)}h
 															</span>
 														)}
@@ -385,7 +385,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 															row.latestArrivalFormatted
 														}
 													>
-														<span class="text-[10px] text-muted-foreground">
+														<span class="text-2xs text-muted-foreground">
 															Band: {row.earliestArrivalFormatted} –{" "}
 															{row.latestArrivalFormatted}
 														</span>
@@ -393,7 +393,7 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 													{row.cutoffMarginSeconds !== null && (
 														<Badge
 															variant={row.cutoffRisk ? "clay" : "forest"}
-															class="text-[9px] py-0 px-1 mt-0.5"
+															class="text-2xs py-0 px-1 mt-0.5"
 														>
 															{row.cutoffMarginSeconds > 0
 																? `+${Math.floor(row.cutoffMarginSeconds / 60)}m margin`

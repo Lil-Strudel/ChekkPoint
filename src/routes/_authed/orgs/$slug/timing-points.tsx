@@ -138,11 +138,11 @@ function TimingPoints() {
 												{point.name}
 											</TableCell>
 											<TableCell>
-												<Badge variant="chip" class="font-mono text-xs">
+												<Badge variant="chip" class="text-xs tabular-nums">
 													{point.code}
 												</Badge>
 											</TableCell>
-											<TableCell class="tabular-nums font-mono text-xs text-muted-foreground">
+											<TableCell class="tabular-nums text-xs text-muted-foreground">
 												{point.latitude === null || point.longitude === null ? (
 													<span class="text-muted-foreground/60">—</span>
 												) : (
@@ -177,8 +177,7 @@ function TimingPoints() {
 													<Show when={data().can.updateTimingPoint}>
 														<Button
 															variant="outline"
-															size="sm"
-															class="h-7 px-2.5 text-xs"
+															size="xs"
 															onClick={() => setActiveModal(point)}
 														>
 															Edit
@@ -186,9 +185,8 @@ function TimingPoints() {
 													</Show>
 													<Show when={data().can.deleteTimingPoint}>
 														<Button
-															variant="ghost"
-															size="sm"
-															class="h-7 px-2.5 text-xs text-destructive hover:bg-destructive/10"
+															variant="destructive-ghost"
+															size="xs"
 															disabled={deletingId() === point.id}
 															onClick={() => handleDelete(point)}
 														>
@@ -316,7 +314,7 @@ function TimingPointModalForm(props: {
 						placeholder="e.g. TWIN_LAKES"
 						required
 					/>
-					<p class="text-[11px] text-muted-foreground">
+					<p class="text-2xs text-muted-foreground">
 						Short uppercase code used by RFID antennas and handheld loggers.
 					</p>
 				</div>
@@ -357,7 +355,7 @@ function TimingPointModalForm(props: {
 						placeholder="e.g. 3850"
 					/>
 					<Show when={numberOrNull(elevationFeet()) !== null}>
-						<p class="text-[11px] text-muted-foreground">
+						<p class="text-2xs text-muted-foreground">
 							≈ {Math.round(feetToMeters(Number(elevationFeet())))} meters
 						</p>
 					</Show>

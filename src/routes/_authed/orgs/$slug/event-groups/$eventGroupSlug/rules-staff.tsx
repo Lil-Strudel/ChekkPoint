@@ -18,7 +18,14 @@ import {
 	DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
-import { Switch, SwitchControl } from "~/components/ui/switch";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
+import {
+	Switch,
+	SwitchControl,
+	SwitchDescription,
+	SwitchLabel,
+} from "~/components/ui/switch";
 import type { StaffRole } from "~/db/schema";
 import {
 	assignStaffStationFn,
@@ -307,7 +314,7 @@ function DisciplineRulesStaffMatrixTab() {
 				<div class="lg:col-span-5 space-y-6">
 					<Card>
 						<CardHeader>
-							<CardTitle class="text-lg font-bold font-serif">
+							<CardTitle class="text-lg font-display font-normal">
 								Discipline Rules & Precision
 							</CardTitle>
 							<CardDescription>
@@ -326,13 +333,13 @@ function DisciplineRulesStaffMatrixTab() {
 
 								{/* General timing rules */}
 								<div class="space-y-1">
-									<label
+									<Label
 										for="rules-clock-time-display-format"
-										class="text-xs font-semibold text-foreground"
+										class="text-xs font-semibold"
 									>
 										Clock Time Display Format
-									</label>
-									<select
+									</Label>
+									<NativeSelect
 										id="rules-clock-time-display-format"
 										value={timeFormat()}
 										onChange={(e) =>
@@ -343,7 +350,6 @@ function DisciplineRulesStaffMatrixTab() {
 													| "MM:SS.sss",
 											)
 										}
-										class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 									>
 										<option value="HH:MM:SS">
 											HH:MM:SS (Standard Ultra / Trail)
@@ -354,16 +360,16 @@ function DisciplineRulesStaffMatrixTab() {
 										<option value="MM:SS.sss">
 											MM:SS.sss (Short Track / Downhill)
 										</option>
-									</select>
+									</NativeSelect>
 								</div>
 
 								<div class="space-y-1">
-									<label
+									<Label
 										for="rules-display-precision-decimals"
-										class="text-xs font-semibold text-foreground"
+										class="text-xs font-semibold"
 									>
 										Display Precision Decimals (0–3)
-									</label>
+									</Label>
 									<Input
 										id="rules-display-precision-decimals"
 										type="number"
@@ -378,34 +384,38 @@ function DisciplineRulesStaffMatrixTab() {
 
 								{/* Switches */}
 								<div class="pt-2 border-t border-border space-y-3">
-									<div class="flex items-center justify-between">
+									<Switch
+										checked={selfCheckIn()}
+										onChange={setSelfCheckIn}
+										class="flex items-center justify-between gap-4"
+									>
 										<div class="space-y-0.5">
-											<div class="text-xs font-semibold text-foreground">
+											<SwitchLabel class="text-xs font-semibold">
 												Athlete Self Check-In
-											</div>
-											<div class="text-[11px] text-muted-foreground">
+											</SwitchLabel>
+											<SwitchDescription>
 												Allow registered racers to confirm packet pickup via
 												Account Hub
-											</div>
+											</SwitchDescription>
 										</div>
-										<Switch checked={selfCheckIn()} onChange={setSelfCheckIn}>
-											<SwitchControl />
-										</Switch>
-									</div>
+										<SwitchControl />
+									</Switch>
 
-									<div class="flex items-center justify-between">
+									<Switch
+										checked={requirePacer()}
+										onChange={setRequirePacer}
+										class="flex items-center justify-between gap-4"
+									>
 										<div class="space-y-0.5">
-											<div class="text-xs font-semibold text-foreground">
+											<SwitchLabel class="text-xs font-semibold">
 												Require Pacer Registration
-											</div>
-											<div class="text-[11px] text-muted-foreground">
+											</SwitchLabel>
+											<SwitchDescription>
 												Enforce formal pacer bib numbers and emergency contacts
-											</div>
+											</SwitchDescription>
 										</div>
-										<Switch checked={requirePacer()} onChange={setRequirePacer}>
-											<SwitchControl />
-										</Switch>
-									</div>
+										<SwitchControl />
+									</Switch>
 								</div>
 
 								{/* Discipline Specific Fields */}
@@ -416,12 +426,12 @@ function DisciplineRulesStaffMatrixTab() {
 										</div>
 										<div class="grid grid-cols-2 gap-3">
 											<div class="space-y-1">
-												<label
+												<Label
 													for="rules-early-arrival-multiplier"
-													class="text-xs font-semibold text-foreground"
+													class="text-xs font-semibold"
 												>
 													Early Arrival Multiplier
-												</label>
+												</Label>
 												<Input
 													id="rules-early-arrival-multiplier"
 													type="number"
@@ -433,17 +443,17 @@ function DisciplineRulesStaffMatrixTab() {
 														)
 													}
 												/>
-												<p class="text-[10px] text-muted-foreground">
+												<p class="text-2xs text-muted-foreground">
 													Standard: 2.0x
 												</p>
 											</div>
 											<div class="space-y-1">
-												<label
+												<Label
 													for="rules-late-arrival-multiplier"
-													class="text-xs font-semibold text-foreground"
+													class="text-xs font-semibold"
 												>
 													Late Arrival Multiplier
-												</label>
+												</Label>
 												<Input
 													id="rules-late-arrival-multiplier"
 													type="number"
@@ -455,18 +465,18 @@ function DisciplineRulesStaffMatrixTab() {
 														)
 													}
 												/>
-												<p class="text-[10px] text-muted-foreground">
+												<p class="text-2xs text-muted-foreground">
 													Standard: 1.0x
 												</p>
 											</div>
 										</div>
 										<div class="space-y-1">
-											<label
+											<Label
 												for="rules-grace-period"
-												class="text-xs font-semibold text-foreground"
+												class="text-xs font-semibold"
 											>
 												Grace Period (Seconds)
-											</label>
+											</Label>
 											<Input
 												id="rules-grace-period"
 												type="number"
@@ -489,12 +499,12 @@ function DisciplineRulesStaffMatrixTab() {
 										</div>
 										<div class="grid grid-cols-2 gap-3">
 											<div class="space-y-1">
-												<label
+												<Label
 													for="rules-yard-distance"
-													class="text-xs font-semibold text-foreground"
+													class="text-xs font-semibold"
 												>
 													Yard Distance (Miles)
-												</label>
+												</Label>
 												<Input
 													id="rules-yard-distance"
 													type="number"
@@ -506,17 +516,17 @@ function DisciplineRulesStaffMatrixTab() {
 														)
 													}
 												/>
-												<p class="text-[10px] text-muted-foreground">
+												<p class="text-2xs text-muted-foreground">
 													Standard: 4.166667 mi
 												</p>
 											</div>
 											<div class="space-y-1">
-												<label
+												<Label
 													for="rules-yard-time-limit"
-													class="text-xs font-semibold text-foreground"
+													class="text-xs font-semibold"
 												>
 													Yard Time Limit (Seconds)
-												</label>
+												</Label>
 												<Input
 													id="rules-yard-time-limit"
 													type="number"
@@ -527,7 +537,7 @@ function DisciplineRulesStaffMatrixTab() {
 														)
 													}
 												/>
-												<p class="text-[10px] text-muted-foreground">
+												<p class="text-2xs text-muted-foreground">
 													Standard: 3600s (60m)
 												</p>
 											</div>
@@ -555,7 +565,7 @@ function DisciplineRulesStaffMatrixTab() {
 					<Card>
 						<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-4">
 							<div>
-								<CardTitle class="text-lg font-bold font-serif">
+								<CardTitle class="text-lg font-display font-normal">
 									Staff & Station Assignment Matrix
 								</CardTitle>
 								<CardDescription>
@@ -604,7 +614,7 @@ function DisciplineRulesStaffMatrixTab() {
 																	{(role) => (
 																		<Badge
 																			variant={ROLE_BADGE_VARIANTS[role]}
-																			class="text-[10px] py-0 px-1.5"
+																			class="text-2xs py-0 px-1.5"
 																		>
 																			{ROLE_DISPLAY_NAMES[role]}
 																		</Badge>
@@ -647,7 +657,7 @@ function DisciplineRulesStaffMatrixTab() {
 
 													{/* Station assignments list */}
 													<div class="pt-2 border-t border-border/60">
-														<div class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+														<div class="text-2xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
 															Assigned Station Checkpoints (
 															{s.timingPoints.length})
 														</div>
@@ -671,7 +681,7 @@ function DisciplineRulesStaffMatrixTab() {
 																					<span class="font-bold text-foreground">
 																						{point.name}
 																					</span>
-																					<span class="rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
+																					<span class="rounded bg-muted px-1.5 py-0.2 text-2xs text-muted-foreground tabular-nums">
 																						{point.code}
 																					</span>
 																				</div>
@@ -682,7 +692,7 @@ function DisciplineRulesStaffMatrixTab() {
 																						onClick={() =>
 																							copyLoggerLink(point.code)
 																						}
-																						class="text-xs font-mono text-forest hover:underline inline-flex items-center gap-1 cursor-pointer"
+																						class="text-xs text-forest hover:underline inline-flex items-center gap-1 cursor-pointer tabular-nums"
 																						title="Copy 1-tap Station Volunteer Logger Link"
 																					>
 																						<span>
@@ -745,12 +755,9 @@ function DisciplineRulesStaffMatrixTab() {
 						</Show>
 
 						<div class="space-y-1">
-							<label
-								for="rules-email-address"
-								class="text-xs font-semibold text-foreground"
-							>
+							<Label for="rules-email-address" class="text-xs font-semibold">
 								Email Address
-							</label>
+							</Label>
 							<Input
 								id="rules-email-address"
 								type="email"
@@ -763,12 +770,9 @@ function DisciplineRulesStaffMatrixTab() {
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label
-									for="rules-first-name"
-									class="text-xs font-semibold text-foreground"
-								>
+								<Label for="rules-first-name" class="text-xs font-semibold">
 									First Name
-								</label>
+								</Label>
 								<Input
 									id="rules-first-name"
 									value={rosterFirstName()}
@@ -777,12 +781,9 @@ function DisciplineRulesStaffMatrixTab() {
 								/>
 							</div>
 							<div class="space-y-1">
-								<label
-									for="rules-last-name"
-									class="text-xs font-semibold text-foreground"
-								>
+								<Label for="rules-last-name" class="text-xs font-semibold">
 									Last Name
-								</label>
+								</Label>
 								<Input
 									id="rules-last-name"
 									value={rosterLastName()}
@@ -793,19 +794,15 @@ function DisciplineRulesStaffMatrixTab() {
 						</div>
 
 						<div class="space-y-1">
-							<label
-								for="rules-staff-role"
-								class="text-xs font-semibold text-foreground"
-							>
+							<Label for="rules-staff-role" class="text-xs font-semibold">
 								Staff Role
-							</label>
-							<select
+							</Label>
+							<NativeSelect
 								id="rules-staff-role"
 								value={rosterRole()}
 								onChange={(e) =>
 									setRosterRole(e.currentTarget.value as StaffRole)
 								}
-								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 								required
 							>
 								<option value="volunteer">
@@ -820,21 +817,20 @@ function DisciplineRulesStaffMatrixTab() {
 								<option value="medical">
 									Medical & SAR Lead (Emergency Gated)
 								</option>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<div class="space-y-1">
-							<label
+							<Label
 								for="rules-initial-timing-point-station"
-								class="text-xs font-semibold text-foreground"
+								class="text-xs font-semibold"
 							>
 								Initial Timing Point Station (Optional)
-							</label>
-							<select
+							</Label>
+							<NativeSelect
 								id="rules-initial-timing-point-station"
 								value={rosterStationId()}
 								onChange={(e) => setRosterStationId(e.currentTarget.value)}
-								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 							>
 								<option value="">No initial station assigned</option>
 								<For each={timingPoints()}>
@@ -844,7 +840,7 @@ function DisciplineRulesStaffMatrixTab() {
 										</option>
 									)}
 								</For>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<DialogFooter>
@@ -876,17 +872,13 @@ function DisciplineRulesStaffMatrixTab() {
 
 					<form onSubmit={handleAssignStation} class="space-y-4 py-2">
 						<div class="space-y-1">
-							<label
-								for="rules-timing-point"
-								class="text-xs font-semibold text-foreground"
-							>
+							<Label for="rules-timing-point" class="text-xs font-semibold">
 								Timing Point
-							</label>
-							<select
+							</Label>
+							<NativeSelect
 								id="rules-timing-point"
 								value={selectedPointId()}
 								onChange={(e) => setSelectedPointId(e.currentTarget.value)}
-								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 								required
 							>
 								<For each={timingPoints()}>
@@ -896,7 +888,7 @@ function DisciplineRulesStaffMatrixTab() {
 										</option>
 									)}
 								</For>
-							</select>
+							</NativeSelect>
 						</div>
 
 						<DialogFooter>
