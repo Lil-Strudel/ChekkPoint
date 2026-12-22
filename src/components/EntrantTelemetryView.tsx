@@ -301,6 +301,8 @@ export default function EntrantTelemetryView(props: EntrantTelemetryViewProps) {
 
 					<div class="w-full overflow-hidden rounded bg-muted/20 border border-border/50">
 						<svg
+							role="img"
+							aria-label="Elevation profile with the runner's progress"
 							viewBox="0 0 600 120"
 							class="w-full h-28 stroke-linejoin-round"
 							preserveAspectRatio="none"

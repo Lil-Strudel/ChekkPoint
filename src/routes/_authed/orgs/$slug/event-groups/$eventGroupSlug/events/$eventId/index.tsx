@@ -626,10 +626,14 @@ function SubEventOverviewGunStartTab() {
 							<form onSubmit={handleGenerateTsdIntervals} class="space-y-4">
 								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 									<div class="space-y-1">
-										<label class="text-xs font-semibold text-foreground">
+										<label
+											for="sub-event-base-start-time"
+											class="text-xs font-semibold text-foreground"
+										>
 											Base Start Time (Car #1)
 										</label>
 										<Input
+											id="sub-event-base-start-time"
 											type="datetime-local"
 											value={tsdBaseStart()}
 											onInput={(e) => setTsdBaseStart(e.currentTarget.value)}
@@ -638,10 +642,14 @@ function SubEventOverviewGunStartTab() {
 									</div>
 
 									<div class="space-y-1">
-										<label class="text-xs font-semibold text-foreground">
+										<label
+											for="sub-event-interval-between-cars"
+											class="text-xs font-semibold text-foreground"
+										>
 											Interval Between Cars (Seconds)
 										</label>
 										<Input
+											id="sub-event-interval-between-cars"
 											type="number"
 											min="10"
 											step="5"
@@ -812,10 +820,14 @@ function SubEventOverviewGunStartTab() {
 						<CardContent class="space-y-4">
 							<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 								<div class="space-y-1">
-									<label class="text-xs font-semibold text-foreground">
+									<label
+										for="sub-event-leader-lap"
+										class="text-xs font-semibold text-foreground"
+									>
 										Leader Lap
 									</label>
 									<Input
+										id="sub-event-leader-lap"
 										type="number"
 										min="1"
 										value={xcoLeaderLap()}
@@ -826,10 +838,14 @@ function SubEventOverviewGunStartTab() {
 								</div>
 
 								<div class="space-y-1">
-									<label class="text-xs font-semibold text-foreground">
+									<label
+										for="sub-event-leader-lap-duration"
+										class="text-xs font-semibold text-foreground"
+									>
 										Leader Lap Duration (Seconds)
 									</label>
 									<Input
+										id="sub-event-leader-lap-duration"
 										type="number"
 										min="60"
 										step="10"
@@ -884,10 +900,14 @@ function SubEventOverviewGunStartTab() {
 							<form onSubmit={handleRecordPartialDistance} class="space-y-4">
 								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 									<div class="space-y-1">
-										<label class="text-xs font-semibold text-foreground">
+										<label
+											for="sub-event-select-competitor"
+											class="text-xs font-semibold text-foreground"
+										>
 											Select Competitor
 										</label>
 										<select
+											id="sub-event-select-competitor"
 											value={partialLapEntrantId()}
 											onChange={(e) =>
 												setPartialLapEntrantId(e.currentTarget.value)
@@ -908,10 +928,14 @@ function SubEventOverviewGunStartTab() {
 									</div>
 
 									<div class="space-y-1">
-										<label class="text-xs font-semibold text-foreground">
+										<label
+											for="sub-event-partial-distance-credited"
+											class="text-xs font-semibold text-foreground"
+										>
 											Partial Distance Credited (Meters)
 										</label>
 										<Input
+											id="sub-event-partial-distance-credited"
 											type="number"
 											min="0"
 											step="5"

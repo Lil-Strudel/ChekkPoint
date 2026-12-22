@@ -719,12 +719,13 @@ function FullScreenVolunteerLoggerPage() {
 										{/* Unassigned FIFO Chute Placeholders */}
 										<For each={fifoTickets().filter((t) => !t.assignedBib)}>
 											{(ticket) => (
-												<div
+												<button
+													type="button"
 													onClick={() => {
 														setActiveFifoTicketId(ticket.id);
 														setMobileSheetOpen(false);
 													}}
-													class={`rounded-xl border p-2.5 cursor-pointer ${
+													class={`block w-full text-left rounded-xl border p-2.5 cursor-pointer ${
 														activeFifoTicketId() === ticket.id
 															? "bg-primary/15 border-primary"
 															: "bg-surface/80 border-dashed border-primary/40 hover:bg-surface"
@@ -743,7 +744,7 @@ function FullScreenVolunteerLoggerPage() {
 													<div class="text-xs text-muted-foreground mt-1">
 														Tap to bind bib from keypad
 													</div>
-												</div>
+												</button>
 											)}
 										</For>
 
@@ -788,11 +789,12 @@ function FullScreenVolunteerLoggerPage() {
 						{/* Unassigned FIFO Chute Placeholders */}
 						<For each={fifoTickets().filter((t) => !t.assignedBib)}>
 							{(ticket) => (
-								<div
+								<button
+									type="button"
 									onClick={() => {
 										setActiveFifoTicketId(ticket.id);
 									}}
-									class={`rounded-xl border p-2.5 transition-colors cursor-pointer ${
+									class={`block w-full text-left rounded-xl border p-2.5 transition-colors cursor-pointer ${
 										activeFifoTicketId() === ticket.id
 											? "bg-primary/15 border-primary"
 											: "bg-surface/80 border-dashed border-primary/40 hover:bg-surface"
@@ -811,7 +813,7 @@ function FullScreenVolunteerLoggerPage() {
 									<div class="text-xs text-muted-foreground mt-1">
 										Click to bind bib from keypad
 									</div>
-								</div>
+								</button>
 							)}
 						</For>
 
@@ -844,10 +846,14 @@ function FullScreenVolunteerLoggerPage() {
 
 					<form onSubmit={handleSubmitDrop} class="space-y-4 py-2">
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="logger-bib-number"
+								class="text-xs font-semibold text-foreground"
+							>
 								Bib Number
 							</label>
 							<input
+								id="logger-bib-number"
 								value={dropBib()}
 								onInput={(e) => setDropBib(e.currentTarget.value)}
 								placeholder="e.g. 142"
@@ -857,10 +863,10 @@ function FullScreenVolunteerLoggerPage() {
 						</div>
 
 						{/* Drop Type Selection */}
-						<div class="space-y-1.5">
-							<label class="text-xs font-semibold text-foreground">
+						<fieldset class="space-y-1.5">
+							<legend class="text-xs font-semibold text-foreground">
 								Drop Kind
-							</label>
+							</legend>
 							<div class="grid grid-cols-2 gap-2">
 								<button
 									type="button"
@@ -897,14 +903,18 @@ function FullScreenVolunteerLoggerPage() {
 									</div>
 								</button>
 							</div>
-						</div>
+						</fieldset>
 
 						{/* Reason */}
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="logger-reason"
+								class="text-xs font-semibold text-foreground"
+							>
 								Reason
 							</label>
 							<select
+								id="logger-reason"
 								value={dropReason()}
 								onChange={(e) => setDropReason(e.currentTarget.value)}
 								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm"
@@ -922,10 +932,14 @@ function FullScreenVolunteerLoggerPage() {
 						{/* Location narrative if retired */}
 						<Show when={dropKind() === "retired"}>
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-destructive">
+								<label
+									for="logger-last-known-location-on-course"
+									class="text-xs font-semibold text-destructive"
+								>
 									Last Known Location on Course (SAR Critical)
 								</label>
 								<textarea
+									id="logger-last-known-location-on-course"
 									value={dropLocationDesc()}
 									onInput={(e) => setDropLocationDesc(e.currentTarget.value)}
 									placeholder="e.g. Mile 42 near creek crossing, walking towards Twin Lakes with pacer"

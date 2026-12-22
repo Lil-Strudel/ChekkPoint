@@ -191,9 +191,10 @@ function SubEventLiveProgressSarPage() {
 						>
 							<For each={stage1()}>
 								{(alert) => (
-									<div
+									<button
+										type="button"
 										onClick={() => handleOpenDossier(alert.entrantId)}
-										class="rounded-xl border border-clay/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
+										class="block w-full text-left rounded-xl border border-clay/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
 									>
 										<div class="flex items-center justify-between">
 											<div class="flex items-center gap-2">
@@ -238,7 +239,7 @@ function SubEventLiveProgressSarPage() {
 												View Triage Dossier →
 											</span>
 										</div>
-									</div>
+									</button>
 								)}
 							</For>
 						</Show>
@@ -271,9 +272,10 @@ function SubEventLiveProgressSarPage() {
 						>
 							<For each={stage2()}>
 								{(alert) => (
-									<div
+									<button
+										type="button"
 										onClick={() => handleOpenDossier(alert.entrantId)}
-										class="rounded-xl border border-destructive/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
+										class="block w-full text-left rounded-xl border border-destructive/30 bg-surface p-3 transition-colors hover:bg-muted/40 cursor-pointer space-y-2 select-none shadow-xs"
 									>
 										<div class="flex items-center justify-between">
 											<div class="flex items-center gap-2">
@@ -319,7 +321,7 @@ function SubEventLiveProgressSarPage() {
 												View Triage Dossier →
 											</span>
 										</div>
-									</div>
+									</button>
 								)}
 							</For>
 						</Show>

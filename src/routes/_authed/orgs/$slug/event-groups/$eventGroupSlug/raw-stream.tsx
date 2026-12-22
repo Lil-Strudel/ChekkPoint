@@ -425,11 +425,15 @@ function RawTimingStreamPage() {
 						</Show>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="raw-mt63-lines"
+								class="text-xs font-semibold text-foreground"
+							>
 								MT63 Lines (format: &lt;STATION&gt; &lt;BIB&gt;
 								&lt;IN|OUT|POINT&gt; &lt;HH:MM:SS&gt; [P])
 							</label>
 							<textarea
+								id="raw-mt63-lines"
 								value={mt63RawText()}
 								onInput={(e) => setMt63RawText(e.currentTarget.value)}
 								placeholder={`TWIN 142 IN 14:22:31 P\nTWIN 142 OUT 14:35:10\nHOPE 88 POINT 14:40:00`}
@@ -474,10 +478,14 @@ function RawTimingStreamPage() {
 					<form onSubmit={handleSimulatePulse} class="space-y-4 py-2">
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="raw-station-code"
+									class="text-xs font-semibold text-foreground"
+								>
 									Station Code
 								</label>
 								<Input
+									id="raw-station-code"
 									value={simStationCode()}
 									onInput={(e) => setSimStationCode(e.currentTarget.value)}
 									placeholder="e.g. TWIN"
@@ -486,10 +494,14 @@ function RawTimingStreamPage() {
 							</div>
 
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="raw-competitor-bib"
+									class="text-xs font-semibold text-foreground"
+								>
 									Competitor Bib
 								</label>
 								<Input
+									id="raw-competitor-bib"
 									value={simBib()}
 									onInput={(e) => setSimBib(e.currentTarget.value)}
 									placeholder="e.g. 101"
@@ -500,10 +512,14 @@ function RawTimingStreamPage() {
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="raw-split-kind"
+									class="text-xs font-semibold text-foreground"
+								>
 									Split Kind
 								</label>
 								<select
+									id="raw-split-kind"
 									value={simKind()}
 									onChange={(e) =>
 										setSimKind(e.currentTarget.value as SubSplitKind)
@@ -517,10 +533,14 @@ function RawTimingStreamPage() {
 							</div>
 
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="raw-hardware-source"
+									class="text-xs font-semibold text-foreground"
+								>
 									Hardware Source
 								</label>
 								<select
+									id="raw-hardware-source"
 									value={simSource()}
 									onChange={(e) =>
 										setSimSource(e.currentTarget.value as TimingSource)

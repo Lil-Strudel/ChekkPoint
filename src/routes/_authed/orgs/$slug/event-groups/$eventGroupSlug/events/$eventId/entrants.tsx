@@ -986,9 +986,9 @@ function SubEventEntrantsCheckInTab() {
 
 									<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<span class="text-xs font-semibold text-foreground">
 												Competitor
-											</label>
+											</span>
 											<div class="rounded-md border border-input bg-card px-3 py-2 text-sm font-bold text-foreground">
 												{entrant().person.firstName} {entrant().person.lastName}
 											</div>
@@ -999,10 +999,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-distance-sub-event-transfer"
+												class="text-xs font-semibold text-foreground"
+											>
 												Distance / Sub-Event Transfer
 											</label>
 											<select
+												id="entrant-distance-sub-event-transfer"
 												value={editTargetEventId()}
 												onChange={(e) =>
 													setEditTargetEventId(e.currentTarget.value)
@@ -1016,10 +1020,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-bib-plate-car"
+												class="text-xs font-semibold text-foreground"
+											>
 												Bib / Plate / Car #
 											</label>
 											<Input
+												id="entrant-bib-plate-car"
 												value={editBib()}
 												onInput={(e) => setEditBib(e.currentTarget.value)}
 												required
@@ -1027,10 +1035,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-rfid-transponder-tag"
+												class="text-xs font-semibold text-foreground"
+											>
 												RFID Transponder Tag
 											</label>
 											<Input
+												id="entrant-rfid-transponder-tag"
 												value={editRfid()}
 												onInput={(e) => setEditRfid(e.currentTarget.value)}
 												placeholder="e.g. EPC-99042"
@@ -1038,10 +1050,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-competitive-division"
+												class="text-xs font-semibold text-foreground"
+											>
 												Competitive Division
 											</label>
 											<Input
+												id="entrant-competitive-division"
 												value={editDivision()}
 												onInput={(e) => setEditDivision(e.currentTarget.value)}
 												required
@@ -1049,10 +1065,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-staggered-start-override"
+												class="text-xs font-semibold text-foreground"
+											>
 												Staggered Start Override
 											</label>
 											<Input
+												id="entrant-staggered-start-override"
 												type="datetime-local"
 												value={editSchedStart()}
 												onInput={(e) =>
@@ -1072,10 +1092,14 @@ function SubEventEntrantsCheckInTab() {
 										<Show when={editParticipantKind() === "solo_competitor"}>
 											<div class="grid grid-cols-2 gap-3">
 												<div class="space-y-1">
-													<label class="text-xs font-semibold text-foreground">
+													<label
+														for="entrant-pacer-name"
+														class="text-xs font-semibold text-foreground"
+													>
 														Pacer Name
 													</label>
 													<Input
+														id="entrant-pacer-name"
 														value={editPacerName()}
 														onInput={(e) =>
 															setEditPacerName(e.currentTarget.value)
@@ -1084,10 +1108,14 @@ function SubEventEntrantsCheckInTab() {
 													/>
 												</div>
 												<div class="space-y-1">
-													<label class="text-xs font-semibold text-foreground">
+													<label
+														for="entrant-t-shirt-size"
+														class="text-xs font-semibold text-foreground"
+													>
 														T-Shirt Size
 													</label>
 													<Input
+														id="entrant-t-shirt-size"
 														value={editTShirtSize()}
 														onInput={(e) =>
 															setEditTShirtSize(e.currentTarget.value)
@@ -1101,10 +1129,14 @@ function SubEventEntrantsCheckInTab() {
 										<Show when={editParticipantKind() === "vehicle_crew"}>
 											<div class="grid grid-cols-2 gap-3">
 												<div class="space-y-1">
-													<label class="text-xs font-semibold text-foreground">
+													<label
+														for="entrant-driver-name"
+														class="text-xs font-semibold text-foreground"
+													>
 														Driver Name
 													</label>
 													<Input
+														id="entrant-driver-name"
 														value={editDriverName()}
 														onInput={(e) =>
 															setEditDriverName(e.currentTarget.value)
@@ -1112,10 +1144,14 @@ function SubEventEntrantsCheckInTab() {
 													/>
 												</div>
 												<div class="space-y-1">
-													<label class="text-xs font-semibold text-foreground">
+													<label
+														for="entrant-vehicle-make-model"
+														class="text-xs font-semibold text-foreground"
+													>
 														Vehicle Make & Model
 													</label>
 													<Input
+														id="entrant-vehicle-make-model"
 														value={editVehicleMake()}
 														onInput={(e) =>
 															setEditVehicleMake(e.currentTarget.value)
@@ -1150,10 +1186,14 @@ function SubEventEntrantsCheckInTab() {
 
 									<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-first-name"
+												class="text-xs font-semibold text-foreground"
+											>
 												First Name
 											</label>
 											<Input
+												id="entrant-first-name"
 												value={editEcFirstName()}
 												onInput={(e) =>
 													setEditEcFirstName(e.currentTarget.value)
@@ -1163,10 +1203,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-last-name"
+												class="text-xs font-semibold text-foreground"
+											>
 												Last Name
 											</label>
 											<Input
+												id="entrant-last-name"
 												value={editEcLastName()}
 												onInput={(e) =>
 													setEditEcLastName(e.currentTarget.value)
@@ -1176,10 +1220,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-primary-phone-number"
+												class="text-xs font-semibold text-foreground"
+											>
 												Primary Phone Number
 											</label>
 											<Input
+												id="entrant-primary-phone-number"
 												type="tel"
 												value={editEcPhone()}
 												onInput={(e) => setEditEcPhone(e.currentTarget.value)}
@@ -1188,10 +1236,14 @@ function SubEventEntrantsCheckInTab() {
 										</div>
 
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="entrant-relationship"
+												class="text-xs font-semibold text-foreground"
+											>
 												Relationship
 											</label>
 											<Input
+												id="entrant-relationship"
 												value={editEcRelationship()}
 												onInput={(e) =>
 													setEditEcRelationship(e.currentTarget.value)

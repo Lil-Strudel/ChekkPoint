@@ -130,11 +130,6 @@ function EventGroupLayout() {
 		}
 	};
 
-	const handleUnfollowChip = (e: MouseEvent, bib: string) => {
-		e.stopPropagation();
-		toggleFollowBib(params().slug, bib);
-	};
-
 	return (
 		<main class="page-wrap pb-24 pt-12">
 			{/* Contextual Staff Access Banner */}
@@ -207,28 +202,32 @@ function EventGroupLayout() {
 					<div class="flex flex-wrap gap-2">
 						<For each={followedEntrants()}>
 							{(item) => (
-								<button
-									type="button"
-									onClick={() => handleChipClick(item.entrantId)}
-									class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-border bg-background hover:border-forest/50 hover:bg-forest/5 text-xs text-foreground cursor-pointer shadow-2xs"
-								>
-									<span class="font-mono font-bold text-forest tabular-nums">
-										#{item.bib}
-									</span>
-									<span class="font-medium truncate max-w-[120px]">
-										{item.name}
-									</span>
-									<Badge variant="outline" class="text-[9px] py-0 px-1">
-										{item.status}
-									</Badge>
-									<span
-										onClick={(e) => handleUnfollowChip(e, item.bib)}
-										class="text-muted-foreground hover:text-destructive text-sm leading-none ml-0.5"
+								<div class="inline-flex items-center rounded-lg border border-border bg-background hover:border-forest/50 hover:bg-forest/5 text-xs text-foreground shadow-2xs">
+									<button
+										type="button"
+										onClick={() => handleChipClick(item.entrantId)}
+										class="inline-flex items-center gap-2 py-1 pl-2.5 pr-1 cursor-pointer"
+									>
+										<span class="font-mono font-bold text-forest tabular-nums">
+											#{item.bib}
+										</span>
+										<span class="font-medium truncate max-w-[120px]">
+											{item.name}
+										</span>
+										<Badge variant="outline" class="text-[9px] py-0 px-1">
+											{item.status}
+										</Badge>
+									</button>
+									<button
+										type="button"
+										onClick={() => toggleFollowBib(params().slug, item.bib)}
+										class="py-1 pl-1 pr-2.5 text-muted-foreground hover:text-destructive text-sm leading-none cursor-pointer"
 										title="Unfollow"
+										aria-label={`Unfollow #${item.bib}`}
 									>
 										×
-									</span>
-								</button>
+									</button>
+								</div>
 							)}
 						</For>
 					</div>

@@ -1265,8 +1265,14 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Elapsed Seconds</label>
+							<label
+								for="audit-elapsed-seconds-2"
+								class="font-medium text-foreground"
+							>
+								Elapsed Seconds
+							</label>
 							<Input
+								id="audit-elapsed-seconds-2"
 								type="number"
 								value={editElapsedSeconds()}
 								onInput={(e) => setEditElapsedSeconds(e.currentTarget.value)}
@@ -1275,8 +1281,14 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Data Status</label>
+							<label
+								for="audit-data-status"
+								class="font-medium text-foreground"
+							>
+								Data Status
+							</label>
 							<select
+								id="audit-data-status"
 								value={editDataStatus()}
 								onChange={(e) => setEditDataStatus(e.currentTarget.value)}
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
@@ -1290,10 +1302,14 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">
+							<label
+								for="audit-mandatory-change-reason-2"
+								class="font-medium text-foreground"
+							>
 								Mandatory Change Reason *
 							</label>
 							<Input
+								id="audit-mandatory-change-reason-2"
 								type="text"
 								placeholder="e.g. Verified with backup chute log"
 								value={editChangeReason()}
@@ -1341,10 +1357,14 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">
+							<label
+								for="audit-course-checkpoint"
+								class="font-medium text-foreground"
+							>
 								Course Checkpoint
 							</label>
 							<select
+								id="audit-course-checkpoint"
 								value={insertCourseSplitId()}
 								onChange={(e) => setInsertCourseSplitId(e.currentTarget.value)}
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
@@ -1356,8 +1376,14 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Sub Split Kind</label>
+							<label
+								for="audit-sub-split-kind"
+								class="font-medium text-foreground"
+							>
+								Sub Split Kind
+							</label>
 							<select
+								id="audit-sub-split-kind"
 								value={insertSubSplitKind()}
 								onChange={(e) =>
 									setInsertSubSplitKind(e.currentTarget.value as any)
@@ -1371,8 +1397,14 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Elapsed Seconds</label>
+							<label
+								for="audit-elapsed-seconds"
+								class="font-medium text-foreground"
+							>
+								Elapsed Seconds
+							</label>
 							<Input
+								id="audit-elapsed-seconds"
 								type="number"
 								placeholder="e.g. 5400"
 								value={insertElapsedSeconds()}
@@ -1382,10 +1414,14 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">
+							<label
+								for="audit-mandatory-change-reason"
+								class="font-medium text-foreground"
+							>
 								Mandatory Change Reason *
 							</label>
 							<Input
+								id="audit-mandatory-change-reason"
 								type="text"
 								placeholder="e.g. Transcribed from paper volunteer chute sheet"
 								value={insertChangeReason()}
@@ -1437,10 +1473,14 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">
+							<label
+								for="audit-checkpoint-station"
+								class="font-medium text-foreground"
+							>
 								Checkpoint Station
 							</label>
 							<select
+								id="audit-checkpoint-station"
 								value={allowanceSplitId()}
 								onChange={(e) => setAllowanceSplitId(e.currentTarget.value)}
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
@@ -1452,8 +1492,14 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">Hold Reason</label>
+							<label
+								for="audit-hold-reason"
+								class="font-medium text-foreground"
+							>
+								Hold Reason
+							</label>
 							<select
+								id="audit-hold-reason"
 								value={allowanceReason()}
 								onChange={(e) => setAllowanceReason(e.currentTarget.value)}
 								class="h-9 px-3 text-xs rounded-md border border-input bg-background"
@@ -1469,10 +1515,11 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">
+							<label for="audit-duration" class="font-medium text-foreground">
 								Duration (Seconds)
 							</label>
 							<Input
+								id="audit-duration"
 								type="number"
 								value={allowanceDurationSeconds()}
 								onInput={(e) =>
@@ -1483,10 +1530,14 @@ function ForensicAuditPage() {
 						</div>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">
+							<label
+								for="audit-operational-notes"
+								class="font-medium text-foreground"
+							>
 								Operational Notes
 							</label>
 							<Input
+								id="audit-operational-notes"
 								type="text"
 								placeholder="e.g. Physician approved 45-min hydration hold"
 								value={allowanceNotes()}
@@ -1540,10 +1591,14 @@ function ForensicAuditPage() {
 						</Show>
 
 						<div class="flex flex-col gap-1">
-							<label class="font-medium text-foreground">
+							<label
+								for="audit-mandatory-rebuild-reason"
+								class="font-medium text-foreground"
+							>
 								Mandatory Rebuild Reason *
 							</label>
 							<Input
+								id="audit-mandatory-rebuild-reason"
 								type="text"
 								placeholder="e.g. Replaying raw timing stream post RFID clock sync"
 								value={rebuildChangeReason()}

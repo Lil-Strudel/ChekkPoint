@@ -321,10 +321,14 @@ function DisciplineRulesStaffMatrixTab() {
 
 								{/* General timing rules */}
 								<div class="space-y-1">
-									<label class="text-xs font-semibold text-foreground">
+									<label
+										for="rules-clock-time-display-format"
+										class="text-xs font-semibold text-foreground"
+									>
 										Clock Time Display Format
 									</label>
 									<select
+										id="rules-clock-time-display-format"
 										value={timeFormat()}
 										onChange={(e) =>
 											setTimeFormat(
@@ -349,10 +353,14 @@ function DisciplineRulesStaffMatrixTab() {
 								</div>
 
 								<div class="space-y-1">
-									<label class="text-xs font-semibold text-foreground">
+									<label
+										for="rules-display-precision-decimals"
+										class="text-xs font-semibold text-foreground"
+									>
 										Display Precision Decimals (0–3)
 									</label>
 									<Input
+										id="rules-display-precision-decimals"
 										type="number"
 										min="0"
 										max="3"
@@ -403,10 +411,14 @@ function DisciplineRulesStaffMatrixTab() {
 										</div>
 										<div class="grid grid-cols-2 gap-3">
 											<div class="space-y-1">
-												<label class="text-xs font-semibold text-foreground">
+												<label
+													for="rules-early-arrival-multiplier"
+													class="text-xs font-semibold text-foreground"
+												>
 													Early Arrival Multiplier
 												</label>
 												<Input
+													id="rules-early-arrival-multiplier"
 													type="number"
 													step="0.1"
 													value={earlyPenalty()}
@@ -421,10 +433,14 @@ function DisciplineRulesStaffMatrixTab() {
 												</p>
 											</div>
 											<div class="space-y-1">
-												<label class="text-xs font-semibold text-foreground">
+												<label
+													for="rules-late-arrival-multiplier"
+													class="text-xs font-semibold text-foreground"
+												>
 													Late Arrival Multiplier
 												</label>
 												<Input
+													id="rules-late-arrival-multiplier"
 													type="number"
 													step="0.1"
 													value={latePenalty()}
@@ -440,10 +456,14 @@ function DisciplineRulesStaffMatrixTab() {
 											</div>
 										</div>
 										<div class="space-y-1">
-											<label class="text-xs font-semibold text-foreground">
+											<label
+												for="rules-grace-period"
+												class="text-xs font-semibold text-foreground"
+											>
 												Grace Period (Seconds)
 											</label>
 											<Input
+												id="rules-grace-period"
 												type="number"
 												step="0.1"
 												value={gracePeriod()}
@@ -464,10 +484,14 @@ function DisciplineRulesStaffMatrixTab() {
 										</div>
 										<div class="grid grid-cols-2 gap-3">
 											<div class="space-y-1">
-												<label class="text-xs font-semibold text-foreground">
+												<label
+													for="rules-yard-distance"
+													class="text-xs font-semibold text-foreground"
+												>
 													Yard Distance (Miles)
 												</label>
 												<Input
+													id="rules-yard-distance"
 													type="number"
 													step="0.000001"
 													value={yardDistance()}
@@ -482,10 +506,14 @@ function DisciplineRulesStaffMatrixTab() {
 												</p>
 											</div>
 											<div class="space-y-1">
-												<label class="text-xs font-semibold text-foreground">
+												<label
+													for="rules-yard-time-limit"
+													class="text-xs font-semibold text-foreground"
+												>
 													Yard Time Limit (Seconds)
 												</label>
 												<Input
+													id="rules-yard-time-limit"
 													type="number"
 													value={yardTimeLimit()}
 													onInput={(e) =>
@@ -712,10 +740,14 @@ function DisciplineRulesStaffMatrixTab() {
 						</Show>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="rules-email-address"
+								class="text-xs font-semibold text-foreground"
+							>
 								Email Address
 							</label>
 							<Input
+								id="rules-email-address"
 								type="email"
 								value={rosterEmail()}
 								onInput={(e) => setRosterEmail(e.currentTarget.value)}
@@ -726,20 +758,28 @@ function DisciplineRulesStaffMatrixTab() {
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="rules-first-name"
+									class="text-xs font-semibold text-foreground"
+								>
 									First Name
 								</label>
 								<Input
+									id="rules-first-name"
 									value={rosterFirstName()}
 									onInput={(e) => setRosterFirstName(e.currentTarget.value)}
 									placeholder="Jane"
 								/>
 							</div>
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="rules-last-name"
+									class="text-xs font-semibold text-foreground"
+								>
 									Last Name
 								</label>
 								<Input
+									id="rules-last-name"
 									value={rosterLastName()}
 									onInput={(e) => setRosterLastName(e.currentTarget.value)}
 									placeholder="Doe"
@@ -748,10 +788,14 @@ function DisciplineRulesStaffMatrixTab() {
 						</div>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="rules-staff-role"
+								class="text-xs font-semibold text-foreground"
+							>
 								Staff Role
 							</label>
 							<select
+								id="rules-staff-role"
 								value={rosterRole()}
 								onChange={(e) =>
 									setRosterRole(e.currentTarget.value as StaffRole)
@@ -775,10 +819,14 @@ function DisciplineRulesStaffMatrixTab() {
 						</div>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="rules-initial-timing-point-station"
+								class="text-xs font-semibold text-foreground"
+							>
 								Initial Timing Point Station (Optional)
 							</label>
 							<select
+								id="rules-initial-timing-point-station"
 								value={rosterStationId()}
 								onChange={(e) => setRosterStationId(e.currentTarget.value)}
 								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -823,10 +871,14 @@ function DisciplineRulesStaffMatrixTab() {
 
 					<form onSubmit={handleAssignStation} class="space-y-4 py-2">
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="rules-timing-point"
+								class="text-xs font-semibold text-foreground"
+							>
 								Timing Point
 							</label>
 							<select
+								id="rules-timing-point"
 								value={selectedPointId()}
 								onChange={(e) => setSelectedPointId(e.currentTarget.value)}
 								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"

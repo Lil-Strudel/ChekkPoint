@@ -134,7 +134,7 @@ function EventGroupWorkspaceLayout() {
 			</div>
 
 			{/* Top Horizontal Sub-Event Bar */}
-			<div
+			<nav
 				aria-label="Sub-Event navigation"
 				class="border-b border-border bg-card/60 px-6 py-2.5 flex items-center justify-between gap-4 overflow-x-auto select-none"
 			>
@@ -228,7 +228,7 @@ function EventGroupWorkspaceLayout() {
 						<span>Launch Field Logger</span>
 					</Link>
 				</div>
-			</div>
+			</nav>
 
 			{/* Add Sub-Event Dialog */}
 			<Dialog open={addEventOpen()} onOpenChange={setAddEventOpen}>
@@ -248,10 +248,14 @@ function EventGroupWorkspaceLayout() {
 						</Show>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="new-sub-event-sub-event-name"
+								class="text-xs font-semibold text-foreground"
+							>
 								Sub-Event Name (e.g. "100 Mile Championship", "50K Open")
 							</label>
 							<Input
+								id="new-sub-event-sub-event-name"
 								value={eventName()}
 								onInput={(e) => setEventName(e.currentTarget.value)}
 								placeholder="e.g. 100 Mile Ultra"
@@ -260,10 +264,14 @@ function EventGroupWorkspaceLayout() {
 						</div>
 
 						<div class="space-y-1">
-							<label class="text-xs font-semibold text-foreground">
+							<label
+								for="new-sub-event-course"
+								class="text-xs font-semibold text-foreground"
+							>
 								Course
 							</label>
 							<select
+								id="new-sub-event-course"
 								value={selectedCourseId()}
 								onChange={(e) => setSelectedCourseId(e.currentTarget.value)}
 								class="w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -281,10 +289,14 @@ function EventGroupWorkspaceLayout() {
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="new-sub-event-scheduled-start-time"
+									class="text-xs font-semibold text-foreground"
+								>
 									Scheduled Start Time
 								</label>
 								<Input
+									id="new-sub-event-scheduled-start-time"
 									type="datetime-local"
 									value={scheduledStart()}
 									onInput={(e) => setScheduledStart(e.currentTarget.value)}
@@ -293,10 +305,14 @@ function EventGroupWorkspaceLayout() {
 							</div>
 
 							<div class="space-y-1">
-								<label class="text-xs font-semibold text-foreground">
+								<label
+									for="new-sub-event-laps-required"
+									class="text-xs font-semibold text-foreground"
+								>
 									Laps Required
 								</label>
 								<Input
+									id="new-sub-event-laps-required"
 									type="number"
 									min="1"
 									value={lapsRequired()}
