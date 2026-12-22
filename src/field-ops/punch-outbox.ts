@@ -13,12 +13,19 @@ export interface LocalPunch {
 
 const SENT_PUNCHES_KEPT = 50;
 
-const storageKey = (eventGroupId: string) =>
-	`chekkpoint:logger-punches:${eventGroupId}`;
+const KEY_PREFIX = "chekkpoint:logger-punches:";
 
-export function loadPunches(eventGroupId: string): LocalPunch[] {
+// Keyed by user so a shared device never replays one volunteer's punches
+// under the next volunteer's session.
+const storageKey = (userId: string, eventGroupId: string) =>
+	`${KEY_PREFIX}${userId}:${eventGroupId}`;
+
+export function loadPunches(
+	userId: string,
+	eventGroupId: string,
+): LocalPunch[] {
 	try {
-		const raw = localStorage.getItem(storageKey(eventGroupId));
+		const raw = localStorage.getItem(storageKey(userId, eventGroupId));
 		if (!raw) return [];
 		const stored: Array<
 			Omit<LocalPunch, "recordedTimeUtc"> & { recordedTimeUtc: string }
@@ -32,9 +39,16 @@ export function loadPunches(eventGroupId: string): LocalPunch[] {
 	}
 }
 
-export function savePunches(eventGroupId: string, punches: LocalPunch[]) {
+export function savePunches(
+	userId: string,
+	eventGroupId: string,
+	punches: LocalPunch[],
+) {
 	try {
-		localStorage.setItem(storageKey(eventGroupId), JSON.stringify(punches));
+		localStorage.setItem(
+			storageKey(userId, eventGroupId),
+			JSON.stringify(punches),
+		);
 	} catch {
 		// Storage can be full or disabled (private mode); the in-memory list still works.
 	}
@@ -44,4 +58,18 @@ export function savePunches(eventGroupId: string, punches: LocalPunch[]) {
 export function trimPunches(punches: LocalPunch[]): LocalPunch[] {
 	let sentKept = 0;
 	return punches.filter((p) => !p.synced || sentKept++ < SENT_PUNCHES_KEPT);
+}
+
+/** Removes outboxes saved before they were keyed by user: their owner is unknown. */
+export function removeUnownedPunchOutboxes() {
+	try {
+		const unowned = Object.keys(localStorage).filter(
+			(key) =>
+				key.startsWith(KEY_PREFIX) &&
+				!key.slice(KEY_PREFIX.length).includes(":"),
+		);
+		for (const key of unowned) localStorage.removeItem(key);
+	} catch {
+		// Storage disabled: nothing was saved.
+	}
 }

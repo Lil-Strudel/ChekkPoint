@@ -28,6 +28,9 @@ export async function proxyShape(request: Request, table: string) {
 	const headers = new Headers(response.headers);
 	headers.delete("content-encoding");
 	headers.delete("content-length");
+	// Shapes are per-session: never let a shared cache serve one user's rows to another.
+	headers.set("cache-control", "private, no-store");
+	headers.append("vary", "Cookie");
 
 	return new Response(response.body, {
 		status: response.status,

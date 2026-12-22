@@ -28,9 +28,12 @@ function electricOptions() {
 	});
 }
 
+const DATABASE_NAME = "chekkpoint.sqlite";
+const OUTBOX_DATABASE_NAME = "offline-transactions";
+
 async function openPersistedCollection() {
 	const database = await openBrowserWASQLiteOPFSDatabase({
-		databaseName: "chekkpoint.sqlite",
+		databaseName: DATABASE_NAME,
 	});
 	const coordinator = new BrowserCollectionCoordinator({
 		dbName: "chekkpoint",
@@ -117,6 +120,7 @@ async function init() {
 
 	const dispose = async () => {
 		executor.dispose();
+		await collection.cleanup();
 		await close();
 	};
 
@@ -133,6 +137,22 @@ export function getHelloDb() {
 		throw err;
 	});
 	return helloDb;
+}
+
+/** Drops this device's synced rows and queued writes, e.g. on sign-out. */
+export async function clearHelloData() {
+	const open = helloDb;
+	helloDb = undefined;
+	const db = await open?.catch(() => undefined);
+	if (db) {
+		await db.executor.clearOutbox();
+		await db.dispose();
+	}
+	indexedDB.deleteDatabase(OUTBOX_DATABASE_NAME);
+	const root = await navigator.storage?.getDirectory?.();
+	for (const name of [DATABASE_NAME, `${DATABASE_NAME}-journal`]) {
+		await root?.removeEntry(name).catch(() => {});
+	}
 }
 
 // OPFS handles are exclusive; release them before HMR.

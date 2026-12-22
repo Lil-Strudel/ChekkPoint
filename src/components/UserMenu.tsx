@@ -1,9 +1,4 @@
-import {
-	Link,
-	useNavigate,
-	useRouteContext,
-	useRouter,
-} from "@tanstack/solid-router";
+import { Link, useRouteContext } from "@tanstack/solid-router";
 import { Show } from "solid-js";
 import { authClient } from "~/auth/client";
 import type { Viewer } from "~/auth/session.server";
@@ -16,6 +11,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { removeUnownedPunchOutboxes } from "~/field-ops/punch-outbox";
 
 function displayName(viewer: Viewer) {
 	const person = viewer.person;
@@ -25,13 +21,14 @@ function displayName(viewer: Viewer) {
 
 export default function UserMenu() {
 	const context = useRouteContext({ from: "__root__" });
-	const router = useRouter();
-	const navigate = useNavigate();
-
+	// A full reload drops in-memory collections and caches so nothing from this
+	// session survives for the next person on a shared device.
 	const signOut = async () => {
 		await authClient.signOut();
-		await router.invalidate();
-		await navigate({ to: "/" });
+		removeUnownedPunchOutboxes();
+		const { clearHelloData } = await import("~/db/collections/hello");
+		await clearHelloData().catch(() => {});
+		window.location.assign("/");
 	};
 
 	return (

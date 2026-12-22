@@ -75,6 +75,8 @@ function FullScreenVolunteerLoggerPage() {
 
 	const params = Route.useParams();
 	const search = Route.useSearch();
+	const routeContext = Route.useRouteContext();
+	const userId = () => routeContext().viewer.user.id;
 
 	// Active Station Selection
 	const initialStation = () => {
@@ -138,7 +140,7 @@ function FullScreenVolunteerLoggerPage() {
 	};
 
 	onMount(() => {
-		setRecentPunches(loadPunches(eventGroupId()));
+		setRecentPunches(loadPunches(userId(), eventGroupId()));
 		void flushOutbox();
 		const retry = setInterval(() => void flushOutbox(), 15_000);
 		const onOnline = () => void flushOutbox();
@@ -150,9 +152,13 @@ function FullScreenVolunteerLoggerPage() {
 	});
 
 	createEffect(
-		on(recentPunches, (punches) => savePunches(eventGroupId(), punches), {
-			defer: true,
-		}),
+		on(
+			recentPunches,
+			(punches) => savePunches(userId(), eventGroupId(), punches),
+			{
+				defer: true,
+			},
+		),
 	);
 
 	// Decoupled FIFO Chute Queue
