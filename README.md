@@ -122,6 +122,31 @@ The field app and the admin `/hello` page sync through Electric, which needs one
    | `ELECTRIC_URL` | `http://${{Electric.RAILWAY_PRIVATE_DOMAIN}}:3000` |
    | `ELECTRIC_SECRET` | `${{Electric.ELECTRIC_SECRET}}` |
 
+### AWS: email through SES
+
+Everything in the `chekkpoint` AWS account is Terraform in [infra/](infra). DNS for `chekk.live` stays in Railway, so its records are added there by hand. Sign in with `aws sso login --profile chekkpoint`, then work from `infra/`.
+
+**Bootstrap (once).** The state bucket is managed by the same Terraform that uses it, so the first apply runs on local state:
+
+```bash
+printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
+terraform init
+terraform apply -target=aws_s3_bucket.tfstate -target=aws_s3_bucket_versioning.tfstate \
+  -target=aws_s3_bucket_server_side_encryption_configuration.tfstate \
+  -target=aws_s3_bucket_public_access_block.tfstate
+rm backend_override.tf
+terraform init -migrate-state
+rm terraform.tfstate terraform.tfstate.backup
+```
+
+**Apply and wire up.**
+
+1. `terraform apply`.
+2. Add every record from `terraform output dns_records` to the `chekk.live` zone in Railway. SES verifies the domain once the DKIM records resolve, usually within minutes; `aws sesv2 get-email-identity --email-identity chekk.live --profile chekkpoint` shows `VerifiedForSendingStatus`.
+3. On the ChekkPoint service, set `SMTP_URL` to `terraform output -raw smtp_url` and `EMAIL_FROM` to `terraform output -raw email_from`.
+
+New accounts start in the SES sandbox, which only delivers to verified addresses. Terraform can't request production access; it's a one-time `aws sesv2 put-account-details --production-access-enabled …` call, which AWS reviews within a day.
+
 ## UI components
 
 UI follows the `ui-components` skill in `.agent/skills/ui-components/SKILL.md`: components come from [solid-ui](https://www.solid-ui.com) and Kobalte primitives, styled with the tokens in [docs/style-guide.md](docs/style-guide.md).
