@@ -279,7 +279,8 @@ All transitions, animations, and smooth scroll behaviors automatically collapse 
 | `/manage-db` | Migrated to solid-ui `<Card>`, `<Table>`, `<Alert>`, `<Badge>`, `<Button>`, `<Input>` | Verified schema and live data views at 1440px & 390px |
 | `/redis` | Migrated to solid-ui `<Card>`, `<Alert>`, `<Badge>`, `<Button>`; added socket timeout (2s) | Verified at 1440px (graceful error banner when Redis is offline) |
 | `/hello` | Migrated to solid-ui `<Card>`, `<Input>`, `<Button>`, `<Badge>` | Verified SSR/client structure (Electric requires Docker) |
-| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Built on `<Card>`, `<Tabs>`, `<TextField>`, `<Alert>` | Verified at 1440px |
+| `/sign-in` | One centered card, no tabs: email first (code by default, password on request), then Google and passkey; a second step for the 6-digit code that submits itself. Saved passkeys also appear in the email field's autofill. Built on `<Card>`, `<TextField>`, `<Button>`, `<Alert>` | Verified email, password, code and error states at 1440px & 390px |
+| `/sign-up`, `/forgot-password`, `/reset-password` | Built on `<Card>`, `<TextField>`, `<Alert>`; still the older left-aligned layout | Verified at 1440px |
 | `/account` | Built on `<Card>`, `<Table>`, `<Checkbox>`, `<FormSelect>`, `<Badge>` | Verified owner, director and volunteer views at 1440px |
 | `/event-groups/$id/*` | **Stub.** Hub with `.nav-link` tabs: Overview (details, rules, delete), Events, Entrants (form + CSV import), Staff, Timing. Unpolished inline-card forms | Director flow scripted end to end at 1440px; member view checked; not checked at 390px |
 | `/orgs/$slug/courses/$courseId` | **Stub.** Course edit/copy/delete and ordered split table | Scripted end to end at 1440px; not checked at 390px |
