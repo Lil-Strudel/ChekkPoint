@@ -49,6 +49,7 @@ import {
 	type rebuildSplitsInput,
 	type updateTimeAllowanceInput,
 } from "./audit.shared";
+import { scorePunches } from "./split-scoring";
 
 // ============================================================================
 // PERMISSION HELPERS
@@ -1323,25 +1324,38 @@ export async function deleteTimeAllowance(
 // ----------------------------------------------------------------------------
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type SplitsByCode = Awaited<ReturnType<typeof loadSplitsByCode>>;
+type ScoringCourse = Awaited<ReturnType<typeof loadScoringCourse>>;
 
-export async function loadSplitsByCode(courseId: string) {
-	const splitsRows = await db
-		.select({
-			id: courseSplits.id,
-			courseId: courseSplits.courseId,
-			timingPointId: courseSplits.timingPointId,
-			name: courseSplits.name,
-			sequenceOrder: courseSplits.sequenceOrder,
-			distanceFromStartMeters: courseSplits.distanceFromStartMeters,
-			timingPointCode: timingPoints.code,
-		})
-		.from(courseSplits)
-		.innerJoin(timingPoints, eq(timingPoints.id, courseSplits.timingPointId))
-		.where(eq(courseSplits.courseId, courseId))
-		.orderBy(asc(courseSplits.sequenceOrder));
+export async function loadScoringCourse(courseId: string) {
+	const [splits, [course]] = await Promise.all([
+		db
+			.select({
+				id: courseSplits.id,
+				timingPointId: courseSplits.timingPointId,
+				timingPointCode: timingPoints.code,
+				name: courseSplits.name,
+				sequenceOrder: courseSplits.sequenceOrder,
+				distanceFromStartMeters: courseSplits.distanceFromStartMeters,
+				subSplitBitmap: courseSplits.subSplitBitmap,
+				cutoffDurationSeconds: courseSplits.cutoffDurationSeconds,
+			})
+			.from(courseSplits)
+			.innerJoin(timingPoints, eq(timingPoints.id, courseSplits.timingPointId))
+			.where(eq(courseSplits.courseId, courseId))
+			.orderBy(asc(courseSplits.sequenceOrder)),
+		db
+			.select({ distanceMeters: courses.distanceMeters })
+			.from(courses)
+			.where(eq(courses.id, courseId))
+			.limit(1),
+	]);
+	return { splits, distanceMeters: course?.distanceMeters ?? 0 };
+}
 
-	return new Map(splitsRows.map((s) => [s.timingPointCode.toUpperCase(), s]));
+export function courseHasStation(course: ScoringCourse, code: string) {
+	return course.splits.some(
+		(s) => s.timingPointCode.toUpperCase() === code.toUpperCase(),
+	);
 }
 
 /**
@@ -1354,12 +1368,12 @@ export async function rebuildEntrantSplits(
 	input: {
 		eventRow: typeof events.$inferSelect;
 		entrant: typeof entrants.$inferSelect;
-		splitByCode: SplitsByCode;
+		course: ScoringCourse;
 		personId: string | null;
 		changeReason: string;
 	},
 ) {
-	const { eventRow, entrant: ent, splitByCode, personId } = input;
+	const { eventRow, entrant: ent, course, personId } = input;
 	const previousSplits = await tx
 		.select({ id: scoredSplitTimes.id })
 		.from(scoredSplitTimes)
@@ -1381,76 +1395,21 @@ export async function rebuildEntrantSplits(
 		)
 		.orderBy(asc(rawTimingEvents.recordedTimeUtc));
 
-	const startTime =
-		ent.actualStartTime ?? eventRow.actualStart ?? eventRow.scheduledStart;
-	const newlyInserted: Array<typeof scoredSplitTimes.$inferSelect> = [];
-	const governed = new Set<string>();
+	const drafts = scorePunches({
+		splits: course.splits,
+		lapsRequired: eventRow.lapsRequired,
+		courseDistanceMeters: course.distanceMeters,
+		startTime:
+			ent.actualStartTime ?? eventRow.actualStart ?? eventRow.scheduledStart,
+		punches: rawEvents,
+	});
 
-	let lastDistance = 0;
-	let lastElapsed = 0;
-
-	for (const raw of rawEvents) {
-		const cs = splitByCode.get(raw.timingPointCode.toUpperCase());
-		if (!cs) continue;
-		// The earliest punch governs a split; later ones at the same split are repeats.
-		const slot = `${cs.id}:${raw.subSplitKind}`;
-		if (governed.has(slot)) continue;
-		governed.add(slot);
-
-		const elapsedSeconds =
-			(raw.recordedTimeUtc.getTime() - startTime.getTime()) / 1000;
-		const dataStatus = elapsedSeconds < 0 ? "bad" : "valid";
-
-		let dwellSeconds: number | null = null;
-		if (raw.subSplitKind === "out") {
-			const inSplit = newlyInserted.find(
-				(s) => s.courseSplitId === cs.id && s.subSplitKind === "in",
-			);
-			if (inSplit) {
-				dwellSeconds = Math.max(
-					0,
-					Math.round(
-						(raw.recordedTimeUtc.getTime() -
-							inSplit.absoluteTimeUtc.getTime()) /
-							1000,
-					),
-				);
-			}
-		}
-
-		let segmentPaceSecondsPerKm: number | null = null;
-		if (
-			cs.distanceFromStartMeters > lastDistance &&
-			elapsedSeconds > lastElapsed
-		) {
-			const deltaDistKm = (cs.distanceFromStartMeters - lastDistance) / 1000;
-			const deltaSec = elapsedSeconds - lastElapsed;
-			if (deltaDistKm > 0 && deltaSec > 0) {
-				segmentPaceSecondsPerKm = deltaSec / deltaDistKm;
-			}
-		}
-
-		lastDistance = cs.distanceFromStartMeters;
-		lastElapsed = elapsedSeconds;
-
-		const [inserted] = await tx
-			.insert(scoredSplitTimes)
-			.values({
-				entrantId: ent.id,
-				courseSplitId: cs.id,
-				lap: 1,
-				subSplitKind: raw.subSplitKind,
-				absoluteTimeUtc: raw.recordedTimeUtc,
-				elapsedSeconds,
-				dwellSeconds,
-				segmentPaceSecondsPerKm,
-				dataStatus,
-				governingRawEventId: raw.id,
-			})
-			.returning();
-
-		newlyInserted.push(inserted);
-	}
+	const newlyInserted = drafts.length
+		? await tx
+				.insert(scoredSplitTimes)
+				.values(drafts.map((draft) => ({ entrantId: ent.id, ...draft })))
+				.returning()
+		: [];
 
 	if (personId) {
 		await tx.insert(splitTimeAudits).values({
@@ -1491,7 +1450,7 @@ export async function rebuildSplits(
 	const personId =
 		viewer.person?.id ?? (await ensurePersonForUser(viewer.user));
 
-	const splitByCode = await loadSplitsByCode(eventRow.courseId);
+	const course = await loadScoringCourse(eventRow.courseId);
 
 	const targetEntrants = await db
 		.select()
@@ -1510,7 +1469,7 @@ export async function rebuildSplits(
 			rebuildEntrantSplits(tx, {
 				eventRow,
 				entrant: ent,
-				splitByCode,
+				course,
 				personId,
 				changeReason: input.changeReason.trim(),
 			}),
@@ -1909,8 +1868,8 @@ export async function reviewLogbookPunch(
 			`No runner has bib ${raw.competitorNumber}, so it can't be accepted. Reject it and add the right bib's time by hand.`,
 		);
 	}
-	const splitByCode = await loadSplitsByCode(row.event.courseId);
-	if (!splitByCode.has(raw.timingPointCode.toUpperCase())) {
+	const course = await loadScoringCourse(row.event.courseId);
+	if (!courseHasStation(course, raw.timingPointCode)) {
 		throw new Error(
 			`${raw.timingPointCode} isn't a station on ${row.event.name}, so it can't be accepted. Reject it and add the time by hand.`,
 		);
@@ -1923,7 +1882,7 @@ export async function reviewLogbookPunch(
 		await rebuildEntrantSplits(tx, {
 			eventRow: row.event,
 			entrant: row.entrant,
-			splitByCode,
+			course,
 			personId,
 			changeReason: `Accepted logbook time ${raw.timingPointCode} ${raw.subSplitKind}`,
 		});

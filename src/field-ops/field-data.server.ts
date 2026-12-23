@@ -1,6 +1,6 @@
 import "@tanstack/solid-start/server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { loadSplitsByCode, rebuildEntrantSplits } from "../audit/audit.server";
+import { loadScoringCourse, rebuildEntrantSplits } from "../audit/audit.server";
 import { canRecordAt } from "../auth/event-group-permissions";
 import { ForbiddenError } from "../auth/permissions.server";
 import { db } from "../db";
@@ -251,7 +251,7 @@ export async function voidFieldPunch(actor: FieldActor, input: VoidPunchInput) {
 			await rebuildEntrantSplits(tx, {
 				eventRow: row.event,
 				entrant: row.entrant,
-				splitByCode: await loadSplitsByCode(row.event.courseId),
+				course: await loadScoringCourse(row.event.courseId),
 				personId:
 					actor.personId ??
 					(actor.kind === "grant" ? actor.grant.createdByPersonId : null),

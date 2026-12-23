@@ -85,7 +85,7 @@ export interface RunnerRow {
 	lastRecordedHereAt: number | null;
 }
 
-interface Occurrence {
+export interface Occurrence {
 	index: number;
 	lap: number;
 	split: PackSplit;
@@ -111,7 +111,9 @@ export function kindsForSplit(split: PackSplit): PunchKind[] {
 	return kinds.length > 0 ? kinds : ["in"];
 }
 
-function occurrencesFor(event: PackEvent): Occurrence[] {
+export function occurrencesFor(
+	event: Pick<PackEvent, "splits" | "lapsRequired" | "courseDistanceMeters">,
+): Occurrence[] {
 	const splits = [...event.splits].sort(
 		(a, b) => a.sequenceOrder - b.sequenceOrder,
 	);
