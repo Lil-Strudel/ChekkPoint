@@ -1,7 +1,8 @@
-import { Link, useRouteContext } from "@tanstack/solid-router";
+import { Link, useRouteContext, useRouterState } from "@tanstack/solid-router";
 import { Show } from "solid-js";
 import { authClient } from "~/auth/client";
 import type { Viewer } from "~/auth/session.server";
+import { AUTH_PATHS } from "~/components/AuthLayout";
 import { Button, buttonVariants } from "~/components/ui/button";
 import {
 	DropdownMenu,
@@ -20,6 +21,9 @@ function displayName(viewer: Viewer) {
 
 export default function UserMenu() {
 	const context = useRouteContext({ from: "__root__" });
+	const onAuthPage = useRouterState({
+		select: (state) => AUTH_PATHS.includes(state.location.pathname),
+	});
 	// A full reload drops in-memory collections and caches so nothing from this
 	// session survives for the next person on a shared device.
 	const signOut = async () => {
@@ -33,12 +37,14 @@ export default function UserMenu() {
 		<Show
 			when={context().viewer}
 			fallback={
-				<Link
-					to="/sign-in"
-					class={buttonVariants({ variant: "pill", size: "pill" })}
-				>
-					Sign in
-				</Link>
+				<Show when={!onAuthPage()}>
+					<Link
+						to="/sign-in"
+						class={buttonVariants({ variant: "pill", size: "pill" })}
+					>
+						Sign in
+					</Link>
+				</Show>
 			}
 		>
 			{(viewer) => (

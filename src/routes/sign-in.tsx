@@ -9,9 +9,14 @@ import * as z from "zod";
 import { authClient } from "~/auth/client";
 import { safeRedirect } from "~/auth/redirect";
 import { getAuthOptions } from "~/auth/session.functions";
+import {
+	AuthLayout,
+	AuthStepHeading,
+	authFieldClass,
+	authLinkClass,
+} from "~/components/AuthLayout";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
 import {
 	TextField,
 	TextFieldInput,
@@ -33,9 +38,6 @@ export const Route = createFileRoute("/sign-in")({
 });
 
 const CODE_LENGTH = 6;
-
-// 16px text keeps iOS Safari from zooming into the field on focus.
-const fieldClass = "h-11 text-base";
 
 type Pending = "code" | "verify" | "link" | "password" | "passkey" | "google";
 
@@ -160,208 +162,195 @@ function SignIn() {
 	const focusOnMount = (el: HTMLElement) => queueMicrotask(() => el.focus());
 
 	return (
-		<main class="page-wrap flex justify-center pb-16 pt-6 sm:pb-24 sm:pt-14">
-			<div class="w-full max-w-md">
-				<div class="mb-6 grid justify-items-center text-center sm:mb-8">
-					<h1 class="page-title">Sign in</h1>
-					<p class="page-sub m-0 text-balance">
-						Volunteers, race directors and racers all sign in here.
-					</p>
-				</div>
+		<AuthLayout
+			title="Sign in"
+			description="Volunteers, race directors and racers all sign in here."
+			footer={
+				<>
+					New here?{" "}
+					<Link to="/sign-up" class={authLinkClass}>
+						Create an account
+					</Link>
+				</>
+			}
+		>
+			<Switch>
+				<Match when={!codeSent()}>
+					<form class="grid gap-4" onSubmit={submitEmail}>
+						<TextField value={email()} onChange={setEmail} required>
+							<TextFieldLabel>Email</TextFieldLabel>
+							<TextFieldInput
+								type="email"
+								autocomplete="email webauthn"
+								autocapitalize="none"
+								spellcheck={false}
+								placeholder="you@example.com"
+								class={authFieldClass}
+							/>
+						</TextField>
 
-				<Card class="p-5 sm:p-8">
-					<Switch>
-						<Match when={!codeSent()}>
-							<form class="grid gap-4" onSubmit={submitEmail}>
-								<TextField value={email()} onChange={setEmail} required>
-									<TextFieldLabel>Email</TextFieldLabel>
-									<TextFieldInput
-										type="email"
-										autocomplete="email webauthn"
-										autocapitalize="none"
-										spellcheck={false}
-										placeholder="you@example.com"
-										class={fieldClass}
-									/>
-								</TextField>
+						<Show when={usePassword()}>
+							<TextField value={password()} onChange={setPassword} required>
+								<div class="flex items-baseline justify-between gap-4">
+									<TextFieldLabel>Password</TextFieldLabel>
+									<Link
+										to="/forgot-password"
+										class="text-sm text-primary underline-offset-4 hover:underline"
+									>
+										Forgot it?
+									</Link>
+								</div>
+								<TextFieldInput
+									ref={focusOnMount}
+									type="password"
+									autocomplete="current-password"
+									class={authFieldClass}
+								/>
+							</TextField>
+						</Show>
 
-								<Show when={usePassword()}>
-									<TextField value={password()} onChange={setPassword} required>
-										<div class="flex items-baseline justify-between gap-4">
-											<TextFieldLabel>Password</TextFieldLabel>
-											<Link
-												to="/forgot-password"
-												class="text-sm text-primary underline-offset-4 hover:underline"
-											>
-												Forgot it?
-											</Link>
-										</div>
-										<TextFieldInput
-											ref={focusOnMount}
-											type="password"
-											autocomplete="current-password"
-											class={fieldClass}
-										/>
-									</TextField>
-								</Show>
+						<Button
+							type="submit"
+							size="lg"
+							class="mt-1 w-full"
+							disabled={!!pending()}
+						>
+							<Switch fallback="Email me a code">
+								<Match when={pending() === "code"}>Sending code…</Match>
+								<Match when={pending() === "password"}>Signing in…</Match>
+								<Match when={usePassword()}>Sign in</Match>
+							</Switch>
+						</Button>
 
-								<Button
-									type="submit"
-									size="lg"
-									class="mt-1 w-full"
-									disabled={!!pending()}
-								>
-									<Switch fallback="Email me a code">
-										<Match when={pending() === "code"}>Sending code…</Match>
-										<Match when={pending() === "password"}>Signing in…</Match>
-										<Match when={usePassword()}>Sign in</Match>
-									</Switch>
-								</Button>
+						<Button
+							type="button"
+							variant="link"
+							class="h-auto justify-self-center p-1"
+							onClick={() => {
+								setError(undefined);
+								setUsePassword(!usePassword());
+							}}
+						>
+							{usePassword()
+								? "Email me a code instead"
+								: "Use a password instead"}
+						</Button>
+					</form>
 
+					<div class="my-5 flex items-center gap-3 text-xs text-muted-foreground sm:my-6">
+						<span class="h-px flex-1 bg-border" />
+						or
+						<span class="h-px flex-1 bg-border" />
+					</div>
+
+					<div class={cn("grid gap-3", options().google && "grid-cols-2")}>
+						<Show when={options().google}>
+							<Button
+								variant="outline"
+								size="lg"
+								class="w-full px-4"
+								aria-label="Continue with Google"
+								disabled={!!pending()}
+								onClick={signInWithGoogle}
+							>
+								<GoogleIcon />
+								Google
+							</Button>
+						</Show>
+						<Button
+							variant="outline"
+							size="lg"
+							class="w-full px-4"
+							aria-label="Sign in with a passkey"
+							disabled={!!pending()}
+							onClick={signInWithPasskey}
+						>
+							<PasskeyIcon />
+							Passkey
+						</Button>
+					</div>
+				</Match>
+
+				<Match when={codeSent()}>
+					<form ref={codeForm} class="grid gap-5" onSubmit={verifyCode}>
+						<AuthStepHeading title="Check your email">
+							<p class="m-0">We sent a {CODE_LENGTH}-digit code to</p>
+							<div class="flex flex-wrap items-center justify-center gap-x-2">
+								<span class="break-all font-semibold text-foreground">
+									{email()}
+								</span>
 								<Button
 									type="button"
 									variant="link"
-									class="h-auto justify-self-center p-1"
-									onClick={() => {
-										setError(undefined);
-										setUsePassword(!usePassword());
-									}}
+									class="h-auto p-0"
+									onClick={changeEmail}
 								>
-									{usePassword()
-										? "Email me a code instead"
-										: "Use a password instead"}
-								</Button>
-							</form>
-
-							<div class="my-5 flex items-center gap-3 text-xs text-muted-foreground sm:my-6">
-								<span class="h-px flex-1 bg-border" />
-								or
-								<span class="h-px flex-1 bg-border" />
-							</div>
-
-							<div class={cn("grid gap-3", options().google && "grid-cols-2")}>
-								<Show when={options().google}>
-									<Button
-										variant="outline"
-										size="lg"
-										class="w-full px-4"
-										aria-label="Continue with Google"
-										disabled={!!pending()}
-										onClick={signInWithGoogle}
-									>
-										<GoogleIcon />
-										Google
-									</Button>
-								</Show>
-								<Button
-									variant="outline"
-									size="lg"
-									class="w-full px-4"
-									aria-label="Sign in with a passkey"
-									disabled={!!pending()}
-									onClick={signInWithPasskey}
-								>
-									<PasskeyIcon />
-									Passkey
+									Change
 								</Button>
 							</div>
-						</Match>
+						</AuthStepHeading>
 
-						<Match when={codeSent()}>
-							<form ref={codeForm} class="grid gap-5" onSubmit={verifyCode}>
-								<div class="grid gap-1.5 text-center">
-									<h2 class="m-0 font-display text-2xl font-normal">
-										Check your email
-									</h2>
-									<p class="m-0 text-sm text-muted-foreground">
-										We sent a {CODE_LENGTH}-digit code to
-									</p>
-									<div class="flex flex-wrap items-center justify-center gap-x-2 text-sm">
-										<span class="break-all font-semibold">{email()}</span>
-										<Button
-											type="button"
-											variant="link"
-											class="h-auto p-0"
-											onClick={changeEmail}
-										>
-											Change
-										</Button>
-									</div>
-								</div>
+						<TextField value={otp()} onChange={changeCode} required>
+							<TextFieldLabel class="sr-only">
+								{CODE_LENGTH}-digit code
+							</TextFieldLabel>
+							<TextFieldInput
+								ref={focusOnMount}
+								inputmode="numeric"
+								autocomplete="one-time-code"
+								pattern={`[0-9]{${CODE_LENGTH}}`}
+								maxLength={CODE_LENGTH}
+								placeholder={"0".repeat(CODE_LENGTH)}
+								class="h-16 text-center font-display text-4xl lining-nums tabular-nums tracking-widest placeholder:text-muted-foreground/40"
+							/>
+						</TextField>
 
-								<TextField value={otp()} onChange={changeCode} required>
-									<TextFieldLabel class="sr-only">
-										{CODE_LENGTH}-digit code
-									</TextFieldLabel>
-									<TextFieldInput
-										ref={focusOnMount}
-										inputmode="numeric"
-										autocomplete="one-time-code"
-										pattern={`[0-9]{${CODE_LENGTH}}`}
-										maxLength={CODE_LENGTH}
-										placeholder={"0".repeat(CODE_LENGTH)}
-										class="h-16 text-center font-display text-4xl lining-nums tabular-nums tracking-widest placeholder:text-muted-foreground/40"
-									/>
-								</TextField>
+						<Button
+							type="submit"
+							size="lg"
+							class="w-full"
+							disabled={!!pending()}
+						>
+							{pending() === "verify" ? "Signing in…" : "Sign in"}
+						</Button>
 
-								<Button
-									type="submit"
-									size="lg"
-									class="w-full"
-									disabled={!!pending()}
-								>
-									{pending() === "verify" ? "Signing in…" : "Sign in"}
-								</Button>
+						<div class="flex flex-wrap items-center justify-center gap-x-1 text-sm text-muted-foreground">
+							Didn't get it?
+							<Button
+								type="button"
+								variant="link"
+								class="h-auto p-1"
+								disabled={!!pending()}
+								onClick={resendCode}
+							>
+								Resend code
+							</Button>
+							or
+							<Button
+								type="button"
+								variant="link"
+								class="h-auto p-1"
+								disabled={!!pending()}
+								onClick={sendMagicLink}
+							>
+								send a link
+							</Button>
+						</div>
+					</form>
+				</Match>
+			</Switch>
 
-								<div class="flex flex-wrap items-center justify-center gap-x-1 text-sm text-muted-foreground">
-									Didn't get it?
-									<Button
-										type="button"
-										variant="link"
-										class="h-auto p-1"
-										disabled={!!pending()}
-										onClick={resendCode}
-									>
-										Resend code
-									</Button>
-									or
-									<Button
-										type="button"
-										variant="link"
-										class="h-auto p-1"
-										disabled={!!pending()}
-										onClick={sendMagicLink}
-									>
-										send a link
-									</Button>
-								</div>
-							</form>
-						</Match>
-					</Switch>
-
-					<Show when={notice()}>
-						<Alert variant="info" class="mt-5">
-							<AlertDescription>{notice()}</AlertDescription>
-						</Alert>
-					</Show>
-					<Show when={error()}>
-						<Alert variant="destructive" class="mt-5">
-							<AlertDescription>{error()}</AlertDescription>
-						</Alert>
-					</Show>
-				</Card>
-
-				<p class="text-scrim mx-auto mb-0 mt-6 w-fit text-sm text-muted-foreground">
-					New here?{" "}
-					<Link
-						to="/sign-up"
-						class="font-semibold text-primary underline-offset-4 hover:underline"
-					>
-						Create an account
-					</Link>
-				</p>
-			</div>
-		</main>
+			<Show when={notice()}>
+				<Alert variant="info" class="mt-5">
+					<AlertDescription>{notice()}</AlertDescription>
+				</Alert>
+			</Show>
+			<Show when={error()}>
+				<Alert variant="destructive" class="mt-5">
+					<AlertDescription>{error()}</AlertDescription>
+				</Alert>
+			</Show>
+		</AuthLayout>
 	);
 }
 

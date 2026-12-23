@@ -216,6 +216,7 @@ All application UI is built from genuine `solid-ui` components located in `src/c
 | `<Combobox>` | `ui/combobox.tsx` | `@kobalte/core/combobox` | Searchable listbox with sections; used by `OmniboxSearch`. |
 | `<NativeSelect>` | `ui/native-select.tsx` | Native `<select>` | Compact inline pickers and field devices where the platform picker is better. Shares `fieldBase` from `ui/field-styles.ts` with every other field. |
 | `<StatTile>` | `ui/stat-tile.tsx` | Native | Labelled big numeral (display font, weight 400) with optional hint; `tone` = `neutral`, `forest`, `clay`, `destructive`. |
+| `<AuthLayout>`, `<AuthStepHeading>` | `AuthLayout.tsx` | `ui/card.tsx` | Centered column for the sign-in, sign-up and password pages: serif title, optional subtitle, one card, a footer link. `AuthStepHeading` titles a second step inside the card. `authFieldClass` makes fields 44px tall with 16px text so iOS doesn't zoom. The header hides its Sign in button on these pages (`AUTH_PATHS`). |
 | `<FormSelect>` | `FormSelect.tsx` | `ui/select.tsx` | Labelled select over `{ value, label }` options for forms. |
 | `<FormField>` | `FormField.tsx` | `ui/text-field.tsx` | Labelled text, number, date or multiline field with an optional description and `datalist`. |
 | `<ActionError>` | `ActionError.tsx` | `ui/alert.tsx` | Destructive alert that renders only when a server action failed. |
@@ -279,8 +280,8 @@ All transitions, animations, and smooth scroll behaviors automatically collapse 
 | `/manage-db` | Migrated to solid-ui `<Card>`, `<Table>`, `<Alert>`, `<Badge>`, `<Button>`, `<Input>` | Verified schema and live data views at 1440px & 390px |
 | `/redis` | Migrated to solid-ui `<Card>`, `<Alert>`, `<Badge>`, `<Button>`; added socket timeout (2s) | Verified at 1440px (graceful error banner when Redis is offline) |
 | `/hello` | Migrated to solid-ui `<Card>`, `<Input>`, `<Button>`, `<Badge>` | Verified SSR/client structure (Electric requires Docker) |
-| `/sign-in` | One centered card, no tabs: email first (code by default, password on request), then Google and passkey; a second step for the 6-digit code that submits itself. Saved passkeys also appear in the email field's autofill. Built on `<Card>`, `<TextField>`, `<Button>`, `<Alert>` | Verified email, password, code and error states at 1440px & 390px |
-| `/sign-up`, `/forgot-password`, `/reset-password` | Built on `<Card>`, `<TextField>`, `<Alert>`; still the older left-aligned layout | Verified at 1440px |
+| `/sign-in` | One centered card, no tabs: email first (code by default, password on request), then Google and passkey; a second step for the 6-digit code that submits itself. Saved passkeys also appear in the email field's autofill. Built on `<AuthLayout>` | Verified email, password, code and error states at 1440px & 390px |
+| `/sign-up`, `/forgot-password`, `/reset-password` | Same `<AuthLayout>` card; sent and done states use `<AuthStepHeading>`; a reset link without a token offers a new one | Verified at 1440px & 390px |
 | `/account` | Built on `<Card>`, `<Table>`, `<Checkbox>`, `<FormSelect>`, `<Badge>` | Verified owner, director and volunteer views at 1440px |
 | `/event-groups/$id/*` | **Stub.** Hub with `.nav-link` tabs: Overview (details, rules, delete), Events, Entrants (form + CSV import), Staff, Timing. Unpolished inline-card forms | Director flow scripted end to end at 1440px; member view checked; not checked at 390px |
 | `/orgs/$slug/courses/$courseId` | **Stub.** Course edit/copy/delete and ordered split table | Scripted end to end at 1440px; not checked at 390px |

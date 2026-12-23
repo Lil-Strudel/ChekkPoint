@@ -1,9 +1,14 @@
 import { createFileRoute, Link, redirect } from "@tanstack/solid-router";
 import { createSignal, Show } from "solid-js";
 import { authClient } from "~/auth/client";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import {
+	AuthLayout,
+	AuthStepHeading,
+	authFieldClass,
+	authLinkClass,
+} from "~/components/AuthLayout";
+import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
 import {
 	TextField,
 	TextFieldDescription,
@@ -44,64 +49,73 @@ function SignUp() {
 	};
 
 	return (
-		<main class="page-wrap pb-24 pt-16">
-			<p class="page-label">Account</p>
-			<h1 class="page-title">Create an account</h1>
-			<p class="page-sub">
-				If an organizer already added you as a racer or volunteer, use the same
-				email and we will connect your account to that record.
-			</p>
-
-			<Card class="max-w-md p-6">
-				<Show
-					when={!sent()}
-					fallback={
-						<Alert variant="info">
-							<AlertTitle>Check your email</AlertTitle>
-							<AlertDescription>
-								We sent a verification link to {email()}. Open it to finish
-								signing up.
-							</AlertDescription>
-						</Alert>
-					}
-				>
-					<form class="grid gap-4" onSubmit={submit}>
-						<TextField value={name()} onChange={setName} required>
-							<TextFieldLabel>Full name</TextFieldLabel>
-							<TextFieldInput autocomplete="name" />
-						</TextField>
-						<TextField value={email()} onChange={setEmail} required>
-							<TextFieldLabel>Email</TextFieldLabel>
-							<TextFieldInput type="email" autocomplete="email" />
-						</TextField>
-						<TextField value={password()} onChange={setPassword} required>
-							<TextFieldLabel>Password</TextFieldLabel>
-							<TextFieldInput
-								type="password"
-								autocomplete="new-password"
-								minLength={8}
-							/>
-							<TextFieldDescription>
-								At least 8 characters.
-							</TextFieldDescription>
-						</TextField>
-						<Button type="submit" disabled={pending()}>
-							Create account
-						</Button>
-					</form>
-					<Show when={error()}>
-						<Alert variant="destructive" class="mt-6">
-							<AlertDescription>{error()}</AlertDescription>
-						</Alert>
-					</Show>
-				</Show>
-				<p class="mb-0 mt-6 text-sm text-muted-foreground">
+		<AuthLayout
+			title="Create an account"
+			description="Already added as a racer or volunteer? Use that same email and we'll connect your account to it."
+			footer={
+				<>
 					Already have an account?{" "}
-					<Link to="/sign-in" class="text-primary">
+					<Link to="/sign-in" class={authLinkClass}>
 						Sign in
 					</Link>
-				</p>
-			</Card>
-		</main>
+				</>
+			}
+		>
+			<Show
+				when={!sent()}
+				fallback={
+					<AuthStepHeading title="Check your email">
+						<p class="m-0">
+							We sent a verification link to{" "}
+							<span class="break-all font-semibold text-foreground">
+								{email()}
+							</span>
+							. Open it to finish signing up.
+						</p>
+					</AuthStepHeading>
+				}
+			>
+				<form class="grid gap-4" onSubmit={submit}>
+					<TextField value={name()} onChange={setName} required>
+						<TextFieldLabel>Full name</TextFieldLabel>
+						<TextFieldInput autocomplete="name" class={authFieldClass} />
+					</TextField>
+					<TextField value={email()} onChange={setEmail} required>
+						<TextFieldLabel>Email</TextFieldLabel>
+						<TextFieldInput
+							type="email"
+							autocomplete="email"
+							autocapitalize="none"
+							spellcheck={false}
+							placeholder="you@example.com"
+							class={authFieldClass}
+						/>
+					</TextField>
+					<TextField value={password()} onChange={setPassword} required>
+						<TextFieldLabel>Password</TextFieldLabel>
+						<TextFieldInput
+							type="password"
+							autocomplete="new-password"
+							minLength={8}
+							class={authFieldClass}
+						/>
+						<TextFieldDescription>At least 8 characters.</TextFieldDescription>
+					</TextField>
+					<Button
+						type="submit"
+						size="lg"
+						class="mt-1 w-full"
+						disabled={pending()}
+					>
+						{pending() ? "Creating account…" : "Create account"}
+					</Button>
+				</form>
+				<Show when={error()}>
+					<Alert variant="destructive" class="mt-5">
+						<AlertDescription>{error()}</AlertDescription>
+					</Alert>
+				</Show>
+			</Show>
+		</AuthLayout>
 	);
 }
