@@ -6,16 +6,19 @@ import {
 } from "@tanstack/solid-router";
 import { createSignal, Match, onMount, Show, Switch } from "solid-js";
 import * as z from "zod";
+import { createAuthAction } from "~/auth/auth-action";
 import { authClient } from "~/auth/client";
 import { safeRedirect } from "~/auth/redirect";
 import { getAuthOptions } from "~/auth/session.functions";
 import {
+	AuthDivider,
+	AuthFeedback,
 	AuthLayout,
-	AuthStepHeading,
 	authFieldClass,
 	authLinkClass,
+	GoogleIcon,
 } from "~/components/AuthLayout";
-import { Alert, AlertDescription } from "~/components/ui/alert";
+import { EmailCodeStep } from "~/components/EmailCodeStep";
 import { Button } from "~/components/ui/button";
 import {
 	TextField,
@@ -37,8 +40,6 @@ export const Route = createFileRoute("/sign-in")({
 	component: SignIn,
 });
 
-const CODE_LENGTH = 6;
-
 type Pending = "code" | "verify" | "link" | "password" | "passkey" | "google";
 
 function SignIn() {
@@ -46,30 +47,13 @@ function SignIn() {
 	const search = Route.useSearch();
 	const target = () => safeRedirect(search().redirect);
 	const options = Route.useLoaderData();
+	const { pending, error, notice, setNotice, clear, run } =
+		createAuthAction<Pending>();
 
 	const [email, setEmail] = createSignal("");
 	const [password, setPassword] = createSignal("");
-	const [otp, setOtp] = createSignal("");
 	const [usePassword, setUsePassword] = createSignal(false);
 	const [codeSent, setCodeSent] = createSignal(false);
-	const [notice, setNotice] = createSignal<string>();
-	const [error, setError] = createSignal<string>();
-	const [pending, setPending] = createSignal<Pending>();
-
-	let codeForm: HTMLFormElement | undefined;
-
-	const run = async (
-		kind: Pending,
-		action: () => Promise<{ error: { message?: string } | null }>,
-	) => {
-		setError(undefined);
-		setNotice(undefined);
-		setPending(kind);
-		const { error } = await action();
-		setPending(undefined);
-		if (error) setError(error.message ?? "Something went wrong");
-		return !error;
-	};
 
 	const finish = async () => {
 		await router.invalidate();
@@ -93,31 +77,20 @@ function SignIn() {
 			if (ok) await finish();
 			return;
 		}
-		if (await requestCode()) {
-			setOtp("");
-			setCodeSent(true);
-		}
+		if (await requestCode()) setCodeSent(true);
 	};
 
-	const verifyCode = async (e: SubmitEvent) => {
-		e.preventDefault();
+	const verifyCode = async (otp: string) => {
 		const ok = await run("verify", () =>
-			authClient.signIn.emailOtp({ email: email(), otp: otp() }),
+			authClient.signIn.emailOtp({ email: email(), otp }),
 		);
 		if (ok) await finish();
 	};
 
-	const changeCode = (value: string) => {
-		const digits = value.replace(/\D/g, "").slice(0, CODE_LENGTH);
-		setOtp(digits);
-		if (digits.length === CODE_LENGTH && !pending()) codeForm?.requestSubmit();
-	};
-
 	const resendCode = async () => {
-		if (await requestCode()) {
-			setOtp("");
-			setNotice(`We sent a new code to ${email()}.`);
-		}
+		const ok = await requestCode();
+		if (ok) setNotice(`We sent a new code to ${email()}.`);
+		return ok;
 	};
 
 	const sendMagicLink = async () => {
@@ -131,9 +104,8 @@ function SignIn() {
 	};
 
 	const changeEmail = () => {
+		clear();
 		setCodeSent(false);
-		setError(undefined);
-		setNotice(undefined);
 	};
 
 	const signInWithPasskey = async () => {
@@ -158,8 +130,6 @@ function SignIn() {
 		const { error } = await authClient.signIn.passkey({ autoFill: true });
 		if (!error) await finish();
 	});
-
-	const focusOnMount = (el: HTMLElement) => queueMicrotask(() => el.focus());
 
 	return (
 		<AuthLayout
@@ -201,7 +171,9 @@ function SignIn() {
 									</Link>
 								</div>
 								<TextFieldInput
-									ref={focusOnMount}
+									ref={(el: HTMLInputElement) =>
+										queueMicrotask(() => el.focus())
+									}
 									type="password"
 									autocomplete="current-password"
 									class={authFieldClass}
@@ -227,7 +199,7 @@ function SignIn() {
 							variant="link"
 							class="h-auto justify-self-center p-1"
 							onClick={() => {
-								setError(undefined);
+								clear();
 								setUsePassword(!usePassword());
 							}}
 						>
@@ -237,11 +209,7 @@ function SignIn() {
 						</Button>
 					</form>
 
-					<div class="my-5 flex items-center gap-3 text-xs text-muted-foreground sm:my-6">
-						<span class="h-px flex-1 bg-border" />
-						or
-						<span class="h-px flex-1 bg-border" />
-					</div>
+					<AuthDivider />
 
 					<div class={cn("grid gap-3", options().google && "grid-cols-2")}>
 						<Show when={options().google}>
@@ -272,96 +240,21 @@ function SignIn() {
 				</Match>
 
 				<Match when={codeSent()}>
-					<form ref={codeForm} class="grid gap-5" onSubmit={verifyCode}>
-						<AuthStepHeading title="Check your email">
-							<p class="m-0">We sent a {CODE_LENGTH}-digit code to</p>
-							<div class="flex flex-wrap items-center justify-center gap-x-2">
-								<span class="break-all font-semibold text-foreground">
-									{email()}
-								</span>
-								<Button
-									type="button"
-									variant="link"
-									class="h-auto p-0"
-									onClick={changeEmail}
-								>
-									Change
-								</Button>
-							</div>
-						</AuthStepHeading>
-
-						<TextField value={otp()} onChange={changeCode} required>
-							<TextFieldLabel class="sr-only">
-								{CODE_LENGTH}-digit code
-							</TextFieldLabel>
-							<TextFieldInput
-								ref={focusOnMount}
-								inputmode="numeric"
-								autocomplete="one-time-code"
-								pattern={`[0-9]{${CODE_LENGTH}}`}
-								maxLength={CODE_LENGTH}
-								placeholder={"0".repeat(CODE_LENGTH)}
-								class="h-16 text-center font-display text-4xl lining-nums tabular-nums tracking-widest placeholder:text-muted-foreground/40"
-							/>
-						</TextField>
-
-						<Button
-							type="submit"
-							size="lg"
-							class="w-full"
-							disabled={!!pending()}
-						>
-							{pending() === "verify" ? "Signing in…" : "Sign in"}
-						</Button>
-
-						<div class="flex flex-wrap items-center justify-center gap-x-1 text-sm text-muted-foreground">
-							Didn't get it?
-							<Button
-								type="button"
-								variant="link"
-								class="h-auto p-1"
-								disabled={!!pending()}
-								onClick={resendCode}
-							>
-								Resend code
-							</Button>
-							or
-							<Button
-								type="button"
-								variant="link"
-								class="h-auto p-1"
-								disabled={!!pending()}
-								onClick={sendMagicLink}
-							>
-								send a link
-							</Button>
-						</div>
-					</form>
+					<EmailCodeStep
+						email={email()}
+						busy={!!pending()}
+						verifying={pending() === "verify"}
+						submitLabel="Sign in"
+						onVerify={verifyCode}
+						onResend={resendCode}
+						onSendLink={sendMagicLink}
+						onChangeEmail={changeEmail}
+					/>
 				</Match>
 			</Switch>
 
-			<Show when={notice()}>
-				<Alert variant="info" class="mt-5">
-					<AlertDescription>{notice()}</AlertDescription>
-				</Alert>
-			</Show>
-			<Show when={error()}>
-				<Alert variant="destructive" class="mt-5">
-					<AlertDescription>{error()}</AlertDescription>
-				</Alert>
-			</Show>
+			<AuthFeedback notice={notice()} error={error()} />
 		</AuthLayout>
-	);
-}
-
-function GoogleIcon() {
-	return (
-		<svg viewBox="0 0 24 24" aria-hidden="true">
-			<path
-				fill="currentColor"
-				d="M21.35 11.1H12v2.98h5.35c-.23 1.4-1.66 4.1-5.35 4.1a6.18 6.18 0 0 1 0-12.36c1.76 0 2.94.75 3.62 1.4l2.46-2.37A9.6 9.6 0 0 0 12 2.4a9.6 9.6 0 1 0 0 19.2c5.54 0 9.21-3.9 9.21-9.38 0-.63-.07-1.11-.16-1.12Z"
-			/>
-		</svg>
 	);
 }
 
